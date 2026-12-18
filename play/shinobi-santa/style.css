@@ -1,0 +1,92 @@
+/* しのび足サンタ */
+.play-wrap { padding-top: 16px; max-width: 1100px; }
+.game-frame {
+    position: relative; width: 100%; height: min(78vh, 680px); min-height: 460px;
+    border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); background: #1B2457;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+@media (max-width: 640px) {
+    .play-wrap { padding: 8px 8px 0; }
+    .game-frame { height: calc(100svh - 84px); min-height: 520px; border-radius: 18px; }
+}
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.stick::before { content: ''; position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); border: 3px solid rgba(255, 255, 255, 0.55); }
+.stick-knob { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); }
+.minimap { position: absolute; right: 0; top: 40px; width: 132px; height: 84px; border-radius: 10px; border: 3px solid rgba(255, 255, 255, 0.95); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); pointer-events: none; }
+@media (max-width: 640px) { .minimap { width: 110px; height: 70px; } }
+.lbl.edge { font-size: 0.8rem; outline: 3px solid rgba(255, 255, 255, 0.9); }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lbl {
+    position: absolute; left: 0; top: 0; white-space: nowrap;
+    font-weight: 800; font-size: 0.85rem; line-height: 1.2; padding: 3px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92); color: #1F2440; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.lbl.sleep, .lbl.talk { background: rgba(255, 255, 255, 0.7); color: #5D6386; }
+.lbl.stir { background: #FFC82E; }
+.lbl.watch, .lbl.bang, .lbl.awake { background: #FF3B5C; color: #fff; font-size: 1rem; }
+.lbl.q { background: #FFC82E; font-size: 1rem; }
+.lbl.goal { background: #FFC82E; }
+.lbl.santa { background: transparent; box-shadow: none; font-size: 1.3rem; }
+.lbl.float { background: transparent; box-shadow: none; font-size: 1.15rem; color: #fff; text-shadow: 0 2px 0 #1F2440, 0 0 6px rgba(0, 0, 0, 0.5); }
+.lbl.float.bad { color: #FF8FA5; }
+.lbl.float.good { color: #FFE066; }
+.lbl.float.noise { color: #FFD3A0; }
+
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.flash.on { animation: flash 0.35s ease-out; }
+@keyframes flash { from { opacity: 0.5; } to { opacity: 0; } }
+
+.hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.hud-pill {
+    pointer-events: auto; font-family: inherit; font-weight: 800; font-size: 0.85rem; color: #1F2440;
+    background: rgba(255, 255, 255, 0.92); border: 0; border-radius: 999px; padding: 5px 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.hud-hp { color: #E53946; letter-spacing: 1px; }
+.hud-sound { margin-left: auto; cursor: pointer; }
+.noise-track { width: 64px; height: 10px; border-radius: 5px; background: #DDE3F5; overflow: hidden; display: inline-block; }
+.noise-track span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #FFC82E, #FF3B5C); transition: width 0.15s; }
+.hud.is-battle .hud-pill:not(.hud-hp) { opacity: 0.4; }
+
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(20, 23, 41, 0.45); backdrop-filter: blur(2px); }
+.card { background: var(--surface); color: var(--text); border-radius: 22px; padding: 24px 22px; width: min(420px, 100%); box-shadow: var(--shadow-hover); text-align: center; max-height: 100%; overflow: auto; }
+.kicker { font-weight: 800; font-size: 0.85rem; color: var(--pink); letter-spacing: 0.06em; }
+.title { font-size: clamp(2rem, 8vw, 2.6rem); font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
+.lead { font-weight: 700; line-height: 1.7; }
+.rules { list-style: none; text-align: left; background: var(--bg); border-radius: 14px; padding: 12px 14px; margin: 14px 0 16px; font-size: 0.88rem; display: grid; gap: 4px; }
+.rules li::before { content: '・'; color: var(--pink); font-weight: 800; }
+.intro-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+.intro-hint { font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px; text-align: left; background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+
+/* バトル */
+.battle {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    width: min(460px, calc(100% - 20px)); background: rgba(20, 23, 41, 0.92); color: #fff;
+    border-radius: 20px; padding: 14px 16px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    animation: bIn 0.3s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes bIn { from { transform: translate(-50%, 30px); opacity: 0; } }
+.b-alert { position: absolute; top: -18px; left: 16px; background: #FF3B5C; font-weight: 800; padding: 3px 14px; border-radius: 999px; font-size: 0.95rem; }
+.b-enemy { display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-size: 1.2rem; margin-top: 4px; }
+.b-line { font-size: 0.9rem; color: #FFD3DC; font-weight: 700; }
+.b-hpbar { height: 10px; background: rgba(255, 255, 255, 0.15); border-radius: 5px; overflow: hidden; margin: 6px 0 8px; }
+.b-hpbar span { display: block; height: 100%; background: #2DC47E; transition: width 0.25s; }
+.b-msg { font-weight: 800; min-height: 1.6em; font-size: 0.98rem; color: #FFE066; }
+.b-gauge { position: relative; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.14); margin: 8px 0 12px; overflow: hidden; }
+.b-zone { position: absolute; top: 0; bottom: 0; background: #FFC82E; opacity: 0.85; }
+.b-crit { position: absolute; top: 0; bottom: 0; width: 7%; background: #FF5C93; }
+.b-cursor { position: absolute; top: -3px; bottom: -3px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 8px #fff; }
+.b-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.b-santa { font-weight: 800; color: #FF8FA5; }
+.b-btn { flex: 1; max-width: 220px; font-size: 1.15rem; padding: 14px 18px; }
+
+/* 結果 */
+.o-you { font-weight: 800; color: var(--text-soft); margin-top: 8px; }
+.o-type { font-size: clamp(1.9rem, 7vw, 2.4rem); font-weight: 800; line-height: 1.25; }
+.o-lead { font-weight: 700; margin: 6px 0 12px; }
+.o-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+.o-stats div { background: var(--bg); border-radius: 12px; padding: 8px; }
+.o-stats dt { font-size: 0.75rem; color: var(--text-soft); font-weight: 700; }
+.o-stats dd { font-weight: 800; font-size: 1.1rem; }
+.result .btn + .btn { margin-top: 10px; }

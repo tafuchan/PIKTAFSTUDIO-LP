@@ -1,0 +1,9 @@
+{
+  "name": "piktaf-play-tools",
+  "private": true,
+  "description": "ゲームのビルド用（node tools/build-santa.js など）",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
