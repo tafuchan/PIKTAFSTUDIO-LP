@@ -3,20 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PIKTAF STUDIO - Indie iOS &amp; Android Apps</title>
-    <meta name="description" content="PIKTAF STUDIO は、iOS・Androidのアプリをつくっている個人開発スタジオです。Simple ToDo、おくるね、ドットガチャなどのアプリをつくっています。">
+    <title>PIKTAF STUDIO｜ブラウザですぐ遊べる診断・ミニゲーム</title>
+    <meta name="description" content="登録なし・無料、ブラウザですぐ遊べる診断とミニゲーム。個人開発スタジオ PIKTAF STUDIO が毎週あたらしいあそびを追加しています。ドットガチャ、おくるね、Simple ToDo などのアプリも。">
+    <link rel="canonical" href="https://piktaf-studio.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PIKTAF STUDIO">
+    <meta property="og:title" content="PIKTAF STUDIO｜ブラウザですぐ遊べる診断・ミニゲーム">
+    <meta property="og:description" content="登録なし・無料。ブラウザですぐ遊べる診断とミニゲームを毎週追加中。">
+    <meta property="og:url" content="https://piktaf-studio.com/">
+    <meta property="og:image" content="https://piktaf-studio.com/img/og-top.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+    <link rel="stylesheet" href="/css/play.css">
+    <link rel="stylesheet" href="/css/portal.css">
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -24,204 +31,89 @@
     <script src="/js/analytics.js"></script>
 </head>
 <body>
-    <!-- ローディング -->
-    <div class="loader" id="loader">
-        <div class="loader-pixel"></div>
-        <p class="loader-text">Loading...</p>
-    </div>
-
-    <!-- ナビゲーション -->
-    <nav class="nav">
-        <div class="nav-inner">
-            <a href="#" class="nav-logo">PIKTAF<span>STUDIO</span></a>
-            <ul class="nav-links">
-                <li><a href="#apps">Apps</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-            <div class="nav-meta">
-                <button class="theme-toggle" type="button" aria-label="テーマ切り替え" aria-pressed="false" title="ダークモードに切り替え">
-                    <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <nav class="topnav" aria-label="メイン">
+                <a href="#games">ゲーム</a>
+                <a href="#apps" class="hide-sm">アプリ</a>
+                <a href="#about" class="hide-sm">about</a>
+                <a href="#" class="x-link" data-x-follow hidden aria-label="Xでフォロー">𝕏</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="ライト／ダーク切り替え">
+                    <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                 </button>
-                <button class="nav-toggle" aria-label="メニュー">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+            </nav>
         </div>
-    </nav>
+    </header>
 
-    <!-- ヒーロー -->
-    <section class="hero">
-        <div class="hero-pixels" aria-hidden="true">
-            <div class="pixel-float pixel-1"></div>
-            <div class="pixel-float pixel-2"></div>
-            <div class="pixel-float pixel-3"></div>
-            <div class="pixel-float pixel-4"></div>
-            <div class="pixel-float pixel-5"></div>
-            <div class="pixel-float pixel-6"></div>
-            <div class="pixel-float pixel-7"></div>
-            <div class="pixel-float pixel-8"></div>
-        </div>
-        <div class="hero-content">
-            <p class="hero-label pixel-font">- Indie iOS &amp; Android Studio -</p>
-            <h1 class="hero-title">
-                <span class="hero-title-main">PIKTAF STUDIO</span>
-            </h1>
-            <p class="hero-desc">自分が使いたいアプリを、<br>シンプルにつくる小さなスタジオ。</p>
-            <div class="hero-actions">
-                <a href="#apps" class="btn btn-primary">アプリを見る</a>
-            </div>
-        </div>
-        <div class="hero-scroll">
-            <div class="hero-scroll-dot"></div>
-        </div>
-    </section>
+    <main>
+        <section class="intro wrap">
+            <h1>ブラウザで、<span class="hl">すぐ遊べる。</span></h1>
+            <p>診断とミニゲームを毎週追加中。登録なし・ぜんぶ無料。</p>
+        </section>
 
-    <!-- 実績バー -->
-    <section class="trust-bar">
-        <div class="container">
-            <div class="trust-items">
-                <div class="trust-item">
-                    <span class="trust-number pixel-font">2025</span>
-                    <span class="trust-label">Founded</span>
+        <!-- 新作 -->
+        <section class="wrap" aria-label="新作">
+            <a class="featured" id="featured" href="#"></a>
+        </section>
+
+        <!-- ゲーム一覧 -->
+        <section id="games" class="section">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2 class="section-title">ゲーム・診断</h2>
+                    <div class="filters" id="filters" role="tablist" aria-label="ジャンル"></div>
                 </div>
-                <div class="trust-divider"></div>
-                <div class="trust-item">
-                    <span class="trust-number pixel-font">iOS / Android</span>
-                    <span class="trust-label">Platform</span>
+                <div class="games-grid" id="games-grid"></div>
+            </div>
+        </section>
+
+        <!-- フォロー -->
+        <section class="wrap" id="follow-band" hidden>
+            <div class="follow-box">
+                <div>
+                    <h2>新作はXでいちばん先にお知らせ</h2>
+                    <p>新しいゲームの公開情報や、開発中の様子を投稿しています。</p>
                 </div>
-                <div class="trust-divider"></div>
-                <div class="trust-item">
-                    <span class="trust-number pixel-font">Indie</span>
-                    <span class="trust-label">Personal Studio</span>
+                <a class="btn btn-x btn-big" href="#" data-x-follow target="_blank" rel="noopener">𝕏 フォローする</a>
+            </div>
+        </section>
+
+        <!-- アプリ -->
+        <section id="apps" class="section">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2 class="section-title">スマホアプリ</h2>
+                    <p class="section-note">じっくり遊ぶなら、こちらもどうぞ。</p>
+                </div>
+                <div class="apps-grid" id="apps-grid"></div>
+            </div>
+        </section>
+
+        <!-- about -->
+        <section id="about" class="section">
+            <div class="wrap">
+                <div class="panel about">
+                    <h2 class="section-title">PIKTAF STUDIO について</h2>
+                    <p>ゲームとアプリをつくっている個人開発スタジオです。ちょっと笑えて、だれかに見せたくなるブラウザゲームを毎週つくっています。</p>
+                    <p>ご意見・ご感想・不具合のご報告は <a href="mailto:piktafstudio@gmail.com">piktafstudio@gmail.com</a> までお気軽にどうぞ。</p>
+                    <p class="about-note">※ 原則として制作のご依頼はお受けしておりません。</p>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Apps -->
-    <section id="apps" class="section">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-label pixel-font">Works</p>
-                <h2 class="section-title">つくっているもの</h2>
-                <div class="section-line"></div>
-            </div>
-            <div class="apps-grid">
-                <a href="okurune/" class="app-card-link">
-                    <article class="app-card">
-                        <div class="app-card-image">
-                            <div class="app-card-placeholder" style="background: linear-gradient(135deg, #FFF0EB 0%, #FFE3E8 100%);">
-                                <img src="okurune/assets/icon-256.png" alt="おくるね" width="96" height="96" loading="lazy" decoding="async" style="width: 96px; height: 96px; object-fit: contain;">
-                                <span>App Store / Google Play</span>
-                            </div>
-                        </div>
-                        <div class="app-card-body">
-                            <span class="app-card-badge">公開中</span>
-                            <h3>おくるね</h3>
-                            <p>誕生日と記念日を先に知らせ、いただいた・贈ったを記録できる贈り物メモ。お返しの時期と金額の目安まで教えてくれます。内祝いから香典返しまで、これ一冊で。</p>
-                            <div class="app-card-tags">
-                                <span class="tag">iPhone</span>
-                                <span class="tag">Android</span>
-                                <span class="tag">贈答管理</span>
-                            </div>
-                        </div>
-                    </article>
-                </a>
-                <a href="dotgacha/" class="app-card-link">
-                    <article class="app-card">
-                        <div class="app-card-image">
-                            <div class="app-card-placeholder">
-                                <img src="dotgacha/assets/app-icon.jpg" alt="ドットガチャのアプリアイコン" width="112" height="112" style="border-radius:24px;object-fit:contain;">
-                                <span>App Store / Google Play</span>
-                            </div>
-                        </div>
-                        <div class="app-card-body">
-                            <span class="app-card-badge">リリース済み</span>
-                            <h3>ドットガチャ</h3>
-                            <p>8,192種類のドット絵をガチャで集めて図鑑を埋め、自分だけのボードに自由に飾るコレクションゲーム。すきま時間に遊べるミニゲームも収録。</p>
-                            <div class="app-card-tags">
-                                <span class="tag">iPhone</span>
-                                <span class="tag">Android</span>
-                                <span class="tag">ガチャ</span>
-                                <span class="tag">コレクション</span>
-                            </div>
-                        </div>
-                    </article>
-                </a>
-                <a href="simpletodo/" class="app-card-link">
-                    <article class="app-card">
-                        <div class="app-card-image">
-                            <div class="app-card-placeholder" style="background: linear-gradient(135deg, #f8f4ff 0%, #e8f4ff 100%);">
-                                <img src="simpletodo/assets/icon-256.png" alt="Simple ToDo" width="96" height="96" loading="lazy" decoding="async" style="width: 96px; height: 96px; object-fit: contain;">
-                                <span>Released</span>
-                            </div>
-                        </div>
-                        <div class="app-card-body">
-                            <span class="app-card-badge">公開中</span>
-                            <h3>Simple ToDo</h3>
-                            <p>シンプルだけど、自分仕様にできる ToDo アプリ。繰り返しタスクの自動リセット、24色カスタムウィジェット、PDF出力に対応。</p>
-                            <div class="app-card-tags">
-                                <span class="tag">Android</span>
-                                <span class="tag">ToDo</span>
-                                <span class="tag">習慣化</span>
-                            </div>
-                        </div>
-                    </article>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- About -->
-    <section id="about" class="section section-alt">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-label pixel-font">About</p>
-                <h2 class="section-title">スタジオについて</h2>
-                <div class="section-line"></div>
-            </div>
-            <div class="about-block">
-                <p>自分が使いたいアプリを、シンプルにつくる小さな個人スタジオです。</p>
-                <p>必要以上の機能は載せず、データはユーザーの端末の中に。<br>広告や課金もできるだけ控えめに、長く使える形を目指しています。</p>
-                <p>Android アプリからはじめて、いまは iOS アプリも開発しています。<br>気が向いたものを不定期で公開しています。</p>
-                <p class="about-note">※ 原則として制作のご依頼はお受けしておりません。</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="section">
-        <div class="container">
-            <div class="section-header">
-                <p class="section-label pixel-font">Contact</p>
-                <h2 class="section-title">お問い合わせ</h2>
-                <div class="section-line"></div>
-            </div>
-            <div class="contact-simple">
-                <p>アプリへのご意見・ご感想・不具合報告は、<br>下記メールアドレスまでお気軽にどうぞ。</p>
-                <a href="mailto:piktafstudio@gmail.com" class="contact-email">
-                    <span class="contact-email-icon pixel-font">@</span>
-                    <span>piktafstudio@gmail.com</span>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- フッター -->
     <footer class="footer">
-        <div class="container">
-            <div class="footer-inner">
-                <div class="footer-logo pixel-font">PIKTAF STUDIO</div>
-                <ul class="footer-links">
-                    <li><a href="/privacy.html">当サイトのプライバシーポリシー</a></li>
-                </ul>
-                <p class="footer-copy">&copy; 2026 PIKTAF STUDIO. All rights reserved.</p>
-            </div>
-        </div>
+        <ul class="footer-links">
+            <li><a href="/privacy.html">当サイトのプライバシーポリシー</a></li>
+            <li><a href="mailto:piktafstudio@gmail.com">お問い合わせ</a></li>
+        </ul>
+        <p>&copy; 2026 PIKTAF STUDIO</p>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="/play/games.js"></script>
+    <script src="/play/_kit/kit.js"></script>
+    <script src="/js/portal.js"></script>
 </body>
 </html>

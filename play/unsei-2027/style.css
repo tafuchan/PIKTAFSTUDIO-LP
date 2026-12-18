@@ -1,0 +1,67 @@
+/* 2027年 運勢診断 */
+.game-wrap { padding-top: 28px; padding-bottom: 10px; max-width: 620px; }
+.game-panel { background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; }
+.game-head {
+    text-align: center; color: #fff; padding: 26px 20px 24px;
+    background: linear-gradient(135deg, #FF5C93 0%, #FF8A3C 100%);
+}
+.game-kicker { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.1em; opacity: 0.95; }
+.game-h1 { font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 800; line-height: 1.3; }
+.game-h1 .year { font-size: 1.35em; letter-spacing: 0.02em; }
+.game-sub { font-weight: 700; opacity: 0.95; }
+.screen { padding: 22px; }
+
+.game-form { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.field input, .field select {
+    font: inherit; font-weight: 700; font-size: 1.1rem; color: var(--text);
+    background: var(--bg); border: 2px solid transparent; border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--pink); background: var(--surface); }
+.bday { display: flex; align-items: center; gap: 8px; }
+.bday select { flex: 1; }
+.fineprint { font-size: 0.78rem; color: var(--text-soft); text-align: center; }
+.preview { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; opacity: 0.9; }
+.preview svg { width: 34px; height: 34px; }
+
+/* 抽選中（スロット） */
+.slot { min-height: 300px; display: grid; place-items: center; align-content: center; gap: 14px; }
+.slot-label { font-weight: 800; font-size: 1.2rem; color: var(--text-soft); }
+.slot-window {
+    min-width: 280px; text-align: center; padding: 18px 24px; border-radius: 18px; background: var(--bg);
+    font-size: 2.2rem; font-weight: 800; color: var(--pink);
+}
+
+/* 結果 */
+.result-card { --rc: var(--pink); text-align: center; }
+.result-who { font-weight: 800; font-size: 1.05rem; color: var(--text-soft); }
+.result-icon { display: grid; place-items: center; margin: 12px auto 2px; }
+.result-icon svg { width: 104px; height: 104px; }
+.result-title { font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.3rem); line-height: 1.2; color: var(--rc); margin: 4px 0 6px; }
+.result-lead { font-weight: 800; font-size: 1.15rem; }
+.rare-badge { display: inline-block; margin-top: 10px; background: var(--yellow); color: #1F2440; font-weight: 800; border-radius: 999px; padding: 4px 16px; }
+.result-body { text-align: left; font-size: 0.98rem; background: var(--bg); border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 14px; }
+.meters { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 18px auto 6px; max-width: 300px; text-align: left; }
+.meters dt { font-weight: 800; }
+.meters dd { display: flex; gap: 5px; }
+.meters i { width: 26px; height: 12px; border-radius: 6px; background: var(--line); }
+.meters i.on { background: var(--rc); }
+.lucky { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.lucky div { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 4px; }
+.lucky dt { font-size: 0.72rem; color: var(--text-soft); font-weight: 700; }
+.lucky dd { font-weight: 800; font-size: 1rem; line-height: 1.4; }
+
+.result-actions { display: flex; flex-direction: column; gap: 12px; margin: 22px 0 6px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 .btn { font-size: 0.98rem; padding: 12px 8px; }
+
+.collection { margin-top: 20px; padding-top: 18px; border-top: 2px solid var(--bg); }
+.collection h3 { font-weight: 800; font-size: 1.1rem; }
+.c-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; margin-top: 10px; }
+.c-grid li {
+    border-radius: var(--radius-sm); background: var(--bg); display: grid; place-items: center; align-content: center; gap: 2px;
+    padding: 8px 2px; text-align: center; font-size: 0.68rem; font-weight: 700; line-height: 1.3; min-height: 76px;
+}
+.c-grid li svg { width: 32px; height: 32px; }
+.c-grid li.unknown { color: var(--text-soft); font-size: 1.3rem; font-weight: 800; opacity: 0.6; }
+.c-grid li.rare.unknown { background: linear-gradient(135deg, var(--bg), color-mix(in srgb, var(--yellow) 40%, var(--bg))); }
