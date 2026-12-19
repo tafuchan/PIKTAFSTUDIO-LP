@@ -116,3 +116,8 @@
 /* 結果の共有ページ */
 .share-card { margin: 8px auto 0; width: min(560px, 100%); }
 .share-img { width: 100%; height: auto; border-radius: 14px; margin-bottom: 14px; display: block; }
+
+#ov-start { background: url(img/sc01_forest.jpg) center/cover; }
+#ov-start .card { background: rgba(255, 255, 255, 0.94); }
+[data-theme="dark"] #ov-start .card { background: rgba(31, 35, 64, 0.94); }
+.r-img { display: block; width: calc(100% + 44px); height: auto; margin: -24px -22px 12px; border-radius: 22px 22px 0 0; }

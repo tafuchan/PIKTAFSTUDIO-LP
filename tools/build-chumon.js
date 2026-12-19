@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /* 注文の多い料理店 3D脱出：ゲームのまとめ（esbuild）、結果ごとの共有ページ、OGP画像とサムネイル
    使い方: node tools/build-chumon.js        （game.js と結果ページ）
-          node tools/build-chumon.js --og   （OGP画像・サムネも Playwright で書き出す。
-                                              先に リポジトリ直下で python3 -m http.server 8123 を起動しておく） */
+          node tools/build-chumon.js --og   （OGP画像・サムネも Playwright で書き出す。背景は img/ の場面イメージ） */
 const fs = require('fs');
 const path = require('path');
 const esbuild = require('esbuild');
@@ -84,13 +83,13 @@ function ogHTML(bg, r) {
     const css = `${FONT}
       *{margin:0;padding:0;box-sizing:border-box}
       body{width:1200px;height:630px;overflow:hidden;font-family:'M PLUS Rounded 1c';font-weight:800;color:#2A1A30;
-        background:url(${bg}) center/cover;position:relative}
+        background:url(${bg}) left center/cover;position:relative}
       .panel{position:absolute;right:40px;top:40px;bottom:40px;width:580px;background:rgba(255,253,246,.95);border-radius:28px;
         border:6px solid #C9A24A;padding:40px 44px;display:flex;flex-direction:column;justify-content:center}
       .k{font-size:28px;color:#B0306A}
       .m{font-family:'Shippori Mincho B1';font-size:64px;line-height:1.15;color:#5B2E63;margin-top:6px}
       .who{font-size:30px;color:#6B5A70;margin-top:22px}
-      .t{font-size:${r ? (Array.from(r.title).length >= 7 ? 54 : 64) : 64}px;white-space:nowrap;line-height:1.2;color:${r ? r.color : '#5B2E63'}}
+      .t{font-size:${r ? Math.min(64, Math.floor(490 / Array.from(r.title).length)) : 64}px;white-space:nowrap;line-height:1.2;color:${r ? r.color : '#5B2E63'}}
       .l{font-size:28px;margin-top:12px;color:#2A1A30}
       .foot{margin-top:26px;font-size:22px;color:#6B5A70}
       .rare{display:inline-block;background:#FFC82E;border-radius:999px;padding:2px 16px;font-size:24px;margin-left:10px;vertical-align:middle}`;
@@ -114,37 +113,12 @@ function thumbHTML(bg) {
     </style></head><body><p class="m">注文の多い<br>料理店</p><p class="s">3D脱出・全9結末</p></body></html>`;
 }
 
-async function shootScenes(browser) {
-    // ゲームを開いて、決めた位置からキャンバスだけを撮る
-    const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
-    await page.addInitScript(() => { window.__CHUMON_DEBUG = true; });
-    await page.goto('http://localhost:8123/play/chumon/', { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__G, null, { timeout: 30000 });
-    await page.addStyleTag({ content: '.overlay,.hud,.signcard,.subtitle,.prompt,.toast{display:none!important}.game-frame{border-radius:0!important;width:1200px!important;height:630px!important;max-width:none}' });
-    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-    const shots = {};
-    const scenes = { facade: [0, 13, 0, 0.1], ogfacade: [0, 12, -0.42, 0.1], door: [0.9, -29.6, -0.33, 0.03] };
-    for (const [name, [x, z, yaw, pitch]] of Object.entries(scenes)) {
-        await page.evaluate(([x, z, yaw, pitch]) => {
-            const G = window.__G; G.P.x = x; G.P.z = z; G.P.yaw = yaw; G.P.pitch = pitch;
-            if (z < -27) G.doorObjs[6].eyes.forEach((e) => { e.visible = true; });
-        }, [x, z, yaw, pitch]);
-        await page.waitForTimeout(900);
-        const file = path.join(GAME, 'og', `_${name}.png`);
-        await (await page.$('#frame')).screenshot({ path: file });
-        shots[name] = file;
-    }
-    await page.close();
-    return shots;
-}
-
 async function renderOG() {
     const { chromium } = require('playwright');
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const out = path.join(GAME, 'og');
     fs.mkdirSync(out, { recursive: true });
     fs.mkdirSync(path.join(GAME, 'img'), { recursive: true });
-    const shots = await shootScenes(browser);
     const page = await browser.newPage({ viewport: { width: 800, height: 800 }, deviceScaleFactor: 1 });
     const snap = async (html, file, w, h) => {
         const tmp = path.join(out, '_tmp.html');
@@ -156,10 +130,9 @@ async function renderOG() {
         fs.unlinkSync(tmp);
         console.log(path.relative(ROOT, file));
     };
-    await snap(thumbHTML('_facade.png'), path.join(GAME, 'img/thumb.jpg'), 800, 800);
-    await snap(ogHTML('_ogfacade.png', null), path.join(out, 'main.jpg'), 1200, 630);
-    for (const r of D.RESULTS) await snap(ogHTML(r.id === 'kaeru' || r.id === 'kan' ? '_ogfacade.png' : '_door.png', r), path.join(out, `${r.id}.jpg`), 1200, 630);
-    Object.values(shots).forEach((f) => fs.unlinkSync(f));
+    await snap(thumbHTML('../img/facade_sq.jpg'), path.join(GAME, 'img/thumb.jpg'), 800, 800);
+    await snap(ogHTML('../img/sc01_forest.jpg', null), path.join(out, 'main.jpg'), 1200, 630);
+    for (const r of D.RESULTS) await snap(ogHTML(`../img/${r.img}.jpg`, r), path.join(out, `${r.id}.jpg`), 1200, 630);
     await browser.close();
 }
 

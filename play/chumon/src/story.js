@@ -32,7 +32,7 @@ export const DOORS = [
       needs: ['safe', 'cream'],
       readLines: ['クリームをぬれというのはどういうんだ。'],
       passLines: ['そうそう、ぼくは耳には塗らなかった。'] },
-    { z: -27, kind: 'wood', color: '#FFF1C9', ink: '#8C5A00',
+    { z: -27, kind: 'wood', tint: '#C99A7E', color: '#FFF1C9', ink: '#8C5A00',
       front: '料理はもうすぐできます。十五分とお待たせはいたしません。すぐたべられます。早くあなたの頭に瓶の中の香水をよく振りかけてください。',
       back: 'いろいろ注文が多くてうるさかったでしょう。お気の毒でした。もうこれだけです。どうかからだ中に、壺の中の塩をたくさんよくもみ込んでください。',
       needs: ['ear', 'perfume'],
