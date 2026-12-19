@@ -13,18 +13,6 @@
         },
         games: [
             {
-                slug: 'shinobi-santa',
-                title: 'しのび足サンタ',
-                catch: 'バレずにプレゼントを置け。見つかったらバトルで気絶させろ。',
-                type: 'バカゲー',
-                time: '5分',
-                url: '/play/shinobi-santa/',
-                thumb: '/play/shinobi-santa/img/thumb.jpg',
-                color: '#E53946',
-                isNew: true,
-                released: '2026-12-18'
-            },
-            {
                 slug: 'unsei-2027',
                 title: '2027年 運勢診断',
                 catch: '名前を入れるだけ。あなたの2027年は「何の年」？',
