@@ -4,8 +4,11 @@
 import {
     WebGLRenderer, Scene, PerspectiveCamera, Color, FogExp2, AmbientLight, SpotLight, PointLight, Object3D,
     BoxGeometry, PlaneGeometry, CapsuleGeometry, SphereGeometry, Mesh, Group, InstancedMesh, MeshStandardMaterial,
-    MeshBasicMaterial, CanvasTexture, RepeatWrapping, SRGBColorSpace, ACESFilmicToneMapping, MathUtils, Vector3, Matrix4
+    MeshBasicMaterial, CanvasTexture, RepeatWrapping, SRGBColorSpace, ACESFilmicToneMapping, MathUtils, Vector3, Matrix4,
+    AnimationMixer, LoopOnce
 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import TYPESDATA from '../types.js';
 
 const SLUG = 'horror-check';
@@ -190,25 +193,36 @@ function buildWorld() {
     world.add(monster.g);
 }
 
-// ================= 化け物（仮：顔のない黒い影） =================
+// ================= 化け物：ケイビイン（懐中電灯を持ったマネキンの警備員） =================
+// モデルは m/keibiin.glb（idle / walk / attack の動きつき）。読み込むまでは「はじめる」を押せない
+const M_STRIDE = 1.44;   // 歩きの動き1回分で進む距離（m）
 function makeMonster() {
     const g = new Group();
-    const black = new MeshStandardMaterial({ color: '#1A1A1E', roughness: 0.5, metalness: 0.1 }); // 光が当たると、ぬめっと浮かぶ
-    const body = new Mesh(new CapsuleGeometry(0.26, 1.25, 6, 12), black); body.position.y = 1.35; body.scale.z = 0.7; g.add(body);
-    const head = new Mesh(new SphereGeometry(0.21, 16, 12), black); head.position.y = 2.32; head.scale.set(0.9, 1.15, 0.9); g.add(head);
-    const arms = [];
-    for (const s of [-1, 1]) {
-        const p = new Group(); p.position.set(s * 0.3, 1.95, 0); g.add(p);
-        const a = new Mesh(new CapsuleGeometry(0.06, 1.25, 4, 8), black); a.position.y = -0.7; p.add(a);
-        arms.push(p);
-    }
-    const legs = [];
-    for (const s of [-1, 1]) {
-        const p = new Group(); p.position.set(s * 0.13, 0.82, 0); g.add(p);
-        const l = new Mesh(new CapsuleGeometry(0.08, 0.7, 4, 8), black); l.position.y = -0.42; p.add(l);
-        legs.push(p);
-    }
-    return { g, head, arms, legs, state: 'wait', t: 0, path: [], target: null, last: null, speed: 0, step: 0, repath: 0 };
+    // 手に持った懐中電灯の光。廊下の奥から光が近づいてくるのが見える
+    const beam = new SpotLight('#FFE2B0', 30, 15, 0.42, 0.55, 1.6);
+    const aim = new Object3D(); scene.add(beam, aim); beam.target = aim;
+    return { g, beam, aim, hand: null, mixer: null, acts: {}, cur: null, state: 'wait', t: 0, path: [], target: null, last: null, speed: 0, step: 0, repath: 0 };
+}
+function loadMonster() {
+    const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+    return new Promise((ok, ng) => loader.load('m/keibiin.glb', (gl) => {
+        const M = monster, o = gl.scene;
+        o.traverse((m) => { if (m.isMesh) m.frustumCulled = false; });
+        M.g.add(o);
+        M.hand = o.getObjectByName('DEF-handR') || o.getObjectByName('DEF-hand.R');
+        M.mixer = new AnimationMixer(o);
+        for (const c of gl.animations) M.acts[c.name] = M.mixer.clipAction(c);
+        playM('idle', 0);
+        ok();
+    }, undefined, ng));
+}
+function playM(name, fade = 0.25) {
+    const M = monster, a = M.acts[name];
+    if (!a || M.cur === a) return;
+    a.reset().fadeIn(fade).play();
+    if (name === 'attack') { a.setLoop(LoopOnce); a.clampWhenFinished = true; }
+    if (M.cur) M.cur.fadeOut(fade);
+    M.cur = a;
 }
 const monster = makeMonster();
 
@@ -256,7 +270,7 @@ st.shot = (monsterAhead) => {
     }
     pos.set(best.x * T, 0, best.z * T);
     st.yaw = Math.atan2(-best.dx, -best.dz); st.pitch = -0.04;
-    if (monsterAhead) { monster.g.position.set((best.x + best.dx * monsterAhead) * T, 0, (best.z + best.dz * monsterAhead) * T); monster.g.rotation.y = Math.atan2(-best.dx, -best.dz); monster.t = 1e9; monster.state = 'wait'; }
+    if (monsterAhead) { monster.g.position.set((best.x + best.dx * monsterAhead) * T, 0, (best.z + best.dz * monsterAhead) * T); monster.g.rotation.y = Math.atan2(-best.dx, -best.dz); monster.t = 1e9; monster.state = 'wait'; animMonster(0, 0); }
     return best;
 };
 st.exitTile = () => exit; st.tile = () => tileOf(pos); st.grid = () => grid;
@@ -423,7 +437,7 @@ function pathLen(a, b) {
 }
 function updateMonster(dt) {
     const M = monster, mp = M.g.position;
-    if (st.mode !== 'play') { animMonster(dt, 0); return; }
+    if (st.mode !== 'play') { if (M.state === 'caught' && M.mixer) { const dx = pos.x - mp.x, dz = pos.z - mp.z; M.g.rotation.y = Math.atan2(dx, dz); } animMonster(dt, 0); return; }
     M.t -= dt;
     M.repath -= dt;
     if (M.state === 'wait') { if (M.t <= 0) { M.state = 'wander'; M.path = []; } animMonster(dt, 0); return; }
@@ -479,15 +493,24 @@ function updateMonster(dt) {
         const stride = M.state === 'hunt' ? 1.1 : 0.85;
         if (M.step > stride) { M.step = 0; sfx('mstep', M.state === 'hunt' ? 1 : 0.6); }
     }
-    if (monsterDist() < 0.85) finish(false);
+    if (monsterDist() < 0.85) { M.state = 'caught'; finish(false); }
 }
+const _hp = new Vector3();
 function animMonster(dt, speed) {
-    const M = monster, t = st.time;
-    const k = Math.min(1, speed / 3);
-    M.legs[0].rotation.x = Math.sin(t * 7) * 0.6 * k; M.legs[1].rotation.x = -Math.sin(t * 7) * 0.6 * k;
-    M.arms[0].rotation.x = -Math.sin(t * 7) * 0.4 * k + Math.sin(t * 1.3) * 0.08; M.arms[1].rotation.x = Math.sin(t * 7) * 0.4 * k + Math.sin(t * 1.1) * 0.08;
-    M.head.rotation.z = Math.sin(t * 0.9) * 0.25; // 首をかしげる
-    M.g.rotation.z = Math.sin(t * 2.1) * 0.03;
+    const M = monster;
+    if (M.mixer) {
+        if (M.state === 'caught') playM('attack', 0.12);
+        else if (speed > 0.1) { playM('walk'); M.cur.timeScale = speed / M_STRIDE * M.cur.getClip().duration; }
+        else playM('idle');
+        M.mixer.update(dt);
+    }
+    // 懐中電灯：手の位置から、向いている方向の少し下を照らす
+    M.g.updateMatrixWorld(true);
+    if (M.hand) M.hand.getWorldPosition(_hp); else _hp.copy(M.g.position).setY(1.1);
+    M.beam.position.copy(_hp);
+    const ry = M.g.rotation.y;
+    M.aim.position.set(_hp.x + Math.sin(ry) * 5, 0.2, _hp.z + Math.cos(ry) * 5);
+    M.beam.intensity = M.state === 'hunt' ? 38 : 26;
 }
 
 // ================= 音（じわ怖：急な大音量は出さない） =================
@@ -670,7 +693,12 @@ function finish(escaped) {
     setTimeout(() => { $('hud').hidden = true; $('scr-over').hidden = false; }, escaped ? 1400 : 2600);
     PK.track('game_result', { game: SLUG, type: T2.id, pct, escaped });
 }
-$('btn-start').addEventListener('click', startGame);
+const btnStart = $('btn-start'), startLabel = btnStart.textContent;
+btnStart.disabled = true; btnStart.textContent = '読み込み中…';
+st.ready = false;
+loadMonster().then(() => { st.ready = true; btnStart.disabled = false; btnStart.textContent = startLabel; if (dbg.has('autostart')) startGame(); })
+    .catch(() => { btnStart.disabled = false; btnStart.textContent = startLabel; $('hint').textContent = '化け物の読み込みに失敗しました。再読み込みしてください'; });
+btnStart.addEventListener('click', startGame);
 $('btn-retry').addEventListener('click', () => { PK.track('retry', { game: SLUG }); startGame(); });
 $('btn-share').addEventListener('click', () => {
     const T2 = st.lastType, s = st.stats;
@@ -684,4 +712,3 @@ PK.mountMore($('more'), SLUG);
 resize();
 newGame();
 requestAnimationFrame(frame);
-if (dbg.has('autostart')) startGame();

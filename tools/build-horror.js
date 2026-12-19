@@ -113,11 +113,12 @@ async function renderImages() {
     }).listen(port + 1);
     // ゲーム画面を撮って背景にする
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-    // 迷路の廊下（懐中電灯の先に出口の緑の光が見える向き）
+    // 迷路の廊下と、その奥に立つケイビイン
     await page.goto(`http://localhost:${port + 1}/play/horror-check/?autostart=1&nomonster=1`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__horror.mode === 'play', null, { timeout: 60000 });
     await page.evaluate(() => {
         const st = window.__horror;
-        st.shot();
+        st.shot(3.2); // 廊下の奥にケイビイン
         st.mode = 'shot'; // ゴール判定などを止める
         document.querySelector('#hint').hidden = true;
         document.querySelector('#hud').style.visibility = 'hidden';
