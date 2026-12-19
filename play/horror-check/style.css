@@ -1,0 +1,64 @@
+/* ホラー耐性チェック */
+.play-wrap { padding-top: 16px; max-width: 1100px; }
+.game-frame {
+    position: relative; width: 100%; height: min(78vh, 680px); min-height: 460px;
+    border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); background: #020203;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+@media (max-width: 640px) {
+    .play-wrap { padding: 8px 8px 0; }
+    .game-frame { height: calc(100svh - 84px); min-height: 520px; border-radius: 18px; }
+}
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.9) 100%); opacity: 0.35; transition: opacity 0.3s; }
+.fade { position: absolute; inset: 0; pointer-events: none; background: #000; opacity: 0; }
+.fade.on { animation: fadeOut 2.4s ease-in forwards; }
+.fade.green { background: #DFFFEA; }
+@keyframes fadeOut { 0% { opacity: 0; } 100% { opacity: 1; } }
+.stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.stick::before { content: ''; position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); border: 3px solid rgba(255, 255, 255, 0.35); }
+.stick-knob { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); }
+
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud-pill {
+    position: absolute; top: 10px; pointer-events: auto; font-family: inherit; font-weight: 800; font-size: 0.85rem; color: #E8EAF5;
+    background: rgba(20, 22, 32, 0.7); border: 0; border-radius: 999px; padding: 5px 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.stamina { left: 10px; }
+.hud-sound { right: 10px; cursor: pointer; }
+.st-track { width: 90px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; display: inline-block; }
+.st-track span { display: block; height: 100%; width: 100%; background: #9AD7FF; }
+.stamina.low .st-track span { background: #FF6B7A; }
+.run-btn {
+    position: absolute; right: 18px; bottom: 22px; width: 84px; height: 84px; border-radius: 50%; pointer-events: auto;
+    font-family: inherit; font-weight: 800; font-size: 1rem; color: #fff; background: rgba(255, 255, 255, 0.14);
+    border: 3px solid rgba(255, 255, 255, 0.45); display: none; touch-action: none;
+}
+.run-btn.on { background: rgba(255, 92, 147, 0.6); }
+@media (pointer: coarse) { .run-btn { display: block; } }
+.hint {
+    position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); width: max-content; max-width: 90%;
+    color: #E8EAF5; font-weight: 700; text-align: center; line-height: 1.7; text-shadow: 0 2px 8px #000; transition: opacity 1.2s;
+}
+.hint.out { opacity: 0; }
+
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(5, 6, 10, 0.55); }
+.card { background: var(--surface); color: var(--text); border-radius: 22px; padding: 24px 22px; width: min(440px, 100%); box-shadow: var(--shadow-hover); text-align: center; max-height: 100%; overflow: auto; }
+.kicker { font-weight: 800; font-size: 0.85rem; color: var(--pink); letter-spacing: 0.06em; }
+.title { font-size: clamp(1.8rem, 7vw, 2.3rem); font-weight: 800; line-height: 1.25; margin: 4px 0 8px; }
+.lead { font-weight: 700; line-height: 1.7; }
+.rules { list-style: none; text-align: left; background: var(--bg); border-radius: 14px; padding: 12px 14px; margin: 14px 0 10px; font-size: 0.86rem; display: grid; gap: 4px; }
+.rules li::before { content: '・'; color: var(--pink); font-weight: 800; }
+.note { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 14px; text-align: left; line-height: 1.6; }
+
+.o-you { font-weight: 800; color: var(--text-soft); margin-top: 8px; }
+.o-pct { font-size: clamp(3rem, 14vw, 4.2rem); font-weight: 800; line-height: 1.05; }
+.o-pct span { font-size: 1.25em; }
+.o-type { font-size: clamp(1.6rem, 6.5vw, 2.1rem); font-weight: 800; line-height: 1.25; }
+.o-lead { font-weight: 700; margin: 6px 0 12px; }
+.o-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+.o-stats div { background: var(--bg); border-radius: 12px; padding: 8px; }
+.o-stats dt { font-size: 0.75rem; color: var(--text-soft); font-weight: 700; }
+.o-stats dd { font-weight: 800; font-size: 1.1rem; }
+.result .btn + .btn { margin-top: 10px; }

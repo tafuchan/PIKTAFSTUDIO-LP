@@ -13,6 +13,18 @@
         },
         games: [
             {
+                slug: 'horror-check',
+                title: 'ホラー耐性チェック',
+                catch: '暗い迷路で化け物から逃げろ。逃げ方からホラー耐性を判定。',
+                type: '診断ゲーム',
+                time: '3分',
+                url: '/play/horror-check/',
+                thumb: '/play/horror-check/img/thumb.jpg',
+                color: '#3A4466',
+                isNew: true,
+                released: '2026-12-19'
+            },
+            {
                 slug: 'unsei-2027',
                 title: '2027年 運勢診断',
                 catch: '名前を入れるだけ。あなたの2027年は「何の年」？',
