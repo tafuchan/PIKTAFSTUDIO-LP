@@ -18,7 +18,9 @@
   <button id="go" class="plate" disabled>あるく</button>
 </section>
 <div id="cap" class="cap" hidden></div>
-<button id="turn" class="turn" data-mode="turn"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="t" d="M24.5 20.5c1.6-1.2 2.5-2.7 2.5-4.3C27 11.7 22 8.5 16 8.5S5 11.7 5 16.2c0 4 3.9 6.9 9 7.5M10.8 19.6l4 4.2-4.3 3.9"/><path class="b" d="M16 5v18M8.5 16l7.5 7.5 7.5-7.5"/></svg><b>ふりむく</b></button>
+<div id="hand" hidden><i class="ring"></i><svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg><svg class="fin" viewBox="0 0 48 58" aria-hidden="true"><path d="M14 9a4.500 4.500 0 0 1 9 0v16.500a4 4 0 0 1 7.600 1 4 4 0 0 1 7 1.600 3.800 3.800 0 0 1 6.400 2.900V41c0 8.500-5 13.500-13 13.500h-3.500c-5.500 0-9-2.300-11.700-6.500L6.300 36.500c-2.200-3.600 2-7.400 5-4.600l2.700 2.600z"/><path class="k" d="M23 25.500v7M30.600 27v6M37.600 28.500v5"/></svg><b></b></div>
+<div id="todo" hidden><b></b><span></span></div>
+<button id="turn" class="turn" data-mode="turn"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="t" d="M24.5 20.5c1.6-1.2 2.5-2.7 2.5-4.3C27 11.7 22 8.5 16 8.5S5 11.7 5 16.2c0 4 3.9 6.9 9 7.5M10.8 19.6l4 4.2-4.3 3.9"/><path class="b" d="M26 16H7M15 8l-8 8 8 8"/><path class="s" d="M7 8l8 8-8 8M17 8l8 8-8 8"/></svg><b>ふりむく</b></button>
 <button id="mute" class="ico" aria-label="音のオンオフ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9c1.7 1.6 1.7 4.4 0 6M18 6.8c3 2.9 3 7.5 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <section id="fin" hidden><p>つぎの部屋へ、つづく</p><button class="plate" onclick="location.reload()">もういちど</button></section>
 <div id="live" aria-live="polite"></div>

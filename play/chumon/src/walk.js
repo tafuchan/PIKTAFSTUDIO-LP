@@ -13,11 +13,11 @@ export class Walker {
     place(x, y, yawDeg, pitchDeg) { this.x = x; this.z = -y; this.yaw = -yawDeg * Math.PI / 180; this.pitch = pitchDeg * Math.PI / 180; this.path = []; this.tw = null; }
     /* なめらかに移る。to: {x,z,yaw,pitch,eye}（ラジアン） */
     glide(to, sec) {
-        this.path = []; this.vyaw = this.vpitch = 0;
+        this.path = []; this.vyaw = this.vpitch = 0; const old = this.tw; this.tw = null; if (old) old.done(false);   // 上書きされた移動も、必ず終わらせる
         return new Promise((done) => { this.tw = { t: 0, sec, f: { x: this.x, z: this.z, yaw: this.yaw, pitch: this.pitch, eye: this.eye }, to: { x: this.x, z: this.z, yaw: this.yaw, pitch: this.pitch, eye: this.eye, ...to }, done }; });
     }
     lookAt(v, pitchBias = 0) { const dx = v.x - this.x, dz = v.z - this.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(v.y - this.eye, Math.hypot(dx, dz)) + pitchBias }; }
-    drag(dx, dy) { const k = .0042; this.vyaw = this.vyaw * .4 + dx * k * 26; this.vpitch = this.vpitch * .4 + dy * k * 22; this.yaw += dx * k; this.pitch = Math.max(-1.25, Math.min(1.1, this.pitch + dy * k)); if (this.tw && !this.lock) { this.tw.done(); this.tw = null; } }
+    drag(dx, dy) { const k = .0042; this.vyaw = this.vyaw * .4 + dx * k * 26; this.vpitch = this.vpitch * .4 + dy * k * 22; this.yaw += dx * k; this.pitch = Math.max(-1.25, Math.min(1.1, this.pitch + dy * k)); if (this.tw && !this.lock) { const o = this.tw; this.tw = null; o.done(false); } }
     ok(x, z) {
         const r = .25; let inside = false; const P = this.poly;
         for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -38,7 +38,7 @@ export class Walker {
             for (const k of ['x', 'z', 'pitch', 'eye']) this[k] = w.f[k] + (w.to[k] - w.f[k]) * e;
             this.yaw = w.f.yaw + angDiff(w.f.yaw, w.to.yaw) * e;
             const mv = Math.hypot(w.to.x - w.f.x, w.to.z - w.f.z) / w.sec; this.sp = damp(this.sp, mv, 8, dt);
-            if (w.t >= 1) { this.tw = null; w.done(); }
+            if (w.t >= 1) { this.tw = null; w.done(true); }
         } else if (!this.lock) {
             this.yaw += this.vyaw * dt * .35; this.pitch = Math.max(-1.25, Math.min(1.1, this.pitch + this.vpitch * dt * .3));
             this.vyaw = damp(this.vyaw, 0, 9, dt); this.vpitch = damp(this.vpitch, 0, 9, dt);
