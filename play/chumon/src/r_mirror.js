@@ -37,7 +37,7 @@ export default {
         N.door_prev.userData.y0 = N.door_prev.rotation.y; N.door_next.userData.y0 = N.door_next.rotation.y;
         N.door_next.attach(N.mirror_note); if (N.mirror_backtext) N.door_prev.attach(N.mirror_backtext);
         // 扉のむこう
-        const dark = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ color: '#2a1a2c' })); dark.position.copy(V(.6, 6.1, 1.2)); room.root.add(dark); F.beyond = dark;
+const dark = new THREE.Mesh(new THREE.PlaneGeometry(5.2 * 1.019253, 5.2), new THREE.MeshBasicMaterial({ color: '#ffffff' })); dark.position.copy(V(.62, 7.2, .95)); tex('next_gun.webp', { repeat: false, flip: true }).then((t) => { dark.material.map = t; dark.material.needsUpdate = true; }); room.root.add(dark); F.beyond = dark;
         const mirrorStop = () => ({ ...me(c, .98, -.10), eye: 1.60 });
         A.push({ nodes: [N.mirror_brush], near: V(-.82, 4.42, 1.04), r: .30, off: () => F.held || F.gone, stop: mirrorStop, use: () => take() });
         A.push({ nodes: [mir, N.mirror_frame_glass], near: c, r: .62, off: () => F.held || F.gone, stop: mirrorStop, face: true, use: () => take() });
@@ -115,7 +115,7 @@ async function vanish() {
     await new Promise((r) => app.anim(1.5, (k, t) => { mats.forEach((m) => { m.opacity = 1 - THREE.MathUtils.smoothstep(t, .15, .8); }); smoke.forEach((s) => { const q = THREE.MathUtils.clamp((t - s.userData.d) / .6, 0, 1); s.material.opacity = Math.sin(q * Math.PI) * .34; s.position.y = p.y + .02 + q * .16; s.position.x += s.userData.x * .01; s.scale.setScalar(s.userData.s * (1 + q * 1.6)); }); }, r));
     b.visible = false; smoke.forEach((s) => room.root.remove(s)); await app.wait(.8);
     // どう
-    app.audio.gust(); app.shake = 1.1; leaves(); const w = app.me.lookAt(V(1.25, 4.5, 1.50)); app.me.glide({ ...w, eye: 1.57 }, .75);
+    app.audio.gust(); app.shake = 1.1; leaves(); const w = app.me.lookAt(V(1.45, 3.35, 1.55)); app.me.glide({ ...w, eye: 1.57 }, .75);
     app.anim(2.3, (k, t) => { wind.gust.value = (t < .12 ? t / .12 : Math.pow(1 - (t - .12) / .88, 1.3)) * .75; }, () => { wind.gust.value = 0; });
     app.anim(1.6, (k, t) => { room.sun.value = 1 - .35 * Math.sin(t * Math.PI) + .1 * Math.sin(t * 40) * (1 - t); }, () => { room.sun.value = 1; });
     await app.wait(.75); app.audio.latch(); swing(N.door_next, 1.0, .42); app.audio.shut(1.1); await app.wait(1.1); await app.me.glide({ x: .05, z: -3.3, ...app.me.lookAt.call({ x: .05, z: -3.3, eye: 1.57 }, V(.55, 5.2, 1.42)) }, 1.0); app.busy = false; F.open = true; app.audio.musicVol(.30, 1.5);
