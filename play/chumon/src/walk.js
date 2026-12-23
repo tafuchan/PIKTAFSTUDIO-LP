@@ -26,7 +26,7 @@ export class Walker {
             const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
             if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return false;
         }
-        return inside && !this.boxes.some(([bx, bz, q]) => Math.hypot(x - bx, z - bz) < q + .16);
+        return inside && !this.boxes.some(([bx, bz, q]) => { const d = Math.hypot(x - bx, z - bz); return d < q + .16 && d < Math.hypot(this.x - bx, this.z - bz) + 1e-4; });
     }
     goTo(x, z) {
         for (let k = 0; k < 30 && !this.ok(x, z); k++) { x += (this.x - x) * .08; z += (this.z - z) * .08; }

@@ -7,6 +7,7 @@ import { wind } from './materials.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import mirror from './r_mirror.js';
+import { Gent } from './gent.js';
 const $ = (s) => document.querySelector(s);
 const SCRIPTS = { mirror };
 
@@ -32,9 +33,11 @@ app.enter = async (id, { fade = true } = {}) => {
     const sc = SCRIPTS[id]; if (fade) await app.fade(1, .5);
     const room = await loadRoom(id, renderer);
     if (app.room) { scene.remove(app.room.root); app.room.root.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); Object.values(app.room.mats).forEach((m) => m.dispose()); app.room.A.dispose(); app.room.B.dispose(); }
-    app.room = room; app.script = sc; app.targets = []; scene.add(room.root); me.setRoom(room.info);
+    room.info.boxes = [...(room.info.boxes || []), [0, 0, -9]]; app.room = room; app.script = sc; app.targets = []; scene.add(room.root); me.setRoom(room.info);
     const e = room.info.entry; me.place(e.pos[0], e.pos[1], e.yaw, e.pitch); me.update(0);
-    sc.setup(app, room); reflections(renderer, scene, room, new THREE.Vector3(.1, 1.5, -room.info.len / 2));
+    if (!app.gent) { app.gent = await Gent.load(); scene.add(app.gent.root); } app.gent.root.visible = false;
+    await sc.setup(app, room); reflections(renderer, scene, room, new THREE.Vector3(.1, 1.5, -room.info.len / 2));
+    await app.gent.probes(renderer, scene, sc.probes, sc.key); app.gent.root.visible = true;
     if (fade) app.fade(0, .9);
     sc.enter && sc.enter(app, room);
 };
@@ -97,16 +100,22 @@ me.onStep = () => { audio.step(app.floor || 'tile'); app.script && app.script.st
 
 /* ---------- 毎フレーム ---------- */
 let last = 0, slow = [], frame = 0;
-function loop(now) {
-    requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; app.t += dt; wind.time.value = app.t; post.u.uTime.value = app.t;
+const STEP = Q.has('step'); let quiet = false;
+app.advance = async (sec) => { for (let i = 0; i < sec * 30; i++) { quiet = i < sec * 30 - 2; frameStep(1 / 30); await null; await new Promise((r) => setTimeout(r)); } quiet = false; };
+function loop(now) { requestAnimationFrame(loop); if (STEP && app.titled) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; frameStep(dt); }
+function frameStep(dt) {
+     app.t += dt; wind.time.value = app.t; post.u.uTime.value = app.t;
     for (const a of [...anims]) { a.t = Math.min(1, a.t + dt / a.sec); const k = a.t < .5 ? 2 * a.t * a.t : 1 - (2 - 2 * a.t) ** 2 / 2; a.fn(k, a.t); if (a.t >= 1) { anims.delete(a); a.done && a.done(); } }
     if (!app.room) return;
     if (P.id !== null && !P.moved && !P.held && !app.handle && !app.busy && performance.now() - P.t > 250 && !(P.on && P.on.t.noHold)) { P.held = true; me.hold = 1; }
     if (!app.titled) me.yaw += Math.sin(app.t * .25) * .00035;
+    // さわっていないあいだは、芝居をしている所へ視線がゆっくり流れる
+    if (P.id !== null || Object.values(me.keys).some(Boolean) || me.path.length) app.idle = 0; else app.idle = (app.idle || 0) + dt;
+    if (app.follow && app.idle > .9 && !me.tw && !me.lock && app.titled) { const q = me.lookAt(app.follow()), k = 1 - Math.exp(-dt * 1.7 * Math.min(1, app.idle - .9)); let d = ((q.yaw - me.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (Math.abs(d) < 1.9) { d = Math.sign(d) * Math.max(0, Math.abs(d) - .04); me.yaw += d * k; me.pitch += (q.pitch - me.pitch) * k; } }
     me.update(dt, app.speed || 2);
     if (app.shake > .001) { camera.position.x += (Math.random() - .5) * app.shake * .03; camera.position.y += (Math.random() - .5) * app.shake * .03; app.shake *= Math.exp(-5 * dt); }
-    camera.updateMatrixWorld(); app.script.update && app.script.update(app, app.room, dt, app.t);
-    renderer.info.reset(); post.render(scene, camera); app.stats = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures };
+    camera.updateMatrixWorld(); app.script.update && app.script.update(app, app.room, dt, app.t); const G = app.gent; G.lit(app.room.sun.value, app.room.lamp.value); G.update(dt, camera); me.boxes[me.boxes.length - 1] = [G.x, G.z, G.root.visible ? .30 : -9];
+    if (quiet) return; renderer.info.reset(); post.render(scene, camera); app.stats = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures };
     // 重い端末では解像度を少しずつ下げる
     if (!Q.has('dpr')) { slow.push(dt); if (slow.length === 90) { const m = slow.sort((a, b) => a - b)[45]; slow = []; if (m > .018 && dpr > 1) { dpr = Math.max(1, dpr - .15); resize(); } } }
     frame++;

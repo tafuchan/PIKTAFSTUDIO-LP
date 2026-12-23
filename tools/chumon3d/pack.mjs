@@ -16,13 +16,13 @@ for (const id of args.filter((a) => !a.startsWith('-'))) {
     for (const m of doc.getRoot().listMaterials()) { m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setEmissiveTexture(null).setOcclusionTexture(null); m.setExtension('KHR_materials_emissive_strength', null); }
     for (const t of doc.getRoot().listTextures()) t.dispose();
     // 位置は量子化しない（扉などの回転の中心がずれるため）。残りは meshopt で圧縮
-    await doc.transform(weld(), prune({ keepAttributes: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ pattern: /^(NORMAL|TEXCOORD_1)$/, quantizeNormal: 10, quantizeTexcoord: 14 }));
+    await doc.transform(weld(), prune({ keepAttributes: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ pattern: /^(NORMAL|TEXCOORD_1|COLOR_0|WEIGHTS_0)$/, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8, quantizeWeight: 8 }));
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(path.join(dst, 'room.glb'), doc);
-    for (const l of ['lmA', 'lmB']) await sharp(path.join(src, l + '.png')).webp({ quality: 90, smartSubsample: true }).toFile(path.join(dst, l + '.webp'));
+    for (const l of ['lmA', 'lmB']) if (fs.existsSync(path.join(src, l + '.png'))) await sharp(path.join(src, l + '.png')).webp({ quality: 90, smartSubsample: true }).toFile(path.join(dst, l + '.webp'));
     const j = JSON.parse(fs.readFileSync(path.join(src, 'room.json'))); fs.writeFileSync(path.join(dst, 'room.json'), JSON.stringify(j));
     Object.values(j.mats).forEach((m) => m.tex && used.add(m.tex));
-    console.log(id, 'glb', kb(path.join(dst, 'room.glb')), 'lmA', kb(path.join(dst, 'lmA.webp')), 'lmB', kb(path.join(dst, 'lmB.webp')));
+    console.log(id, 'glb', kb(path.join(dst, 'room.glb')), ...['lmA', 'lmB'].filter((l) => fs.existsSync(path.join(dst, l + '.webp'))).map((l) => l + ' ' + kb(path.join(dst, l + '.webp'))));
 }
 for (const id of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) { const p = path.join(OUT, id, 'room.json'); if (fs.existsSync(p)) Object.values(JSON.parse(fs.readFileSync(p)).mats).forEach((m) => m.tex && used.add(m.tex)); }
 fs.mkdirSync(path.join(OUT, 'tex'), { recursive: true });

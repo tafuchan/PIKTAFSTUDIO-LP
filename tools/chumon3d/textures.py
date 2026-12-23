@@ -36,7 +36,7 @@ def checker(n, a, b, base, grout='#cbb9b4'):
     save(im, n)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for n in ['m_creamwood', 'm_darkwood', 'm_plaster', 'm_gold', 'm_lacquer', 'm_bluewood', 'm_linen']: save(seam(flat(load(n))), n)
+    for n in ['m_creamwood', 'm_darkwood', 'm_plaster', 'm_gold', 'm_lacquer', 'm_bluewood', 'm_linen', 'm_tweed', 'm_breech', 'm_leather', 'm_felt', 'm_skin', 'm_hair']: save(seam(flat(load(n))), n)
     for n in ['wall_0', 'wall_1b', 'wall_2', 'wall_3b', 'wall_4b', 'wall_5b']:
         if os.path.exists(f'{SRC}/{n}.png'): save(load(n), n)
     checker('floor_check', '#fbf1e6', '#dc8c98', 'm_plaster'); checker('floor_plum', '#f3e4dc', '#6d4a62', 'm_plaster'); checker('floor_red', '#fbeedd', '#c8463f', 'm_plaster')
