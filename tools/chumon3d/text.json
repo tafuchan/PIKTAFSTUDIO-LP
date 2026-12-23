@@ -1,0 +1,225 @@
+{
+ "signs": {
+  "board": {
+   "note": "canopy sign, white and gold on plum enamel",
+   "text": "RESTAURANT／西洋料理店／WILDCAT HOUSE／山猫軒"
+  },
+  "glass_front_L": {
+   "note": "gold leaf on glass, 8.5cm",
+   "text": "どなたもどうか／お入りください。"
+  },
+  "glass_front_R": {
+   "note": "gold leaf on glass, 8.5cm",
+   "text": "決してご遠慮は／ありません"
+  },
+  "glass_back_L": {
+   "note": "gold leaf on glass, 9cm",
+   "text": "ことに肥った／お方や若い／お方は、"
+  },
+  "glass_back_R": {
+   "note": "gold leaf on glass, 9cm",
+   "text": "大歓迎／いたします"
+  },
+  "blue_front": {
+   "note": "yellow on dark blue card, 6cm",
+   "text": "当軒は注文の／多い料理店ですから／どうかそこは／ご承知ください"
+  },
+  "blue_back": {
+   "note": "yellow paint on the leaf, 7cm",
+   "text": "注文はずいぶん／多いでしょうが／どうか一々／こらえて下さい。"
+  },
+  "mirror_front": {
+   "note": "red ink on curled paper, 5cm",
+   "text": "お客さまがた、／ここで髪を／きちんとして、／それからはきものの／泥を落してください。"
+  },
+  "mirror_back": {
+   "note": "dark red paint on cream leaf, 8cm",
+   "text": "鉄砲と弾丸を／ここへ／置いてください。"
+  },
+  "black_front": {
+   "note": "black ink on pinned paper, 6cm",
+   "text": "どうか帽子と／外套と靴を／おとり下さい。"
+  },
+  "black_back": {
+   "note": "white paint on black lacquer, 6cm",
+   "text": "ネクタイピン、／カフスボタン、／眼鏡、財布、／その他金物類、／ことに尖ったものは、／みんなここに／置いてください"
+  },
+  "cream_front": {
+   "note": "rose ink on torn paper, 6cm",
+   "text": "壺のなかの／クリームを／顔や手足に／すっかり塗って／ください。"
+  },
+  "cream_back": {
+   "note": "rose paint on cream leaf, 7cm",
+   "text": "クリームを／よく塗りましたか、／耳にもよく／塗りましたか、"
+  },
+  "perfume_front": {
+   "note": "gold on dark paper, 5cm",
+   "text": "料理はもうすぐ／できます。／十五分とお待たせは／いたしません。／すぐたべられます。／早くあなたの頭に／瓶の中の香水を／よく振りかけて／ください。"
+  },
+  "perfume_back": {
+   "note": "cream paint on dark leaf, 6cm",
+   "text": "いろいろ注文が多くて／うるさかったでしょう。／お気の毒でした。／もうこれだけです。／どうかからだ中に、／壺の中の塩をたくさん／よくもみ込んで／ください。"
+  },
+  "last_front": {
+   "note": "silver inlay, 6cm",
+   "text": "いや、わざわざ／ご苦労です。／大へん結構に／できました。／さあさあおなかに／おはいりください。"
+  }
+ },
+ "lines": {
+  "field.start": {
+   "who": "C",
+   "text": "どうも腹が空いた。"
+  },
+  "field.leads": {
+   "who": "Y",
+   "text": "ああ困ったなあ、／何かたべたいなあ。"
+  },
+  "field.sign": {
+   "who": "C",
+   "text": "ここはこれで／なかなか開けてるんだ。"
+  },
+  "field.porch": {
+   "who": "C",
+   "text": "このうちは料理店だけれども／ただでご馳走するんだぜ。"
+  },
+  "hall.back_read": {
+   "who": "C",
+   "text": "君、ぼくらは／大歓迎にあたっているのだ。"
+  },
+  "hall.back_read2": {
+   "who": "Y",
+   "text": "ぼくらは両方兼ねてるから"
+  },
+  "hall.door": {
+   "who": "C",
+   "text": "どうしてこんなにたくさん／戸があるのだろう。"
+  },
+  "mirror.front_read": {
+   "who": "C",
+   "text": "作法の厳しい家だ。"
+  },
+  "gun.back_read": {
+   "who": "C",
+   "text": "なるほど、鉄砲を持って／ものを食うという法はない。"
+  },
+  "gun.shoes_seen": {
+   "who": "C",
+   "text": "よほど偉いひとが／始終来ているんだ。"
+  },
+  "gun.front_read": {
+   "who": "C",
+   "text": "どうだ、とるか。"
+  },
+  "gun.front_read2": {
+   "who": "Y",
+   "text": "仕方ない、とろう。"
+  },
+  "safe.locked": {
+   "who": "C",
+   "text": "勘定は帰りに／ここで払うのだろうか。"
+  },
+  "safe.locked2": {
+   "who": "Y",
+   "text": "どうもそうらしい。"
+  },
+  "safe.cream_read": {
+   "who": "C",
+   "text": "クリームをぬれというのは／どういうんだ。"
+  },
+  "safe.cream_read2": {
+   "who": "Y",
+   "text": "ひびがきれるから、／その予防なんだ。"
+  },
+  "perfume.ears": {
+   "who": "C",
+   "text": "あぶなく耳に／ひびを切らすとこだった。"
+  },
+  "perfume.poured": {
+   "who": "C",
+   "text": "この香水は／へんに酢くさい。"
+  },
+  "perfume.poured2": {
+   "who": "Y",
+   "text": "まちがえたんだ。"
+  },
+  "escape.start": {
+   "who": "C",
+   "text": "ぼくはもう／戻ろうとおもう。"
+  },
+  "salt.read": {
+   "who": "C",
+   "text": "どうもおかしいぜ。"
+  },
+  "salt.read2": {
+   "who": "Y",
+   "text": "ぼくもおかしいとおもう。"
+  },
+  "salt.realise": {
+   "who": "C",
+   "text": "沢山の注文というのは、／向うがこっちへ注文してるんだよ。"
+  },
+  "salt.push": {
+   "who": "C",
+   "text": "遁げ……。"
+  },
+  "salt.v1": {
+   "who": "N1",
+   "text": "だめだよ。／もう気がついたよ。"
+  },
+  "salt.v2": {
+   "who": "N2",
+   "text": "あたりまえさ。／親分の書きようがまずいんだ。"
+  },
+  "salt.v3": {
+   "who": "N1",
+   "text": "どうせぼくらには、／骨も分けて呉れやしないんだ。"
+  },
+  "salt.v4": {
+   "who": "N2",
+   "text": "お皿も洗ってありますし、／菜っ葉ももうよく塩でもんで／置きました。"
+  },
+  "salt.v5": {
+   "who": "N1",
+   "text": "それともサラドは／お嫌いですか。"
+  },
+  "salt.v6": {
+   "who": "N2",
+   "text": "そんなに泣いては折角の／クリームが流れるじゃありませんか。"
+  },
+  "salt.salting": {
+   "who": "N1",
+   "text": "はやくいらっしゃい。"
+  },
+  "salt.dogs": {
+   "who": "SFX",
+   "text": "わん、わん、ぐゎあ。"
+  },
+  "salt.dogs2": {
+   "who": "SFX",
+   "text": "にゃあお、くゎあ、ごろごろ。"
+  },
+  "end.hunter": {
+   "who": "SFX",
+   "text": "旦那あ、旦那あ、"
+  },
+  "end.kamikuzu": {
+   "who": "narration",
+   "text": "顔だけは、東京に帰っても、／お湯にはいっても、／もうもとのとおりに／なおりませんでした。"
+  },
+  "escape.caught": {
+   "who": "N1",
+   "text": "お客さん、こちらです。",
+   "new": true
+  },
+  "salt.pulled": {
+   "who": "N2",
+   "text": "…あ。",
+   "new": true
+  },
+  "salt.locked": {
+   "who": "N1",
+   "text": "親分、しめられました。",
+   "new": true
+  }
+ }
+}

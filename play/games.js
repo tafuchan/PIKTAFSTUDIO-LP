@@ -13,18 +13,6 @@
         },
         games: [
             {
-                slug: 'chumon',
-                title: '注文の多い料理店 3D脱出',
-                catch: '扉の注文にしたがうか、逃げるか。何枚目の扉で気づく？',
-                type: '3D脱出',
-                time: '3分',
-                url: '/play/chumon/',
-                thumb: '/play/chumon/img/thumb.jpg',
-                color: '#8C4E9C',
-                isNew: true,
-                released: '2026-12-19'
-            },
-            {
                 slug: 'unsei-2027',
                 title: '2027年 運勢診断',
                 catch: '名前を入れるだけ。あなたの2027年は「何の年」？',

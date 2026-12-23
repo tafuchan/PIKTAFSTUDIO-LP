@@ -1,0 +1,7 @@
+import { NodeIO } from '@gltf-transform/core';
+const N = 1024, own = new Int32Array(N * N).fill(-1); const names = []; const hit = {};
+const doc = await new NodeIO().read(process.argv[2]);
+for (const n of doc.getRoot().listNodes()) { const m = n.getMesh(); if (!m) continue; m.listPrimitives().forEach((p) => { const uv = p.getAttribute('TEXCOORD_1'); if (!uv) return; const ix = p.getIndices().getArray(), a = [0, 0], T = []; const id = names.push(n.getName() + '/' + p.getMaterial().getName()) - 1;
+  for (let i = 0; i < ix.length; i += 3) { const t = [0, 1, 2].map((k) => { uv.getElement(ix[i + k], a); return [a[0] * N, a[1] * N]; }); const [A, B, C] = t; const ar = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(ar) < 6) continue;
+    for (let y = Math.max(0, Math.ceil(Math.min(A[1], B[1], C[1]))); y < Math.min(N, Math.max(A[1], B[1], C[1])); y++) for (let x = Math.max(0, Math.ceil(Math.min(A[0], B[0], C[0]))); x < Math.min(N, Math.max(A[0], B[0], C[0])); x++) { const w = (P, Q) => ((Q[0] - P[0]) * (y - P[1]) - (Q[1] - P[1]) * (x - P[0])) / ar; if (w(A, B) > .02 && w(B, C) > .02 && w(C, A) > .02) { const q = y * N + x; if (own[q] >= 0) { const k = names[own[q]] + ' x ' + names[id]; hit[k] = (hit[k] || 0) + 1; } own[q] = id; } } } }); }
+console.log('covered', (own.filter((v) => v >= 0).length / N / N).toFixed(2), Object.entries(hit).sort((a, b) => b[1] - a[1]).slice(0, 12));
