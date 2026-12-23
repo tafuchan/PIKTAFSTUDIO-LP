@@ -1,0 +1,8 @@
+# GitHub Pages で配信しないもの（元データ・道具・収集データ）。配信されるページ自体には影響しない
+exclude:
+  - site
+  - tools
+  - gift-intelligence
+  - play/chumon/src
+  - play/horror-check/src
+  - README.md

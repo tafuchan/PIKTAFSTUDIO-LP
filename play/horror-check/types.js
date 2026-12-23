@@ -1,33 +1,25 @@
-/* ホラー耐性チェック - 最後のタイプ判定（ゲーム本体と結果ページ生成の両方が読む）
+/* ホラー耐性チェック - 最後のタイプ判定（ゲーム本体と結果ページ生成の両方が読む）。名前と説明は i18n/ にある
    s = { escaped, time, freeze, deadEnds, runRatio, closeCalls, progress, panic }
    上から順に当てはまるものを採用する */
 (function (root) {
     var TYPES = [
         // 逃げきった人
-        { id: 'hagane', title: '鋼の心臓', color: '#2DC47E',
-          lead: '足音が近づいても、迷わず次の角を選べる人。ホラー映画の生き残り役。',
+        { id: 'hagane', color: '#2DC47E',
           test: function (s) { return s.escaped && s.freeze < 6 && s.deadEnds <= 2 && s.panic < 4; } },
-        { id: 'nigeashi', title: '逃げ足だけは一流', color: '#FFC82E',
-          lead: '考えるより先に走る。だいたい何とかなってきた人生。',
+        { id: 'nigeashi', color: '#FFC82E',
           test: function (s) { return s.escaped && s.runRatio > 0.55; } },
-        { id: 'reisei', title: '震えながらも冷静', color: '#3D7BFF',
-          lead: '怖いものは怖い。でも判断はまちがえない。いちばん信用できるタイプ。',
+        { id: 'reisei', color: '#3D7BFF',
           test: function (s) { return s.escaped && s.deadEnds <= 4; } },
-        { id: 'kiseki', title: '奇跡の生還者', color: '#8C6BFF',
-          lead: '行き止まりに何度も入ったのに、なぜか出られた。運で生きている。',
+        { id: 'kiseki', color: '#8C6BFF',
           test: function (s) { return s.escaped; } },
         // つかまった人
-        { id: 'oshii', title: 'あと一歩の人', color: '#FF8A3C',
-          lead: 'オルゴールの音は、もうすぐそこだった。',
+        { id: 'oshii', color: '#FF8A3C',
           test: function (s) { return s.progress >= 0.7; } },
-        { id: 'gisei', title: '最初の犠牲者', color: '#FF3B5C',
-          lead: '映画なら、タイトルが出る前にいなくなる役。',
+        { id: 'gisei', color: '#FF3B5C',
           test: function (s) { return s.time < 40; } },
-        { id: 'okimono', title: 'その場で置物', color: '#5D6386',
-          lead: '怖くなると固まる。見つからない作戦…だったはず。',
+        { id: 'okimono', color: '#5D6386',
           test: function (s) { return s.freeze >= 10; } },
-        { id: 'panic', title: 'パニック全力疾走', color: '#FF5C93',
-          lead: '叫びながら走って、足音で居場所を全部教えてしまう人。',
+        { id: 'panic', color: '#FF5C93',
           test: function () { return true; } }
     ];
     function judge(s) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].test(s)) return TYPES[i]; }

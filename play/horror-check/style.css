@@ -9,6 +9,10 @@
     .play-wrap { padding: 8px 8px 0; }
     .game-frame { height: calc(100svh - 84px); min-height: 520px; border-radius: 18px; }
 }
+/* スマホを横にしたとき、始めるボタンまで画面に収める */
+@media (orientation: landscape) and (max-height: 500px) {
+    .game-frame { height: calc(100svh - 12px); min-height: 0; }
+}
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.9) 100%); opacity: 0.35; transition: opacity 0.3s; }
 .fade { position: absolute; inset: 0; pointer-events: none; background: #000; opacity: 0; }
@@ -55,7 +59,8 @@
 .o-you { font-weight: 800; color: var(--text-soft); margin-top: 8px; }
 .o-pct { font-size: clamp(3rem, 14vw, 4.2rem); font-weight: 800; line-height: 1.05; }
 .o-pct span { font-size: 1.25em; }
-.o-type { font-size: clamp(1.6rem, 6.5vw, 2.1rem); font-weight: 800; line-height: 1.25; }
+.o-type { font-size: clamp(1.6rem, 6.5vw, 2.1rem); font-weight: 800; line-height: 1.25; display: inline; background: linear-gradient(transparent 68%, color-mix(in srgb, var(--c, var(--pink)) 55%, transparent) 68%); }
+.o-lead { margin-top: 10px !important; }
 .o-lead { font-weight: 700; margin: 6px 0 12px; }
 .o-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
 .o-stats div { background: var(--bg); border-radius: 12px; padding: 8px; }

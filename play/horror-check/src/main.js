@@ -11,8 +11,10 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import TYPESDATA from '../types.js';
 
+const L = window.PK_TEXT, t = PK.t; // 文言は i18n/<言語>.js
+
 const SLUG = 'horror-check';
-const BASE = 'https://piktaf-studio.com/play/' + SLUG + '/';
+const BASE = PK.pageUrl('/play/' + SLUG + '/');
 const N = 8;              // 迷路のマス数（N x N の部屋）
 const G = N * 2 + 1;      // 壁も含めたタイル数
 const T = 2.2;            // 1タイルの大きさ（m）
@@ -30,7 +32,12 @@ const dbg = new URLSearchParams(location.search);
 
 // ================= 描画の準備 =================
 const canvas = $('stage');
-const renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+let renderer;
+try { renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
+catch (e) { // 3Dを出せないブラウザでは、理由を書いて止まる（ページのほかの部分は使える）
+    $('btn-start').disabled = true; document.querySelector('#scr-title .note').textContent = L.noWebgl;
+    throw e;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.outputColorSpace = SRGBColorSpace;
 renderer.toneMapping = ACESFilmicToneMapping;
@@ -205,7 +212,7 @@ function makeMonster() {
 }
 function loadMonster() {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-    return new Promise((ok, ng) => loader.load('m/keibiin.glb', (gl) => {
+    return new Promise((ok, ng) => loader.load('/play/horror-check/m/keibiin.glb', (gl) => {
         const M = monster, o = gl.scene;
         o.traverse((m) => { if (m.isMesh) m.frustumCulled = false; });
         M.g.add(o);
@@ -610,7 +617,7 @@ function sfx(kind, v = 1) {
     else if (kind === 'escape') { [72, 76, 79, 84].forEach((n, i) => tone(master, 440 * Math.pow(2, (n - 69) / 12), now + i * 0.14, 0.9, 'sine', 0.16)); }
 }
 $('btn-sound').addEventListener('click', () => {
-    soundOn = !soundOn; $('btn-sound').textContent = soundOn ? '音 ON' : '音 OFF';
+    soundOn = !soundOn; $('btn-sound').textContent = soundOn ? L.soundOn : L.soundOff;
     if (master) master.gain.value = soundOn ? 0.9 : 0;
 });
 
@@ -681,34 +688,32 @@ function finish(escaped) {
     }
     $('fade').classList.toggle('green', escaped);
     $('fade').classList.add('on');
-    $('o-head').textContent = escaped ? '出口にたどり着いた' : 'つかまった…';
+    $('o-head').textContent = escaped ? L.escaped : L.caught;
     $('o-pct').textContent = pct;
-    $('o-type').textContent = T2.title; $('o-type').style.color = T2.color;
-    $('o-lead').textContent = T2.lead;
+    $('o-type').textContent = L.types[T2.id].title; $('o-type').style.setProperty('--c', T2.color);
+    $('o-lead').textContent = L.types[T2.id].lead;
     $('o-stats').innerHTML =
-        '<div><dt>かかった時間</dt><dd>' + Math.round(s.time) + '秒</dd></div>' +
-        '<div><dt>固まっていた時間</dt><dd>' + Math.round(s.freeze) + '秒</dd></div>' +
-        '<div><dt>行き止まり</dt><dd>' + s.deadEnds + '回</dd></div>' +
-        '<div><dt>あわてて振り返った</dt><dd>' + s.panic + '回</dd></div>';
+        [[L.stats.time, t('sec', { n: Math.round(s.time) })], [L.stats.freeze, t('sec', { n: Math.round(s.freeze) })],
+            [L.stats.deadEnds, t('times', { n: s.deadEnds })], [L.stats.panic, t('times', { n: s.panic })]]
+            .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('');
     setTimeout(() => { $('hud').hidden = true; $('scr-over').hidden = false; }, escaped ? 1400 : 2600);
-    PK.track('game_result', { game: SLUG, type: T2.id, pct, escaped });
+    PK.track('game_result', { game: SLUG, result: T2.id, pct, escaped });
 }
 const btnStart = $('btn-start'), startLabel = btnStart.textContent;
-btnStart.disabled = true; btnStart.textContent = '読み込み中…';
+btnStart.disabled = true; btnStart.textContent = L.loading;
 st.ready = false;
 loadMonster().then(() => { st.ready = true; btnStart.disabled = false; btnStart.textContent = startLabel; if (dbg.has('autostart')) startGame(); })
-    .catch(() => { btnStart.disabled = false; btnStart.textContent = startLabel; $('hint').textContent = '化け物の読み込みに失敗しました。再読み込みしてください'; });
+    .catch(() => { btnStart.disabled = false; btnStart.textContent = startLabel; $('hint').textContent = L.loadError; });
 btnStart.addEventListener('click', startGame);
 $('btn-retry').addEventListener('click', () => { PK.track('retry', { game: SLUG }); startGame(); });
 $('btn-share').addEventListener('click', () => {
     const T2 = st.lastType, s = st.stats;
     PK.shareX({
-        text: '【ホラー耐性チェック】\nホラー耐性 ' + st.lastPct + '%「' + T2.title + '」\n' + (s.escaped ? '化け物から逃げきった（' + Math.round(s.time) + '秒）' : 'つかまった…') + '\n#ホラー耐性チェック #ピクタフ',
+        text: t('shareText', { pct: st.lastPct, type: L.types[T2.id].title, outcome: s.escaped ? t('shareEscaped', { sec: Math.round(s.time) }) : L.shareCaught }),
         url: BASE + 'r/' + T2.id + '/', game: SLUG, result: T2.id
     });
 });
 
-PK.mountMore($('more'), SLUG);
 resize();
 newGame();
 requestAnimationFrame(frame);

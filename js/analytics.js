@@ -26,8 +26,12 @@
     function needsConsent() {
         try {
             var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-            if (tz.indexOf('Europe/') === 0) return true;
-            return ['Atlantic/Reykjavik', 'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores'].indexOf(tz) > -1;
+            if (!tz || tz === 'UTC' || tz.indexOf('Europe/') === 0 || tz.indexOf('Etc/') === 0) return true;
+            // ヨーロッパ以外のタイムゾーン名になる EU・EEA の地域と、同意を求める決まりのあるカナダ（ケベック）・ブラジル
+            return ['Atlantic/Reykjavik', 'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores', 'Atlantic/Faroe', 'Arctic/Longyearbyen',
+                'Asia/Nicosia', 'Asia/Famagusta', 'Africa/Ceuta', 'America/Guadeloupe', 'America/Martinique', 'America/Cayenne',
+                'America/Marigot', 'America/St_Barthelemy', 'America/Miquelon', 'Indian/Reunion', 'Indian/Mayotte',
+                'America/Toronto', 'America/Montreal', 'America/Sao_Paulo', 'America/Bahia', 'America/Fortaleza', 'America/Recife', 'America/Manaus', 'America/Belem'].indexOf(tz) > -1;
         } catch (e) {
             return true;
         }
@@ -174,7 +178,15 @@
     }
 
     // --- フッターに「Cookie設定」（同意の撤回・変更用） ---
+    function reopen(e) {
+        e.preventDefault();
+        try { localStorage.removeItem(CONSENT_KEY); } catch (err) { }
+        showBanner();
+    }
     function addSettingsLink() {
+        // 新しいページはフッターに最初からボタンがある
+        var btn = document.querySelector('[data-consent-settings]');
+        if (btn) { if (!btn.dataset.on) { btn.dataset.on = '1'; btn.addEventListener('click', reopen); } return; }
         if (document.getElementById('consent-settings-link')) return;
         var host = document.querySelector('.footer-inner');
         if (!host) return;
@@ -183,11 +195,7 @@
         a.className = 'consent-settings-link';
         a.href = '#';
         a.textContent = t().settings;
-        a.addEventListener('click', function (e) {
-            e.preventDefault();
-            try { localStorage.removeItem(CONSENT_KEY); } catch (err) { }
-            showBanner();
-        });
+        a.addEventListener('click', reopen);
         host.appendChild(a);
     }
 
@@ -222,5 +230,6 @@
         onReady(addSettingsLink);
     } else {
         onReady(showBanner);
+        onReady(addSettingsLink);
     }
 })();

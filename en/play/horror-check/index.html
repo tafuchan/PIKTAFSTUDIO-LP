@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-prefix="/en" data-page="horror-check">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How Scared Are You? Free 3D Horror Maze Game in Your Browser</title>
+    <meta name="description" content="Get out of a dark 3D maze while something hunts you by sound. How you run, freeze or panic decides your horror tolerance % and your type. Free, about 3 minutes, no download, on phone or PC.">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://piktaf-studio.com/en/play/horror-check/">
+    <link rel="alternate" hreflang="ja" href="https://piktaf-studio.com/play/horror-check/">
+    <link rel="alternate" hreflang="en" href="https://piktaf-studio.com/en/play/horror-check/">
+    <link rel="alternate" hreflang="x-default" href="https://piktaf-studio.com/en/play/horror-check/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PIKTAF STUDIO">
+    <meta property="og:title" content="How Scared Are You? Escape the maze to find out">
+    <meta property="og:description" content="Something is walking in the dark. The way you run reveals your horror tolerance.">
+    <meta property="og:url" content="https://piktaf-studio.com/en/play/horror-check/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:image" content="https://piktaf-studio.com/play/horror-check/og/en/main.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@tafu_app">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+    <link rel="stylesheet" href="/css/play.css">
+    <link rel="stylesheet" href="/play/horror-check/style.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+    <script src="/js/analytics.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"How Scared Are You?","url":"https://piktaf-studio.com/en/play/horror-check/","description":"Get out of a dark 3D maze while something hunts you by sound. How you run, freeze or panic decides your horror tolerance % and your type. Free, about 3 minutes, no download, on phone or PC.","image":"https://piktaf-studio.com/play/horror-check/og/en/main.jpg","inLanguage":"en","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","genre":["Horror","Maze"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"datePublished":"2026-12-19","publisher":{"@type":"Organization","name":"PIKTAF STUDIO","url":"https://piktaf-studio.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Games","item":"https://piktaf-studio.com/en/"},{"@type":"ListItem","position":2,"name":"How Scared Are You?"}]}]}</script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a href="/en/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <nav class="topnav">
+                <a href="/en/#games">Games</a>
+                <a href="/en/#apps">Apps</a>
+                <a class="lang" href="/play/horror-check/" hreflang="ja" lang="ja" data-track="lang:ja">日本語</a>
+            </nav>
+        </div>
+    </header>
+    <div class="lang-tip" id="lang-tip" data-lang="ja" lang="ja" hidden><a href="/play/horror-check/" hreflang="ja" data-track="langtip:ja">このページは日本語でも見られます</a><button type="button" aria-label="閉じる">×</button></div>
+    <script>(function(){var k='lang-tip',b=document.getElementById(k);try{if(localStorage.getItem(k))return}catch(e){}
+    var me=document.documentElement.lang,w=(navigator.languages||[navigator.language]).map(function(x){return String(x).slice(0,2).toLowerCase()}),have=[me].concat([].map.call(document.querySelectorAll('.lang-tip'),function(x){return x.dataset.lang}));
+    var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
+    document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
+    <main class="wrap play-wrap" id="main">
+        <div class="game-frame" id="frame">
+            <canvas id="stage" aria-label="Game screen"></canvas>
+            <div class="vignette" id="vignette" aria-hidden="true"></div>
+            <div class="fade" id="fade" aria-hidden="true"></div>
+            <div class="stick" id="stick" hidden aria-hidden="true"><span class="stick-knob" id="stick-knob"></span></div>
+
+            <!-- 遊んでいる間の表示 -->
+            <div class="hud" id="hud" hidden>
+                <span class="hud-pill stamina" id="stamina">Breath <span class="st-track"><span id="stamina-bar"></span></span></span>
+                <button class="hud-pill hud-sound" id="btn-sound" type="button">Sound on</button>
+                <button class="run-btn" id="btn-run" type="button">Run</button>
+                <p class="hint" id="hint" hidden>The exit is where the music box plays.<br>...Those footsteps aren’t yours.</p>
+            </div>
+
+            <!-- タイトル -->
+            <div class="overlay" id="scr-title">
+                <div class="card">
+                    <h1 class="kicker">How Scared Are You?</h1>
+                    <p class="title">Can you get out<br>before it gets you?</p>
+                    <p class="lead">You wake up in a building you don’t know.<br>The exit is where the music box plays.</p>
+                    <ul class="rules"><li><b>PC</b>: WASD to walk, Shift to run, drag to look around</li><li><b>Phone</b>: drag on the left to walk, on the right to look, and use the Run button</li><li>Running leaves you out of breath, and it can hear your footsteps</li><li>The way you escape decides your horror tolerance</li></ul>
+                    <p class="note">This game has sound, and headphones make it better. There are no sudden loud noises and no heavy flashing.</p>
+                    <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">Start</button>
+                </div>
+            </div>
+
+            <!-- 結果 -->
+            <div class="overlay" id="scr-over" hidden>
+                <div class="card result">
+                    <p class="kicker" id="o-head"></p>
+                    <p class="o-you">Your horror tolerance</p>
+                    <p class="o-pct"><span id="o-pct">0</span>%</p>
+                    <h2 class="o-type" id="o-type"></h2>
+                    <p class="o-lead" id="o-lead"></p>
+                    <dl class="o-stats" id="o-stats"></dl>
+                    <button class="btn btn-x btn-big btn-block" id="btn-share" type="button">𝕏 Post my result</button>
+                    <button class="btn btn-ghost btn-block" id="btn-retry" type="button">Try again</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-game">
+            <section><h2>What kind of game is it?</h2><p>You wake up in a building you don’t know, with only a flashlight. Follow the sound of the music box through a first-person 3D maze and find the way out.</p><p>You are not the only one walking in there. Running is fast, but it hears your footsteps. Standing still is quiet, but it keeps getting closer. The maze is different every time.</p><p>There are no quiz questions. Your score and type come from what you actually did when you were scared: how long you froze, how many dead ends you hit, and how often you spun around to look behind you.</p></section>
+            <section><h2>How to play</h2><ul><li><b>PC</b>: WASD to walk, Shift to run, drag to look around</li><li><b>Phone</b>: drag on the left to walk, on the right to look, and use the Run button</li><li>Running leaves you out of breath, and it can hear your footsteps</li><li>The way you escape decides your horror tolerance</li></ul></section>
+            <section><h2>Possible results</h2><ul class="kinds"><li>Nerves of Steel</li><li>All Legs, No Plan</li><li>Shaking but Smart</li><li>Miracle Survivor</li><li>So Close</li><li>First to Go</li><li>Human Statue</li><li>Screaming Sprinter</li></ul></section>
+            <section><h2>Questions</h2><dl><dt>Is it free?</dt><dd>Yes. There is nothing to install and no sign-up.</dd><dt>Does it work on phones?</dt><dd>Yes. Drag on the left side of the screen to walk and on the right side to look around.</dd><dt>Are there jump scares?</dt><dd>There are no sudden loud noises and no heavy flashing. The fear comes from being followed and hearing footsteps.</dd><dt>Do I need sound?</dt><dd>You can play without it, but the music box tells you where the exit is, so headphones help.</dd></dl></section>
+
+        </div>
+        <div class="more">
+            <h2 class="section-title">More games</h2>
+            <div class="games-grid"><a class="game-card" href="/en/play/unsei-2027/" data-track="game:unsei-2027">
+                <span class="badge-new" data-released="2026-12-18" hidden>NEW</span>
+                <span class="game-thumb"><img src="/play/unsei-2027/img/thumb.jpg" alt="Screenshot of 2027 Fortune Quiz" width="800" height="800" loading="lazy" decoding="async"></span>
+                <span class="game-body"><h3 class="game-title">2027 Fortune Quiz</h3>
+                <span class="game-catch">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
+                <span class="game-meta"><span class="chip chip-quiz">Quiz</span><span class="chip">30 sec</span></span></span></a></div>
+            <div class="follow-box"><p>New games are announced on X</p><a class="btn btn-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">𝕏 Follow @tafu_app</a></div>
+            <h2 class="section-title">Get the apps</h2>
+            <div class="apps-grid"><a class="app-row" href="/dotgacha/" data-track="app:dotgacha">
+                <img src="/dotgacha/assets/app-icon.jpg" alt="" width="64" height="64" loading="lazy">
+                <span><h3>Dot Gacha</h3><span class="app-desc">Collect 8,192 pixel arts by gacha and decorate with them.</span><span class="chip">iPhone / Android</span></span></a></div>
+        </div>
+    </main>
+    <footer class="footer">
+        <ul class="footer-links">
+            <li><a href="/en/">PIKTAF STUDIO</a></li>
+            <li><a href="/privacy-en.html">Privacy policy</a></li>
+            <li><a href="mailto:piktafstudio@gmail.com">Contact</a></li>
+            <li><button type="button" data-consent-settings>Cookie settings</button></li>
+        </ul>
+        <p>&copy; 2026 PIKTAF STUDIO</p>
+    </footer>
+    <script src="/play/horror-check/i18n/en.js"></script>
+    <script src="/play/kit/kit.js"></script>
+    <script src="/play/horror-check/game.js"></script>
+</body>
+</html>

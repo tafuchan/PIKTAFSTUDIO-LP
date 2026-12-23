@@ -1,20 +1,29 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-prefix="" data-page="horror-check-result">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ホラー耐性「その場で置物」だった｜ホラー耐性チェック</title>
     <meta name="description" content="怖くなると固まる。見つからない作戦…だったはず。 暗い迷路で化け物から逃げるブラウザゲーム。">
+    <meta name="robots" content="max-image-preview:large">
     <link rel="canonical" href="https://piktaf-studio.com/play/horror-check/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="PIKTAF STUDIO">
     <meta property="og:title" content="ホラー耐性「その場で置物」だった｜ホラー耐性チェック">
     <meta property="og:description" content="怖くなると固まる。見つからない作戦…だったはず。 暗い迷路で化け物から逃げるブラウザゲーム。">
     <meta property="og:url" content="https://piktaf-studio.com/play/horror-check/r/okimono/">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://piktaf-studio.com/play/horror-check/og/okimono.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@tafu_app">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
     <link rel="stylesheet" href="/css/play.css">
     <link rel="stylesheet" href="/play/horror-check/style.css">
@@ -22,24 +31,56 @@
     <script src="/js/analytics.js"></script>
 </head>
 <body>
-    <header class="topbar"><div class="wrap topbar-inner">
-        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
-        <nav class="topnav"><a href="/#games">ゲーム一覧</a></nav>
-    </div></header>
-    <main class="wrap" style="max-width:560px;padding-top:28px">
-        <div class="card result" style="margin:0 auto">
+    <a class="skip" href="#main">本文へ進む</a>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <nav class="topnav">
+                <a href="/#games">ゲーム</a>
+                <a href="/#apps">アプリ</a>
+                <a class="lang" href="/en/play/horror-check/r/okimono/" hreflang="en" lang="en" data-track="lang:en">English</a>
+            </nav>
+        </div>
+    </header>
+    <div class="lang-tip" id="lang-tip" data-lang="en" lang="en" hidden><a href="/en/play/horror-check/r/okimono/" hreflang="en" data-track="langtip:en">This page is also available in English</a><button type="button" aria-label="Close">×</button></div>
+    <script>(function(){var k='lang-tip',b=document.getElementById(k);try{if(localStorage.getItem(k))return}catch(e){}
+    var me=document.documentElement.lang,w=(navigator.languages||[navigator.language]).map(function(x){return String(x).slice(0,2).toLowerCase()}),have=[me].concat([].map.call(document.querySelectorAll('.lang-tip'),function(x){return x.dataset.lang}));
+    var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
+    document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
+    <main class="wrap play-wrap" id="main">
+        <div class="card result share-card">
             <p class="kicker">ホラー耐性チェック</p>
             <p class="o-you">この人は…</p>
-            <h1 class="o-type" style="color:#5D6386">その場で置物</h1>
+            <h1 class="o-type" style="--c:#5D6386">その場で置物</h1>
             <p class="o-lead">怖くなると固まる。見つからない作戦…だったはず。</p>
-            <img src="/play/horror-check/og/okimono.jpg" alt="" width="1200" height="630" style="border-radius:14px;margin:6px 0 16px">
-            <a class="btn btn-pink btn-big btn-block" href="/play/horror-check/">▶ あなたも遊ぶ（無料）</a>
+            <img class="share-img" src="/play/horror-check/og/okimono.jpg" alt="ホラー耐性チェック: その場で置物" width="1200" height="630">
+            <a class="btn btn-pink btn-big btn-block" href="/play/horror-check/" data-track="cta:horror-check">あなたも遊ぶ（無料）</a>
         </div>
-        <div class="more" id="more"></div>
+        <div class="more">
+            <h2 class="section-title">ほかのゲーム</h2>
+            <div class="games-grid"><a class="game-card" href="/play/unsei-2027/" data-track="game:unsei-2027">
+                <span class="badge-new" data-released="2026-12-18" hidden>NEW</span>
+                <span class="game-thumb"><img src="/play/unsei-2027/img/thumb.jpg" alt="「2027年 運勢診断」のゲーム画面" width="800" height="800" loading="lazy" decoding="async"></span>
+                <span class="game-body"><h3 class="game-title">2027年 運勢診断</h3>
+                <span class="game-catch">名前と誕生日を入れるだけ。あなたの2027年は「何の年」？</span>
+                <span class="game-meta"><span class="chip chip-quiz">診断</span><span class="chip">30秒</span></span></span></a></div>
+            <div class="follow-box"><p>新作はXでお知らせしています</p><a class="btn btn-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">𝕏 @tafu_app をフォロー</a></div>
+            <h2 class="section-title">スマホアプリ</h2>
+            <div class="apps-grid"><a class="app-row" href="/dotgacha/" data-track="app:dotgacha">
+                <img src="/dotgacha/assets/app-icon.jpg" alt="" width="64" height="64" loading="lazy">
+                <span><h3>ドットガチャ</h3><span class="app-desc">8,192種類のドット絵をガチャで集めて、かざる。</span><span class="chip">iPhone / Android</span></span></a></div>
+        </div>
     </main>
-    <footer class="footer"><ul class="footer-links"><li><a href="/">PIKTAF STUDIO トップ</a></li><li><a href="/privacy.html">プライバシーポリシー</a></li></ul><p>&copy; 2026 PIKTAF STUDIO</p></footer>
-    <script src="/play/games.js"></script>
-    <script src="/play/_kit/kit.js"></script>
-    <script>PK.track('shared_landing',{game:'horror-check',result:'okimono'});PK.mountMore(document.getElementById('more'),'');</script>
+    <footer class="footer">
+        <ul class="footer-links">
+            <li><a href="/">PIKTAF STUDIO</a></li>
+            <li><a href="/privacy.html">プライバシーポリシー</a></li>
+            <li><a href="mailto:piktafstudio@gmail.com">お問い合わせ</a></li>
+            <li><button type="button" data-consent-settings>Cookie設定</button></li>
+        </ul>
+        <p>&copy; 2026 PIKTAF STUDIO</p>
+    </footer>
+    <script src="/play/kit/kit.js"></script>
+    <script>PK.track('shared_landing',{game:'horror-check',result:'okimono'})</script>
 </body>
 </html>
