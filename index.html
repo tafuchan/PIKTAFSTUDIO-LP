@@ -17,7 +17,7 @@
     <meta property="og:url" content="https://piktaf-studio.com/">
     <meta property="og:locale" content="ja_JP">
     <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:image" content="https://piktaf-studio.com/img/og-top.png">
+    <meta property="og:image" content="https://piktaf-studio.com/img/og-top.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/play.css">
     <link rel="stylesheet" href="/css/portal.css">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
@@ -38,11 +38,12 @@
     <a class="skip" href="#main">本文へ進む</a>
     <header class="topbar">
         <div class="wrap topbar-inner">
-            <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <a href="/" class="logo"><img src="/favicon.svg" alt="" width="30" height="30">PIKTAF STUDIO</a>
             <nav class="topnav">
                 <a href="/#games">ゲーム</a>
                 <a href="/#apps">アプリ</a>
-                <a class="lang" href="/en/" hreflang="en" lang="en" data-track="lang:en">English</a>
+                <a class="nav-about" href="/#about">スタジオについて</a>
+                <a class="lang" href="/en/" hreflang="en" lang="en" data-track="lang:en"><span>English</span></a>
             </nav>
         </div>
     </header>
@@ -52,51 +53,58 @@
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
     <main id="main">
-        <section class="hero wrap">
-            <h1 class="hero-title">ブラウザで、すぐ遊べる無料ゲーム</h1>
-            <p class="hero-sub">登録もインストールもいりません。スマホアプリもつくっています。</p>
+        <section id="games" class="wrap">
+            <div class="intro">
+                <h1 class="ph">ブラウザで、<wbr>すぐ遊べる無料ゲーム</h1>
+                <div class="intro-row"><p class="ph"><span class="st">登録も<wbr>インストールも<wbr>いりません。</span><span class="st">スマホ<wbr>アプリも<wbr>つくっています。</span></p>
+                    <a class="mini" href="#apps" aria-label="スマホアプリ"><b>スマホアプリ</b><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256"></span><span class="ico"><img src="/okurune/assets/icon-256.png" alt="" width="256" height="256"></span><span class="ico"><img src="/simpletodo/assets/icon-256.png" alt="" width="256" height="256"></span></a></div>
+            </div>
+            <h2 class="sr-only">ブラウザで遊ぶ</h2>
+            <ul class="shelf n2">
+            <li><a class="gc gc-horror" href="/play/horror-check/" style="--c:#3A4466;--on:#fff;--chip:rgba(0,0,0,.22)" data-track="game:horror-check">
+                <span class="gc-screen" data-clip="/play/horror-check/img/clip.mp4"><img src="/play/horror-check/img/clip.jpg" alt="「ホラー耐性チェック」のゲーム画面" width="540" height="720" fetchpriority="high"></span><span class="gc-new" data-released="2026-12-19" hidden>NEW</span>
+                <span class="gc-panel"><h3 class="gc-title ph">ホラー耐性<wbr>チェック</h3>
+                <span class="gc-meta"><span class="gc-genre">ホラー</span><span>3分</span></span>
+                <span class="gc-catch ph"><span class="st">暗い<wbr>迷路で<wbr>化け物から<wbr>逃げる。</span><span class="st">逃げ方で<wbr>ホラー耐性が<wbr>わかる。</span></span>
+                <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>あそぶ</span></span></span></a></li>
+            <li><a class="gc gc-quiz" href="/play/unsei-2027/" style="--c:#FF6FA0;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="game:unsei-2027">
+                <span class="gc-screen" data-clip="/play/unsei-2027/img/clip.mp4"><img src="/play/unsei-2027/img/clip.jpg" alt="「2027年 運勢診断」のゲーム画面" width="540" height="720" fetchpriority="high"></span><span class="gc-new" data-released="2026-12-18" hidden>NEW</span>
+                <span class="gc-panel"><h3 class="gc-title ph">2027年 運勢診断</h3>
+                <span class="gc-meta"><span class="gc-genre">診断</span><span>30秒</span></span>
+                <span class="gc-catch ph"><span class="st">名前と<wbr>誕生日を<wbr>入れるだけ。</span><span class="st">あなたの<wbr>2027年は<wbr>「何の年」？</span></span>
+                <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>あそぶ</span></span></span></a></li></ul>
         </section>
-        <section class="section wrap" id="games">
-            <h2 class="section-title">ブラウザで遊ぶ</h2>
-            <div class="games-grid"><a class="game-card" href="/play/horror-check/" data-track="game:horror-check">
-                <span class="badge-new" data-released="2026-12-19" hidden>NEW</span>
-                <span class="game-thumb"><img src="/play/horror-check/img/thumb.jpg" alt="「ホラー耐性チェック」のゲーム画面" width="800" height="800" loading="lazy" decoding="async"></span>
-                <span class="game-body"><h3 class="game-title">ホラー耐性チェック</h3>
-                <span class="game-catch">暗い迷路で化け物から逃げる。逃げ方でホラー耐性がわかる。</span>
-                <span class="game-meta"><span class="chip chip-horror">ホラー</span><span class="chip">3分</span></span></span></a>
-            <a class="game-card" href="/play/unsei-2027/" data-track="game:unsei-2027">
-                <span class="badge-new" data-released="2026-12-18" hidden>NEW</span>
-                <span class="game-thumb"><img src="/play/unsei-2027/img/thumb.jpg" alt="「2027年 運勢診断」のゲーム画面" width="800" height="800" loading="lazy" decoding="async"></span>
-                <span class="game-body"><h3 class="game-title">2027年 運勢診断</h3>
-                <span class="game-catch">名前と誕生日を入れるだけ。あなたの2027年は「何の年」？</span>
-                <span class="game-meta"><span class="chip chip-quiz">診断</span><span class="chip">30秒</span></span></span></a></div>
-        </section>
-        <section class="section wrap" id="apps">
-            <h2 class="section-title">スマホアプリ</h2>
-            <div class="apps-grid"><a class="app-row" href="/dotgacha/" data-track="app:dotgacha">
-                <img src="/dotgacha/assets/app-icon.jpg" alt="" width="64" height="64" loading="lazy">
-                <span><h3>ドットガチャ</h3><span class="app-desc">8,192種類のドット絵をガチャで集めて、かざる。</span><span class="chip">iPhone / Android</span></span></a>
-            <a class="app-row" href="/okurune/" data-track="app:okurune">
-                <img src="/okurune/assets/icon-256.png" alt="" width="64" height="64" loading="lazy">
-                <span><h3>おくるね</h3><span class="app-desc">誕生日・記念日・お返しを忘れない、ギフトの手帳。</span><span class="chip">iPhone / Android</span></span></a>
-            <a class="app-row" href="/simpletodo/" data-track="app:simpletodo">
-                <img src="/simpletodo/assets/icon-256.png" alt="" width="64" height="64" loading="lazy">
-                <span><h3>Simple ToDo</h3><span class="app-desc">くり返しタスクが自動で戻る、シンプルなToDo。</span><span class="chip">Android</span></span></a></div>
-        </section>
-        <section class="section wrap" id="about"><span id="contact"></span>
-            <h2 class="section-title">スタジオについて</h2>
-            <p>PIKTAF STUDIO（ピクタフスタジオ）は、個人でゲームとアプリをつくっているスタジオです。</p><p>ゲーム実況・配信は自由です。連絡もいりません。</p>
-        </section>
+        <section id="apps" class="apps"><div class="wrap">
+            <div>
+                <h2 class="ph">スマホ<wbr>アプリ</h2>
+                <p class="apps-sub ph">iPhone・Androidの<wbr>アプリも<wbr>つくっています。</p>
+            </div>
+            <ul class="applist">
+            <li class="app"><a href="/dotgacha/" data-track="app:dotgacha" tabindex="-1" aria-hidden="true"><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256" loading="lazy" decoding="async"></span></a><div><h3><a href="/dotgacha/" data-track="app:dotgacha">ドットガチャ</a></h3><p class="ph">8,192種類の<wbr>ドット絵を<wbr>ガチャで<wbr>集めて、<wbr>かざる。</p>
+                <div class="os"><a class="pill" href="https://apps.apple.com/jp/app/id6791782195" target="_blank" rel="noopener" aria-label="ドットガチャ iPhone" data-track="store:dotgacha-iphone">iPhone</a><a class="pill" href="https://play.google.com/store/apps/details?id=com.piktaf.dotgacha" target="_blank" rel="noopener" aria-label="ドットガチャ Android" data-track="store:dotgacha-android">Android</a></div></div></li>
+            <li class="app"><a href="/okurune/" data-track="app:okurune" tabindex="-1" aria-hidden="true"><span class="ico"><img src="/okurune/assets/icon-256.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span></a><div><h3><a href="/okurune/" data-track="app:okurune">おくるね</a></h3><p class="ph">誕生日・記念日・<wbr>お返しを<wbr>忘れない、<wbr>ギフトの<wbr>手帳。</p>
+                <div class="os"><a class="pill" href="https://apps.apple.com/jp/app/id6781582366" target="_blank" rel="noopener" aria-label="おくるね iPhone" data-track="store:okurune-iphone">iPhone</a><a class="pill" href="https://play.google.com/store/apps/details?id=jp.okaeshinote.app" target="_blank" rel="noopener" aria-label="おくるね Android" data-track="store:okurune-android">Android</a></div></div></li>
+            <li class="app"><a href="/simpletodo/" data-track="app:simpletodo" tabindex="-1" aria-hidden="true"><span class="ico"><img src="/simpletodo/assets/icon-256.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span></a><div><h3><a href="/simpletodo/" data-track="app:simpletodo">Simple ToDo</a></h3><p class="ph">くり返しタスクが<wbr>自動で<wbr>戻る、<wbr>シンプルな<wbr>ToDo。</p>
+                <div class="os"><a class="pill" href="https://play.google.com/store/apps/details?id=com.piktaf.simpletodo" target="_blank" rel="noopener" aria-label="Simple ToDo Android" data-track="store:simpletodo-android">Android</a></div></div></li></ul>
+        </div></section>
     </main>
-    <footer class="footer">
-        <ul class="footer-links">
-            <li><a href="/">PIKTAF STUDIO</a></li>
-            <li><a href="/privacy.html">プライバシーポリシー</a></li>
-            <li><a href="mailto:piktafstudio@gmail.com">お問い合わせ</a></li>
-            <li><button type="button" data-consent-settings>Cookie設定</button></li>
-        </ul>
-        <p>&copy; 2026 PIKTAF STUDIO</p>
-    </footer>
+    <div class="end">
+        <section class="follow">
+            <h2 class="ph">新作は<wbr>Xで<wbr>お知らせしています</h2>
+            <a class="pill pill-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">@tafu_app をフォロー</a>
+        </section>
+        <section class="about-s" id="about"><span id="contact"></span>
+            <h2>スタジオについて</h2>
+            <p class="ph">PIKTAF STUDIO<wbr>（ピクタフスタジオ）⁠は、<wbr>個人で<wbr>ゲームと<wbr>アプリを<wbr>つくっている<wbr>スタジオです。</p>
+            <p class="ph"><span class="st">ゲーム実況・配信は<wbr>自由です。</span><span class="st">連絡も<wbr>いりません。</span></p>
+        </section>
+        <footer class="foot">
+            <a href="/privacy.html">プライバシーポリシー</a>
+            <a href="mailto:piktafstudio@gmail.com">お問い合わせ</a>
+            <button type="button" data-consent-settings>Cookie設定</button>
+            <small>&copy; 2026 PIKTAF STUDIO</small>
+        </footer>
+    </div>
     <script src="/play/kit/kit.js"></script>
 </body>
 </html>

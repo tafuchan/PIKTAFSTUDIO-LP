@@ -1,13 +1,13 @@
 /* ホラー耐性チェック */
-.play-wrap { padding-top: 16px; max-width: 1100px; }
+.play-wrap { padding-top: 8px; }
 .game-frame {
     position: relative; width: 100%; height: min(78vh, 680px); min-height: 460px;
-    border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); background: #020203;
+    border-radius: 28px; overflow: hidden; background: #020203;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 @media (max-width: 640px) {
-    .play-wrap { padding: 8px 8px 0; }
-    .game-frame { height: calc(100svh - 84px); min-height: 520px; border-radius: 18px; }
+    .play-wrap { padding: 0 8px; }
+    .game-frame { height: calc(100svh - var(--head) - 12px); min-height: 520px; border-radius: 20px; }
 }
 /* スマホを横にしたとき、始めるボタンまで画面に収める */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -49,7 +49,7 @@
 
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(5, 6, 10, 0.55); }
 .card { background: var(--surface); color: var(--text); border-radius: 22px; padding: 24px 22px; width: min(440px, 100%); box-shadow: var(--shadow-hover); text-align: center; max-height: 100%; overflow: auto; }
-.kicker { font-weight: 800; font-size: 0.85rem; color: var(--pink); letter-spacing: 0.06em; }
+.kicker { font-weight: 800; font-size: 0.85rem; color: var(--pink-text); letter-spacing: 0.06em; }
 .title { font-size: clamp(1.8rem, 7vw, 2.3rem); font-weight: 800; line-height: 1.25; margin: 4px 0 8px; }
 .lead { font-weight: 700; line-height: 1.7; }
 .rules { list-style: none; text-align: left; background: var(--bg); border-radius: 14px; padding: 12px 14px; margin: 14px 0 10px; font-size: 0.86rem; display: grid; gap: 4px; }

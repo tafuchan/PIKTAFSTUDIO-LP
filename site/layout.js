@@ -1,13 +1,15 @@
 /* どのページにも共通する <head>・ヘッダー・フッター・「ほかのゲーム」 */
-const C = require('./config.js'), UI = require('./ui.js'), APPS = require('./apps.js');
+const fs = require('fs'), path = require('path');
+const C = require('./config.js'), UI = require('./ui.js'), APPS = require('./apps.js'), { phrase } = require('./phrase.js');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 const loc = (code) => C.locales.find((l) => l.code === code);
 const abs = (lang, path) => C.url + loc(lang).prefix + path;
 const strip = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '');
+const ph = (s, lang) => phrase(s, lang, esc);   // 文節で折り返す文（class="ph" と組で使う）
 const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
-/* p = { lang, path, langs, title, desc, ogTitle, ogDesc, ogImage, ogUrl, canonical, alternates, css, fonts, ld, robots, page, body, scripts } */
+/* p = { lang, path, langs, title, desc, ogTitle, ogDesc, ogImage, canonical, noCanonical, alternates, css, cover, ld, robots, page, head, body, end, scripts } */
 function page(p) {
     const l = loc(p.lang), ui = UI[p.lang];
     const url = abs(p.lang, p.path), canonical = p.canonical || url;
@@ -35,11 +37,12 @@ function page(p) {
         `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:site" content="@${C.xHandle}">`,
         `<link rel="icon" href="/favicon.ico" sizes="32x32">`, `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
         `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
-        `<link rel="preconnect" href="https://fonts.googleapis.com">`, `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
-        `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${p.fonts || 'M+PLUS+Rounded+1c:wght@400;700;800'}&display=swap">`,
+        `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`, `<meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">`,
+        `<link rel="stylesheet" href="/css/fonts.css">`,
         ...p.css.map((h) => `<link rel="stylesheet" href="${h}">`),
         `<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>`,
         `<script src="/js/analytics.js"></script>`,
+        ...(p.head || []),
         ...(p.ld || []).map(jsonld)
     ].filter(Boolean).map((x) => '    ' + x).join('\n');
     return `<!DOCTYPE html>
@@ -51,7 +54,7 @@ ${head}
     <a class="skip" href="#main">${ui.skip}</a>
 ${header(p, others)}
 ${p.body}
-${footer(p.lang)}
+${p.end || `    <div class="end end-slim">${footer(p.lang)}</div>`}
 ${(p.scripts || []).map((s) => '    ' + s).join('\n')}
 </body>
 </html>
@@ -63,11 +66,12 @@ function header(p, others) {
     const o = others[0];
     return `    <header class="topbar">
         <div class="wrap topbar-inner">
-            <a href="${home}" class="logo"><span class="logo-mark" aria-hidden="true"></span>${C.name}</a>
+            <a href="${home}" class="logo"><img src="/favicon.svg" alt="" width="30" height="30">${C.name}</a>
             <nav class="topnav">
                 <a href="${home}#games">${ui.navGames}</a>
                 <a href="${home}#apps">${ui.navApps}</a>
-                ${o ? `<a class="lang" href="${loc(o).prefix + p.path}" hreflang="${o}" lang="${o}" data-track="lang:${o}">${loc(o).name}</a>` : ''}
+                <a class="nav-about" href="${home}#about">${ui.navAbout}</a>
+                ${o ? `<a class="lang" href="${loc(o).prefix + p.path}" hreflang="${o}" lang="${o}" data-track="lang:${o}"><span>${loc(o).name}</span></a>` : ''}
             </nav>
         </div>
     </header>${o ? '\n' + langTip(p, others) : ''}`;
@@ -85,43 +89,72 @@ function langTip(p, others) {
 
 function footer(lang) {
     const l = loc(lang), ui = UI[lang];
-    return `    <footer class="footer">
-        <ul class="footer-links">
-            <li><a href="${l.prefix}/">${C.name}</a></li>
-            <li><a href="${l.privacy}">${ui.privacy}</a></li>
-            <li><a href="mailto:${C.email}">${ui.contact}</a></li>
-            <li><button type="button" data-consent-settings>${ui.cookie}</button></li>
-        </ul>
-        <p>&copy; ${C.year} ${C.name}</p>
-    </footer>`;
+    return `
+        <footer class="foot">
+            <a href="${l.privacy}">${ui.privacy}</a>
+            <a href="mailto:${C.email}">${ui.contact}</a>
+            <button type="button" data-consent-settings>${ui.cookie}</button>
+            <small>&copy; ${C.year} ${C.name}</small>
+        </footer>
+    `;
 }
 
-const thumb = (g, lang) => (g.thumbs && g.thumbs[lang]) || `/play/${g.slug}/img/thumb.jpg`;
-function gameCard(g, lang, h = 'h3') {
-    const m = g.meta[lang], ui = UI[lang];
-    return `<a class="game-card" href="${loc(lang).prefix}/play/${g.slug}/" data-track="game:${g.slug}">
-                <span class="badge-new" data-released="${g.released}" hidden>${ui.isNew}</span>
-                <span class="game-thumb"><img src="${thumb(g, lang)}" alt="${esc(fill(ui.screenAlt, { title: m.title }))}" width="800" height="800" loading="lazy" decoding="async"></span>
-                <span class="game-body"><${h} class="game-title">${esc(m.title)}</${h}>
-                <span class="game-catch">${esc(m.catch)}</span>
-                <span class="game-meta"><span class="chip chip-${g.genre}">${ui.genre[g.genre]}</span><span class="chip">${m.time}</span></span></span></a>`;
+/* 地色が明るければ文字は濃い色、暗ければ白 */
+function lum(hex) {
+    const v = [1, 3, 5].map((i) => { const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
 }
-const appUrl = (a, lang) => a.url[lang] || a.url[C.defaultLang];
-function appRow(a, lang) {
-    return `<a class="app-row" href="${appUrl(a, lang)}" data-track="app:${a.id}">
-                <img src="${a.icon}" alt="" width="64" height="64" loading="lazy">
-                <span><h3>${esc(a[lang].name)}</h3><span class="app-desc">${esc(a[lang].desc)}</span><span class="chip">${a.os.join(' / ')}</span></span></a>`;
+const tone = (hex) => (lum(hex) > 0.2 ? `--c:${hex};--on:#17151c;--chip:rgba(255,255,255,.42)` : `--c:${hex};--on:#fff;--chip:rgba(0,0,0,.22)`);
+const TRI = '<svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+
+/* カードの絵と動画。img/clip.mp4 と clip.jpg（動画の1コマ目）。絵の中に文字があるゲームは clip-en.* のように言語ごとに置く。無ければ thumb.jpg */
+const has = (f) => fs.existsSync(path.join(__dirname, '..', f));
+function screen(g, lang) {
+    const dir = `/play/${g.slug}/img/`, name = [`clip-${lang}`, 'clip'].find((n) => has(dir + n + '.jpg'));
+    return name ? { img: dir + name + '.jpg', mp4: has(dir + name + '.mp4') ? dir + name + '.mp4' : '', w: 540, h: 720 } : { img: dir + 'thumb.jpg', mp4: '', w: 800, h: 800 };
 }
-/* 結果・ゲームの下に出す：ほかのゲーム → フォロー → アプリ1本 */
+/* o = { h: 見出しの段, now: 最初の画面に出る（すぐ読み込む） } */
+function gameCard(g, lang, o = {}) {
+    const m = g.meta[lang], ui = UI[lang], s = screen(g, lang), h = o.h || 'h3';
+    return `<li><a class="gc gc-${g.genre}" href="${loc(lang).prefix}/play/${g.slug}/" style="${tone(g.color)}" data-track="game:${g.slug}">
+                <span class="gc-screen"${s.mp4 ? ` data-clip="${s.mp4}"` : ''}><img src="${s.img}" alt="${esc(fill(ui.screenAlt, { title: m.title }))}" width="${s.w}" height="${s.h}"${o.now ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></span><span class="gc-new" data-released="${g.released}" hidden>${ui.isNew}</span>
+                <span class="gc-panel"><${h} class="gc-title ph">${ph(m.title, lang)}</${h}>
+                <span class="gc-meta"><span class="gc-genre">${ui.genre[g.genre]}</span><span>${m.time}</span></span>
+                <span class="gc-catch ph">${ph(m.catch, lang)}</span>
+                <span class="gc-slot"><span class="gc-go">${TRI}${ui.play}</span></span></span></a></li>`;
+}
+const shelf = (cards, cls = '') => `<ul class="shelf n${Math.min(cards.length, 5)}${cards.length > 3 ? ' many' : ''}${cls}">
+            ${cards.join('\n            ')}</ul>`;
+
+const store = {
+    iPhone: (a, lang) => `https://apps.apple.com/${lang === 'ja' ? 'jp/' : ''}app/id${a.storeId.ios}`,
+    Android: (a, lang) => `https://play.google.com/store/apps/details?id=${a.storeId.android}${lang === 'ja' ? '' : '&amp;hl=' + lang}`
+};
+const icon = (a) => `<span class="ico"><img src="${a.icon}" alt="" width="256" height="256" loading="lazy" decoding="async"></span>`;
+/* アプリの帯の1つ。その言語の紹介ページがあれば、絵と名前から行ける */
+function appItem(a, lang) {
+    const t = a[lang], url = a.url[lang], link = (x, extra = '') => (url ? `<a href="${url}" data-track="app:${a.id}"${extra}>${x}</a>` : x);
+    return `<li class="app">${link(icon(a), ' tabindex="-1" aria-hidden="true"')}<div><h3>${link(esc(t.name))}</h3><p class="ph">${ph(t.desc, lang)}</p>
+                <div class="os">${a.os.map((o) => `<a class="pill" href="${store[o](a, lang)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} ${o}" data-track="store:${a.id}-${o.toLowerCase()}">${o}</a>`).join('')}</div></div></li>`;
+}
+/* ゲームの下の棚にまぜるアプリのカード（棚の形はゲームと同じ） */
+function appCard(a, lang) {
+    const t = a[lang], ui = UI[lang], url = a.url[lang], os = a.os[0];
+    return `<li><a class="gc gc-app" href="${url || store[os](a, lang)}"${url ? '' : ' target="_blank" rel="noopener"'} style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:${a.id}">
+                <span class="gc-screen">${icon(a)}</span>
+                <span class="gc-panel"><h3 class="gc-title ph">${ph(t.name, lang)}</h3>
+                <span class="gc-meta"><span class="gc-genre">${ui.app}</span><span>${a.os.join(' / ')}</span></span>
+                <span class="gc-catch ph">${ph(t.desc, lang)}</span>
+                <span class="gc-slot"><span class="gc-go">${ui.see}</span></span></span></a></li>`;
+}
+const followUrl = `https://x.com/intent/follow?screen_name=${C.xHandle}`;
+/* ゲームのすぐ下に出す：ほかのゲームとアプリ1本の棚 → フォロー */
 function more(games, lang, slug, appId) {
-    const ui = UI[lang], others = games.filter((g) => g.slug !== slug && g.langs.includes(lang)).slice(0, 6);
-    const app = APPS.find((a) => a.id === appId);
-    return `        <div class="more">
-            ${others.length ? `<h2 class="section-title">${ui.moreGames}</h2>
-            <div class="games-grid">${others.map((g) => gameCard(g, lang)).join('\n            ')}</div>` : ''}
-            <div class="follow-box"><p>${ui.followTitle}</p><a class="btn btn-x" href="https://x.com/intent/follow?screen_name=${C.xHandle}" target="_blank" rel="noopener" data-track="follow:x">𝕏 ${ui.followBtn}</a></div>
-            ${app ? `<h2 class="section-title">${ui.appsTitle}</h2>
-            <div class="apps-grid">${appRow(app, lang)}</div>` : ''}
-        </div>`;
+    const ui = UI[lang], others = games.filter((g) => g.slug !== slug && g.langs.includes(lang)).slice(0, 5), app = APPS.find((a) => a.id === appId);
+    return `    <section class="wrap more" aria-labelledby="more-h">
+        <h2 class="more-title" id="more-h">${ui.moreGames}</h2>
+        ${shelf([...others.map((g) => gameCard(g, lang)), ...(app ? [appCard(app, lang)] : [])])}
+        <div class="follow-bar"><p class="ph">${ph(ui.followTitle, lang)}</p><a class="pill pill-x" href="${followUrl}" target="_blank" rel="noopener" data-track="follow:x">${ui.followBtn}</a></div>
+    </section>`;
 }
-module.exports = { C, UI, APPS, esc, fill, loc, abs, strip, page, gameCard, appRow, more, thumb };
+module.exports = { C, UI, APPS, esc, ph, fill, loc, abs, page, footer, shelf, gameCard, appItem, icon, more, screen, followUrl };

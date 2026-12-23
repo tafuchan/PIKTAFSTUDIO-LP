@@ -22,7 +22,7 @@ KEEP.forEach((k) => { if (!fs.existsSync(path.join(ROOT, k))) bad(k, '消して�
 // 2. リンクと素材
 for (const p of pages) {
     const base = '/' + path.dirname(p).replace(/^\.$/, '') + '/';
-    for (const [, u] of html[p].matchAll(/(?:href|src)="([^"]+)"/g)) {
+    for (const [, u] of html[p].matchAll(/(?:href|src|data-clip)="([^"]+)"/g)) {
         if (/^(https?:|mailto:|tel:|data:|#|javascript:)/.test(u) || u.includes("'")) continue;
         const [file, hash] = u.split('?')[0].split('#'), full = path.posix.normalize(file.startsWith('/') ? file : base + file).replace(/\/+/g, '/');
         if (!exists(full)) { bad(p, 'リンク切れ ' + u); continue; }
@@ -57,6 +57,10 @@ for (const p of mine) {
 for (const [, u] of fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)</g)) if (!exists(u.replace(C.url, ''))) bad('sitemap.xml', '行き先がない ' + u);
 // 5. GitHub Pages が配信しない名前
 walk('.').concat(['play', 'css', 'js']).forEach((p) => { if (/(^|\/)_(?!config)/.test(p)) bad(p, '_ で始まる名前は GitHub Pages で配信されない'); });
+
+// 6. 自前のフォントに入っていない字（あると、その字だけ別の書体になる）
+try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-fonts.js'), '--check'], { stdio: 'pipe' }); }
+catch (e) { bad('css/fonts.css', '字が足りない。node tools/build-fonts.js を実行する\n' + String(e.stdout || '') + String(e.stderr || '')); }
 
 console.log(`${pages.length} ページ（うち site/ から ${mine.length}）を点検`);
 if (errs.length) { console.error(errs.length + ' 件の問題\n  ' + errs.join('\n  ')); process.exit(1); }

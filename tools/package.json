@@ -3,7 +3,9 @@
   "private": true,
   "description": "ゲームのビルド用（node tools/build-santa.js など）",
   "devDependencies": {
+    "@expo-google-fonts/m-plus-rounded-1c": "^0.4.4",
     "esbuild": "^0.25.0",
+    "subset-font": "^2.10.0",
     "three": "0.187.0"
   }
 }

@@ -85,6 +85,38 @@
         });
     });
 
+    // カードの動画。画面に入ったときだけ読み込んで動かし、出たら止める。
+    // 動きを減らす設定と、通信量を抑える設定の人には絵のまま見せる
+    function initClips() {
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var save = navigator.connection && navigator.connection.saveData;
+        if (still || save || !('IntersectionObserver' in window)) return;
+        var io = new IntersectionObserver(function (list) {
+            list.forEach(function (e) {
+                var v = e.target.querySelector('video');
+                if (!e.isIntersecting) { if (v) v.pause(); return; }
+                if (!v) {
+                    v = document.createElement('video');
+                    v.muted = true; v.loop = true; v.playsInline = true; v.disablePictureInPicture = true;
+                    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+                    v.style.visibility = 'hidden';   // 1コマ目が出るまでは下の絵を見せておく
+                    v.addEventListener('playing', function () { v.style.visibility = ''; });
+                    v.src = e.target.getAttribute('data-clip');
+                    e.target.appendChild(v);
+                }
+                var p = v.play(); if (p) p.catch(function () { });
+            });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('[data-clip]').forEach(function (el) { io.observe(el); });
+    }
+    document.addEventListener('DOMContentLoaded', initClips);
+
+    // 軽く触っただけでも、ボタンが沈むのが見えるようにする
+    document.addEventListener('pointerdown', function (e) {
+        var el = e.target.closest && e.target.closest('.gc, .pill, .mini'); if (!el) return;
+        el.classList.add('down'); setTimeout(function () { el.classList.remove('down'); }, 170);
+    }, { passive: true });
+
     // テーマ切り替え（ボタンに class="theme-toggle" を付ける）
     function initTheme() {
         document.querySelectorAll('.theme-toggle').forEach(function (btn) {

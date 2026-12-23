@@ -1,33 +1,46 @@
 /* トップ・ゲーム・結果・404 の各ページ */
 const L = require('./layout.js');
-const { C, UI, APPS, esc, fill, loc, abs, page, gameCard, appRow, more } = L;
+const { C, UI, APPS, esc, ph, fill, loc, abs, page, footer, shelf, gameCard, appItem, icon, more, screen, followUrl } = L;
 const org = { '@type': 'Organization', '@id': C.url + '/#org', name: C.name, url: C.url + '/', logo: C.url + '/apple-touch-icon.png', sameAs: ['https://x.com/' + C.xHandle] };
+
+const ogTop = (lang) => `/img/og-top${lang === C.defaultLang ? '' : '-' + lang}.jpg`;
 
 function home(games, lang) {
     const ui = UI[lang], list = games.filter((g) => g.langs.includes(lang));
     return page({
         lang, path: '/', langs: C.locales.map((l) => l.code), page: 'top',
-        title: ui.seoTitle, desc: ui.seoDesc, ogTitle: `${C.name} | ${ui.h1}`, ogImage: '/img/og-top.png',
+        title: ui.seoTitle, desc: ui.seoDesc, ogTitle: `${C.name} | ${ui.h1}`, ogImage: ogTop(lang),
         css: ['/css/play.css', '/css/portal.css'],
         ld: lang === C.defaultLang ? [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', '@id': C.url + '/#site', name: C.name, alternateName: C.altNames, url: C.url + '/', publisher: { '@id': C.url + '/#org' } }, org] }] : [],
         body: `    <main id="main">
-        <section class="hero wrap">
-            <h1 class="hero-title">${ui.h1}</h1>
-            <p class="hero-sub">${ui.sub}</p>
+        <section id="games" class="wrap">
+            <div class="intro">
+                <h1 class="ph">${ph(ui.h1, lang)}</h1>
+                <div class="intro-row"><p class="ph">${ph(ui.sub, lang)}</p>
+                    <a class="mini" href="#apps" aria-label="${ui.appsTitle}"><b>${ui.appsTitle}</b>${APPS.map(icon).join('').replace(/ loading="lazy" decoding="async"/g, '')}</a></div>
+            </div>
+            <h2 class="sr-only">${ui.gamesTitle}</h2>
+            ${shelf(list.map((g, i) => gameCard(g, lang, { now: i < 3 })))}
         </section>
-        <section class="section wrap" id="games">
-            <h2 class="section-title">${ui.gamesTitle}</h2>
-            <div class="games-grid">${list.map((g) => gameCard(g, lang)).join('\n            ')}</div>
-        </section>
-        <section class="section wrap" id="apps">
-            <h2 class="section-title">${ui.appsTitle}</h2>
-            <div class="apps-grid">${APPS.map((a) => appRow(a, lang)).join('\n            ')}</div>
-        </section>
-        <section class="section wrap" id="about"><span id="contact"></span>
-            <h2 class="section-title">${ui.aboutTitle}</h2>
-            <p>${ui.about}</p><p>${ui.streaming}</p>
-        </section>
+        <section id="apps" class="apps"><div class="wrap">
+            <div>
+                <h2 class="ph">${ph(ui.appsTitle, lang)}</h2>
+                <p class="apps-sub ph">${ph(ui.appsSub, lang)}</p>
+            </div>
+            <ul class="applist">
+            ${APPS.map((a) => appItem(a, lang)).join('\n            ')}</ul>
+        </div></section>
     </main>`,
+        end: `    <div class="end">
+        <section class="follow">
+            <h2 class="ph">${ph(ui.followTitle, lang)}</h2>
+            <a class="pill pill-x" href="${followUrl}" target="_blank" rel="noopener" data-track="follow:x">${ui.followBtn}</a>
+        </section>
+        <section class="about-s" id="about"><span id="contact"></span>
+            <h2>${ui.aboutTitle}</h2>
+            <p class="ph">${ph(ui.about, lang)}</p>
+            <p class="ph">${ph(ui.streaming, lang)}</p>
+        </section>${footer(lang)}</div>`,
         scripts: ['<script src="/play/kit/kit.js"></script>']
     });
 }
@@ -45,9 +58,12 @@ function game(games, g, lang) {
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ui.navGames, item: abs(lang, '/') }, { '@type': 'ListItem', position: 2, name: m.title }] }] }];
     return page({
         lang, path: dir, langs: g.langs, page: g.slug, cover: g.cover, title: m.seoTitle, desc: m.seoDesc, ogTitle: m.ogTitle, ogDesc: m.ogDesc, ogImage: og(g, lang, 'main'),
-        fonts: g.fonts && g.fonts[lang], css: ['/css/play.css', dir + 'style.css'], ld,
-        body: `    <main class="wrap play-wrap" id="main">${g.frame(t, esc, lang)}
-
+        css: [...(g.typesName ? ['/css/fonts-names.css'] : []), '/css/play.css', dir + 'style.css'], ld,
+        body: `    <main id="main">
+    <div class="wrap play-wrap">${g.frame(t, esc, lang)}
+    </div>
+${more(games, lang, g.slug, g.app)}
+    <div class="wrap">
         <div class="about-game">
             <section><h2>${ui.aboutGame}</h2>${m.about.map((x) => `<p>${x}</p>`).join('')}</section>
             <section><h2>${ui.howto}</h2><ul>${(m.howto || t.rules).map((x) => `<li>${x}</li>`).join('')}</ul></section>
@@ -55,7 +71,7 @@ function game(games, g, lang) {
             <section><h2>${ui.faq}</h2><dl>${m.faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
             ${m.credit ? `<p class="credit">${m.credit}</p>` : ''}
         </div>
-${more(games, lang, g.slug, g.app)}
+    </div>
     </main>`,
         scripts: [`<script src="${dir}i18n/${lang}.js"></script>`, '<script src="/play/kit/kit.js"></script>', ...(g.scripts || ['game.js']).map((s) => `<script src="${dir}${s}"></script>`)]
     });
@@ -67,8 +83,9 @@ function result(games, g, lang, id) {
     return page({
         lang, path: `${dir}r/${id}/`, langs: g.langs, alternates: false, canonical: abs(lang, dir), page: g.slug + '-result',
         title: fill(m.resultTitle, { type: r.title }), desc: fill(m.resultDesc, { lead: r.lead }), ogImage: og(g, lang, id),
-        fonts: g.fonts && g.fonts[lang], css: ['/css/play.css', dir + 'style.css'],
-        body: `    <main class="wrap play-wrap" id="main">
+        css: ['/css/play.css', dir + 'style.css'],
+        body: `    <main id="main">
+    <div class="wrap play-wrap">
         <div class="card result share-card">
             <p class="kicker">${esc(m.title)}</p>
             <p class="o-you">${t.thisPerson || ui.thisPerson}</p>
@@ -77,6 +94,7 @@ function result(games, g, lang, id) {
             <img class="share-img" src="${og(g, lang, id)}" alt="${esc(`${m.title}: ${r.title}`)}" width="1200" height="630">
             <a class="btn btn-pink btn-big btn-block" href="${loc(lang).prefix}${dir}" data-track="cta:${g.slug}">${ui.playFree}</a>
         </div>
+    </div>
 ${more(games, lang, g.slug, g.app)}
     </main>`,
         scripts: ['<script src="/play/kit/kit.js"></script>', `<script>PK.track('shared_landing',{game:'${g.slug}',result:'${id}'})</script>`]
@@ -85,12 +103,12 @@ ${more(games, lang, g.slug, g.app)}
 
 /* 404 は1枚だけ。/en/ で始まるアドレスなら英語の文に切り替える */
 function notFound(games) {
-    const block = (lang) => `<div data-l="${lang}" lang="${lang}"${lang === C.defaultLang ? '' : ' hidden'}><h1 class="hero-title">${UI[lang].nfTitle}</h1><p class="hero-sub">${UI[lang].nfText}</p>
-            <div class="games-grid">${games.filter((g) => g.langs.includes(lang)).slice(0, 6).map((g) => gameCard(g, lang, 'h2')).join('\n')}</div></div>`;
+    const block = (lang) => `<div data-l="${lang}" lang="${lang}"${lang === C.defaultLang ? '' : ' hidden'}><div class="intro"><h1 class="ph">${ph(UI[lang].nfTitle, lang)}</h1><p class="ph">${ph(UI[lang].nfText, lang)}</p></div>
+            ${shelf(games.filter((g) => g.langs.includes(lang)).slice(0, 6).map((g) => gameCard(g, lang, { h: 'h2' })))}</div>`;
     return page({
         lang: C.defaultLang, path: '/', langs: [C.defaultLang], page: '404', noCanonical: true, robots: 'noindex',
-        title: `${UI[C.defaultLang].nfTitle} - ${C.name}`, desc: UI[C.defaultLang].nfText, ogImage: '/img/og-top.png', css: ['/css/play.css', '/css/portal.css'],
-        body: `    <main class="wrap section" id="main">${C.locales.map((l) => block(l.code)).join('\n        ')}
+        title: `${UI[C.defaultLang].nfTitle} - ${C.name}`, desc: UI[C.defaultLang].nfText, ogImage: ogTop(C.defaultLang), css: ['/css/play.css', '/css/portal.css'],
+        body: `    <main class="wrap" id="main">${C.locales.map((l) => block(l.code)).join('\n        ')}
         <script>(function(){var m=location.pathname.match(/^\\/(\\w\\w)\\//);var l=m&&document.querySelector('[data-l="'+m[1]+'"]');if(!l)return;document.querySelectorAll('[data-l]').forEach(function(x){x.hidden=x!==l});document.documentElement.lang=m[1]})();</script>
     </main>`,
         scripts: ['<script src="/play/kit/kit.js"></script>']

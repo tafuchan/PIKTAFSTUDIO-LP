@@ -25,9 +25,10 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/fonts-names.css">
     <link rel="stylesheet" href="/css/play.css">
     <link rel="stylesheet" href="/play/unsei-2027/style.css">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
@@ -38,11 +39,12 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="topbar">
         <div class="wrap topbar-inner">
-            <a href="/en/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <a href="/en/" class="logo"><img src="/favicon.svg" alt="" width="30" height="30">PIKTAF STUDIO</a>
             <nav class="topnav">
                 <a href="/en/#games">Games</a>
                 <a href="/en/#apps">Apps</a>
-                <a class="lang" href="/play/unsei-2027/" hreflang="ja" lang="ja" data-track="lang:ja">日本語</a>
+                <a class="nav-about" href="/en/#about">About</a>
+                <a class="lang" href="/play/unsei-2027/" hreflang="ja" lang="ja" data-track="lang:ja"><span>日本語</span></a>
             </nav>
         </div>
     </header>
@@ -51,7 +53,8 @@
     var me=document.documentElement.lang,w=(navigator.languages||[navigator.language]).map(function(x){return String(x).slice(0,2).toLowerCase()}),have=[me].concat([].map.call(document.querySelectorAll('.lang-tip'),function(x){return x.dataset.lang}));
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
-    <main class="wrap play-wrap" id="main">
+    <main id="main">
+    <div class="wrap play-wrap">
         <section class="game-panel" id="machine">
             <div class="game-head">
                 <p class="game-kicker">30 seconds, 13 possible results</p>
@@ -115,7 +118,25 @@
                 </section>
             </div>
         </section>
-
+    </div>
+    <section class="wrap more" aria-labelledby="more-h">
+        <h2 class="more-title" id="more-h">More games and apps</h2>
+        <ul class="shelf n2">
+            <li><a class="gc gc-horror" href="/en/play/horror-check/" style="--c:#3A4466;--on:#fff;--chip:rgba(0,0,0,.22)" data-track="game:horror-check">
+                <span class="gc-screen" data-clip="/play/horror-check/img/clip.mp4"><img src="/play/horror-check/img/clip.jpg" alt="Screenshot of How Scared Are You?" width="540" height="720" loading="lazy" decoding="async"></span><span class="gc-new" data-released="2026-12-19" hidden>NEW</span>
+                <span class="gc-panel"><h3 class="gc-title ph">How Scared Are You?</h3>
+                <span class="gc-meta"><span class="gc-genre">Horror</span><span>3 min</span></span>
+                <span class="gc-catch ph"><span class="st">Escape a dark maze.</span> <span class="st">The way you run reveals your horror tolerance.</span></span>
+                <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Play</span></span></span></a></li>
+            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6781582366" target="_blank" rel="noopener" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:okurune">
+                <span class="gc-screen"><span class="ico"><img src="/okurune/assets/icon-256.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
+                <span class="gc-panel"><h3 class="gc-title ph">Okurune</h3>
+                <span class="gc-meta"><span class="gc-genre">App</span><span>iPhone / Android</span></span>
+                <span class="gc-catch ph">Never forget birthdays, anniversaries and gifts to return.</span>
+                <span class="gc-slot"><span class="gc-go">See the app</span></span></span></a></li></ul>
+        <div class="follow-bar"><p class="ph">New games are announced on X</p><a class="pill pill-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">Follow @tafu_app</a></div>
+    </section>
+    <div class="wrap">
         <div class="about-game">
             <section><h2>What kind of game is it?</h2><p>Enter a name and a birthday, and this quiz tells you what kind of year 2027 will be. There are 13 results, including Skyrocket Year, Blanket Burrito Year and Cha-Ching Year.</p><p>Each one comes with four scores (money, love, work and health), a lucky item, a lucky color and a lucky month.</p><p>Main Character Year is the rare one, with only a 1% chance. The results you find are kept in a collection, so try your friends, your family and your cat.</p></section>
             <section><h2>How to play</h2><ul><li>Type your name (a nickname is fine) and pick your birthday</li><li>Press “See my 2027” to get your year</li><li>Post your result on X or save it as an image</li></ul></section>
@@ -123,30 +144,16 @@
             <section><h2>Questions</h2><dl><dt>Is it free?</dt><dd>Yes. There is nothing to install and no sign-up.</dd><dt>How does it decide my result?</dt><dd>It uses your name and birthday. The same name and birthday always give the same result, whenever you play.</dd><dt>Is it accurate?</dt><dd>It’s just for fun. If you get a good one, believe it. If not, it’s only a quiz.</dd><dt>What happens to my name and birthday?</dt><dd>We never receive your name or birthday. The result is worked out in your browser, and the only thing this quiz saves on your device is the list of results you’ve found. If you share, your name appears in the post. It also appears in the image if you save one.</dd></dl></section>
             <p class="credit">This quiz is for entertainment only.</p>
         </div>
-        <div class="more">
-            <h2 class="section-title">More games</h2>
-            <div class="games-grid"><a class="game-card" href="/en/play/horror-check/" data-track="game:horror-check">
-                <span class="badge-new" data-released="2026-12-19" hidden>NEW</span>
-                <span class="game-thumb"><img src="/play/horror-check/img/thumb.jpg" alt="Screenshot of How Scared Are You?" width="800" height="800" loading="lazy" decoding="async"></span>
-                <span class="game-body"><h3 class="game-title">How Scared Are You?</h3>
-                <span class="game-catch">Escape a dark maze. The way you run reveals your horror tolerance.</span>
-                <span class="game-meta"><span class="chip chip-horror">Horror</span><span class="chip">3 min</span></span></span></a></div>
-            <div class="follow-box"><p>New games are announced on X</p><a class="btn btn-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">𝕏 Follow @tafu_app</a></div>
-            <h2 class="section-title">Get the apps</h2>
-            <div class="apps-grid"><a class="app-row" href="/okurune/" data-track="app:okurune">
-                <img src="/okurune/assets/icon-256.png" alt="" width="64" height="64" loading="lazy">
-                <span><h3>Okurune</h3><span class="app-desc">Never forget birthdays, anniversaries and gifts to return.</span><span class="chip">iPhone / Android</span></span></a></div>
-        </div>
+    </div>
     </main>
-    <footer class="footer">
-        <ul class="footer-links">
-            <li><a href="/en/">PIKTAF STUDIO</a></li>
-            <li><a href="/privacy-en.html">Privacy policy</a></li>
-            <li><a href="mailto:piktafstudio@gmail.com">Contact</a></li>
-            <li><button type="button" data-consent-settings>Cookie settings</button></li>
-        </ul>
-        <p>&copy; 2026 PIKTAF STUDIO</p>
-    </footer>
+    <div class="end end-slim">
+        <footer class="foot">
+            <a href="/privacy-en.html">Privacy policy</a>
+            <a href="mailto:piktafstudio@gmail.com">Contact</a>
+            <button type="button" data-consent-settings>Cookie settings</button>
+            <small>&copy; 2026 PIKTAF STUDIO</small>
+        </footer>
+    </div>
     <script src="/play/unsei-2027/i18n/en.js"></script>
     <script src="/play/kit/kit.js"></script>
     <script src="/play/unsei-2027/results.js"></script>

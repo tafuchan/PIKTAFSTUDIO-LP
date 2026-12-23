@@ -22,9 +22,9 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/play.css">
     <link rel="stylesheet" href="/play/horror-check/style.css">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
@@ -34,11 +34,12 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="topbar">
         <div class="wrap topbar-inner">
-            <a href="/en/" class="logo"><span class="logo-mark" aria-hidden="true"></span>PIKTAF STUDIO</a>
+            <a href="/en/" class="logo"><img src="/favicon.svg" alt="" width="30" height="30">PIKTAF STUDIO</a>
             <nav class="topnav">
                 <a href="/en/#games">Games</a>
                 <a href="/en/#apps">Apps</a>
-                <a class="lang" href="/play/horror-check/r/kiseki/" hreflang="ja" lang="ja" data-track="lang:ja">日本語</a>
+                <a class="nav-about" href="/en/#about">About</a>
+                <a class="lang" href="/play/horror-check/r/kiseki/" hreflang="ja" lang="ja" data-track="lang:ja"><span>日本語</span></a>
             </nav>
         </div>
     </header>
@@ -47,7 +48,8 @@
     var me=document.documentElement.lang,w=(navigator.languages||[navigator.language]).map(function(x){return String(x).slice(0,2).toLowerCase()}),have=[me].concat([].map.call(document.querySelectorAll('.lang-tip'),function(x){return x.dataset.lang}));
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
-    <main class="wrap play-wrap" id="main">
+    <main id="main">
+    <div class="wrap play-wrap">
         <div class="card result share-card">
             <p class="kicker">How Scared Are You?</p>
             <p class="o-you">This player is...</p>
@@ -56,30 +58,33 @@
             <img class="share-img" src="/play/horror-check/og/en/kiseki.jpg" alt="How Scared Are You?: Miracle Survivor" width="1200" height="630">
             <a class="btn btn-pink btn-big btn-block" href="/en/play/horror-check/" data-track="cta:horror-check">Play it yourself (free)</a>
         </div>
-        <div class="more">
-            <h2 class="section-title">More games</h2>
-            <div class="games-grid"><a class="game-card" href="/en/play/unsei-2027/" data-track="game:unsei-2027">
-                <span class="badge-new" data-released="2026-12-18" hidden>NEW</span>
-                <span class="game-thumb"><img src="/play/unsei-2027/img/thumb.jpg" alt="Screenshot of 2027 Fortune Quiz" width="800" height="800" loading="lazy" decoding="async"></span>
-                <span class="game-body"><h3 class="game-title">2027 Fortune Quiz</h3>
-                <span class="game-catch">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
-                <span class="game-meta"><span class="chip chip-quiz">Quiz</span><span class="chip">30 sec</span></span></span></a></div>
-            <div class="follow-box"><p>New games are announced on X</p><a class="btn btn-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">𝕏 Follow @tafu_app</a></div>
-            <h2 class="section-title">Get the apps</h2>
-            <div class="apps-grid"><a class="app-row" href="/dotgacha/" data-track="app:dotgacha">
-                <img src="/dotgacha/assets/app-icon.jpg" alt="" width="64" height="64" loading="lazy">
-                <span><h3>Dot Gacha</h3><span class="app-desc">Collect 8,192 pixel arts by gacha and decorate with them.</span><span class="chip">iPhone / Android</span></span></a></div>
-        </div>
+    </div>
+    <section class="wrap more" aria-labelledby="more-h">
+        <h2 class="more-title" id="more-h">More games and apps</h2>
+        <ul class="shelf n2">
+            <li><a class="gc gc-quiz" href="/en/play/unsei-2027/" style="--c:#FF6FA0;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="game:unsei-2027">
+                <span class="gc-screen" data-clip="/play/unsei-2027/img/clip-en.mp4"><img src="/play/unsei-2027/img/clip-en.jpg" alt="Screenshot of 2027 Fortune Quiz" width="540" height="720" loading="lazy" decoding="async"></span><span class="gc-new" data-released="2026-12-18" hidden>NEW</span>
+                <span class="gc-panel"><h3 class="gc-title ph">2027 Fortune Quiz</h3>
+                <span class="gc-meta"><span class="gc-genre">Quiz</span><span>30 sec</span></span>
+                <span class="gc-catch ph">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
+                <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Play</span></span></span></a></li>
+            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
+                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
+                <span class="gc-panel"><h3 class="gc-title ph">Dot Gacha</h3>
+                <span class="gc-meta"><span class="gc-genre">App</span><span>iPhone / Android</span></span>
+                <span class="gc-catch ph">Collect 8,192 pixel arts by gacha and decorate with them.</span>
+                <span class="gc-slot"><span class="gc-go">See the app</span></span></span></a></li></ul>
+        <div class="follow-bar"><p class="ph">New games are announced on X</p><a class="pill pill-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">Follow @tafu_app</a></div>
+    </section>
     </main>
-    <footer class="footer">
-        <ul class="footer-links">
-            <li><a href="/en/">PIKTAF STUDIO</a></li>
-            <li><a href="/privacy-en.html">Privacy policy</a></li>
-            <li><a href="mailto:piktafstudio@gmail.com">Contact</a></li>
-            <li><button type="button" data-consent-settings>Cookie settings</button></li>
-        </ul>
-        <p>&copy; 2026 PIKTAF STUDIO</p>
-    </footer>
+    <div class="end end-slim">
+        <footer class="foot">
+            <a href="/privacy-en.html">Privacy policy</a>
+            <a href="mailto:piktafstudio@gmail.com">Contact</a>
+            <button type="button" data-consent-settings>Cookie settings</button>
+            <small>&copy; 2026 PIKTAF STUDIO</small>
+        </footer>
+    </div>
     <script src="/play/kit/kit.js"></script>
     <script>PK.track('shared_landing',{game:'horror-check',result:'kiseki'})</script>
 </body>

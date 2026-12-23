@@ -4,7 +4,8 @@ const options = (list, ph) => `<option value="">${ph}</option>` + list.map((x, i
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 module.exports = {
     slug: 'unsei-2027', released: '2026-12-18', updated: '2026-12-23', genre: 'quiz', langs: ['ja', 'en'],
-    color: '#FF6FA0', app: 'okurune', scripts: ['results.js', 'game.js'],
+    color: '#FF6FA0', app: 'okurune', typesName: true, // 入力した名前を画面と画像に描く
+    scripts: ['results.js', 'game.js'],
     ids: D.all().map((r) => r.id), colors: Object.fromEntries(D.all().map((r) => [r.id, r.color])),
     meta: {
         ja: {
