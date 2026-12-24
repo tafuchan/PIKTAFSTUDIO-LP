@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Post } from './post.js';
 import { loadRoom, measure, dispose } from './rooms.js';
 import { Walker, damp } from './walk.js';
-import { wind } from './materials.js';
+import { wind, retry } from './materials.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { Lens } from './lens.js';
@@ -47,11 +47,11 @@ addEventListener('resize', resize); resize();
 const WALL = .16, held = new Map(); let looping = false; app.order = ORDER;
 const nextTick = () => looping ? new Promise((r) => app.anim(.001, () => { }, r)) : Promise.resolve();
 /* うらで読みこむ。同じ部屋を2度読まない */
-app.load = (id) => { if (!held.has(id)) held.set(id, (async () => {
-    const sc = SCRIPTS[id], room = await loadRoom(sc.dir || id, renderer); room.id = id; room.script = sc; room.root.visible = false; room.exit = room.info.exit || [0, 0]; room.targets = [];
+let loading = 0; app.load = (id) => { if (!held.has(id)) { loading++; const p = (async () => {
+    const sc = SCRIPTS[id], room = await loadRoom(sc.dir || id, renderer, id); room.script = sc; room.root.visible = false; room.exit = room.info.exit || [0, 0]; room.targets = [];
     await sc.setup(app, room); await renderer.compileAsync(room.root, camera, scene); scene.add(room.root); room.root.updateMatrixWorld(true);
     await measure(renderer, scene, room, new THREE.Vector3(0, 1.5, -room.info.len / 2), sc.probes, nextTick); room.ready = true; return room;
-})()); return held.get(id); };
+})(); held.set(id, p); p.finally(() => { loading--; slow = []; }).catch(() => { }); p.catch(() => { if (held.get(id) === p) held.delete(id); }); } return held.get(id); };
 app.drop = (room) => { if (!room || room === app.room || room === app.next) return; held.delete(room.id); room.script.leave && room.script.leave(app, room); dispose(room); if (app.prev === room) app.prev = null; };
 /* 次の部屋を扉の向こうに置いて、見えるようにする。door = 戸口 {x, y, w, h}（今の部屋の座標） */
 const entryOf = (n) => n.script.entry || n.info.entry, eyeOf = (n) => (n.info.eye || 1.57) - (app.flags.bare ? .03 : 0);
@@ -69,7 +69,7 @@ function become(n, d) {
 }
 /* 扉をくぐる。扉が開き、連れが先に入り、そのあとを止まらずに歩いていく。暗転なし */
 app.pass = async ({ open, sec, gentFirst = true, to } = {}) => {
-    if (app.passing) return; app.passing = true; app.grab(); app.follow = null; const c = app.room, d = doorOf(c), G = app.gent; const n = await app.reveal(to);
+    if (app.passing) return; app.passing = true; app.grab(); app.follow = null; const c = app.room, d = doorOf(c), G = app.gent; const n = await app.reveal(to).catch(() => null); if (!n) { app.free(); app.passing = false; return; }
     const e = entryOf(n), nx = n.off.x, nz = n.off.z, mark = n.script.mark; let crossed = false; const cross = new Promise((r) => { app.onCross = () => { crossed = true; r(); }; }); app.crossAt = -(d.y + WALL * .5);
     const walk = (x, y, f) => Object.getPrototypeOf(G).walkTo.call(G, x, y, f); G.walkTo = () => new Promise(() => { }); G.ik.L = G.ik.R = G.extra = G.grip = G.look = null; G.set({}); G.shiver = 0; G.emote({ smile: 1 }); calm();
     const opened = open ? open(n) : null; if (gentFirst && G.root.visible) { G.speed = 1.6; const run = async () => { await walk(d.x, d.y - .25); await walk(crossed ? 0 : nx, crossed ? .75 : -nz + .75); if (mark) { const o = crossed ? { x: 0, y: 0 } : { x: nx, y: -nz }; await walk(mark.x + o.x, mark.y + o.y, mark.yaw === undefined ? null : Math.PI - mark.yaw * Math.PI / 180); } G.speed = .95; }; app.gentIn = run(); await after(Math.min(2.4, Math.max(.7, Math.hypot(G.x - d.x, G.z + d.y) / 1.5 - Math.hypot(me.x - d.x, me.z + d.y) / 2 + .9))); } else await after(.5);
@@ -81,7 +81,7 @@ app.pass = async ({ open, sec, gentFirst = true, to } = {}) => {
 /* 毎フレーム: 敷居をまたいだか */
 let purrNow = 0; function purrTick(dt) { purrNow = damp(purrNow, app.purr || 0, .8, dt); if (Math.abs(purrNow - (purrTick.p || 0)) > .003) audio.set('purr', purrTick.p = purrNow); }
 function crossing() { if (app.crossAt === undefined || !app.next || me.z > app.crossAt) return; const d = doorOf(app.room), n = app.next; app.crossAt = undefined; become(n, d); app.onCross(); n.script.enter && n.script.enter(app, n); const c = app.prev; after(n.script.shutAfter ?? 1.0).then(async () => { n.script.shut && await n.script.shut(app, n); c.root.visible = false; app.drop(c); if (app.nextId) app.load(app.nextId).catch(console.error); }); }
-app.begin = async (id) => { const n = await app.load(id); if (!app.gent) { app.gent = await Gent.load(); scene.add(app.gent.root); } app.gent.root.visible = true; for (const o of [app.room, app.next, app.prev]) if (o && o !== n) { app.next = null; const q = app.room; app.room = n; app.drop(o); app.room = q === o ? null : q; } app.prev = null; app.room = null; become(n, null); const e = entryOf(n); me.place(e.pos[0], e.pos[1], e.yaw, e.pitch); me.eye = eyeOf(n); me.update(0); const k = n.script.mark; if (k) app.gent.place(k.x, k.y, k.yaw || 0); n.script.enter && n.script.enter(app, n); };
+app.begin = async (id) => { const gp = app.gent ? null : retry(() => Gent.load()); gp && gp.catch(() => { }); const n = await app.load(id); if (!app.gent) { app.gent = await gp; scene.add(app.gent.root); } app.gent.root.visible = true; for (const o of [app.room, app.next, app.prev]) if (o && o !== n) { app.next = null; const q = app.room; app.room = n; app.drop(o); app.room = q === o ? null : q; } app.prev = null; app.room = null; become(n, null); const e = entryOf(n); me.place(e.pos[0], e.pos[1], e.yaw, e.pitch); me.eye = eyeOf(n); me.update(0); const k = n.script.mark; if (k) app.gent.place(k.x, k.y, k.yaw || 0); n.script.enter && n.script.enter(app, n); };
 /* 部屋を半回転させて置きなおす（見た目は変わらない）。うしろの扉から出ていくときに使う。このあと扉は { x: 0, y: 0 } */
 app.flip = () => {
     const c = app.room, G = app.gent; c.root.rotation.y += Math.PI; c.root.updateMatrixWorld(true); me.x *= -1; me.z *= -1; me.yaw += Math.PI; me.poly = me.poly.map(([x, z]) => [-x, -z]); me.boxes.forEach((b) => { if (b[2] > 0) { b[0] *= -1; b[1] *= -1; } });
@@ -90,14 +90,14 @@ app.flip = () => {
 };
 /* 今の部屋が上から煙になって消え、下から次の景色があらわれる。カメラはそのまま。at = 次の景色の座標で、今の部屋の原点にあたる所。keep = 消えずに残る箱 [x0,x1,y0,y1]（今の座標） */
 app.melt = async ({ to = 'end', at = [0, 0], sec = 5, keep, onLevel } = {}) => {
-    const c = app.room, n = await app.load(to); n.off = { x: -at[0], z: at[1] }; app.next = n; n.root.position.set(n.off.x, -.02, n.off.z); n.portalOn.value = 0; const b = new THREE.Box3(); for (const [x, z] of me.poly) b.expandByPoint(new THREE.Vector3(x, 0, z)); b.expandByScalar(.25);
+    const c = app.room, n = await app.load(to); n.off = { x: -at[0], z: at[1] }; app.next = n; n.root.position.set(n.off.x, -.02, n.off.z); n.portalOn.value = 0; const b = new THREE.Box3(); for (const [x, z] of me.poly) b.expandByPoint(new THREE.Vector3(x, 0, z)); b.expandByScalar(.25); if (!keep) { b.min.x -= 1; b.max.x += 1; b.min.z -= .75; b.max.z += .75; }
     for (const r of [c, n]) { r.meltBox.value.set(b.min.x, b.max.x, b.min.z, b.max.z); if (keep) r.meltKeep.value.set(keep[0], keep[1], -keep[3], -keep[2]); } c.melt.value.set(1, 5.2); n.melt.value.set(-1, 5.2); n.script.peek && n.script.peek(app, n); n.root.visible = true; n.root.updateMatrixWorld(true);
     await new Promise((r) => app.anim(sec, (k) => { const y = 5.2 - 6.2 * k; c.melt.value.y = n.melt.value.y = y; onLevel && onLevel(k, y); }, r)); n.melt.value.set(0, 9); if (!keep) c.root.visible = false; else { const q = c.meltKeep.value, b2 = c.meltBox.value, { x, z } = n.off; for (const v of [q, b2]) v.set(v.x - x, v.y - x, v.z - z, v.w - z); } become(n, null); n.script.enter && n.script.enter(app, n); if (!keep) app.drop(c); return n;
 };
 /* 結末。もういちど = 野原を読み直し、今の場面が明るく溶けて野原に重なる */
 const DOORS = { kekko: 7, kamikuzu: 6, hikeba: 6, heiten: 6 };
 app.finish = (id) => { if (app.ended) return; app.ended = id; app.goal = null; ui.hand(null); ui.todo(''); ui.hush(); ui.result(id, DOORS[id], app.again); after(2.5).then(() => app.load(ORDER[0])).catch(console.error); };
-app.again = async () => { if (app.redo || !app.ended) return; app.redo = true; const first = app.load(ORDER[0]); app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; post.u.uLift.value = post.u.uSat.value = 1; me.roll = me.lean = 0; me.lock = false; app.handle = null; app.crossAt = undefined; app.shake = 0; await first; const rs = (await Promise.all([...held.values()])).filter((r) => r.id !== ORDER[0]); app.room = app.next = app.prev = null; held.clear(); held.set(ORDER[0], first); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; app.redo = false; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
+app.again = async () => { if (app.redo || !app.ended) return; app.redo = true; const first = app.load(ORDER[0]); app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; post.u.uLift.value = 1; post.u.uSat.value = 1.04; me.roll = me.lean = 0; me.lock = false; app.handle = null; app.crossAt = undefined; app.shake = 0; await first.catch(() => location.reload()); const rs = (await Promise.all([...held.values()])).filter((r) => r.id !== ORDER[0]); app.room = app.next = app.prev = null; held.clear(); held.set(ORDER[0], first); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; app.redo = false; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
 app.fade = (to, sec, col) => { if (col) post.u.uFadeCol.value.set(col); const f = post.u.uFade; const from = f.value; return new Promise((r) => app.anim(sec, (k) => { f.value = from + (to - from) * k; }, r)); };
 const anims = new Set();
 app.anim = (sec, fn, done) => { const a = { t: 0, sec, fn, done }; anims.add(a); return a; };
@@ -154,7 +154,7 @@ app.turn = () => {
 };
 $('#turn').addEventListener('click', (e) => { app.turn(); if (e.detail) e.currentTarget.blur(); });
 addEventListener('keydown', (e) => { if (e.repeat || !app.titled || ((e.code === 'Space' || e.code === 'Enter') && e.target.closest && e.target.closest('button'))) return; me.keys[e.code] = 1; if (e.code === 'Space') { e.preventDefault(); app.turn(); } if (e.code === 'Escape' && app.handle) app.release(); if (e.code === 'KeyE' && !app.busy && app.room) { if (app.handle) return app.handle.stroke && app.handle.stroke(); const h = (app.goal && app.goal.t) || pick(app.w / 2, app.h / 2) || nearest(); if (h) act(h.t || h); } });
-addEventListener('keyup', (e) => { me.keys[e.code] = 0; }); addEventListener('blur', () => { me.keys = {}; });
+addEventListener('keyup', (e) => { me.keys[e.code] = 0; }); addEventListener('blur', () => { me.keys = {}; }); document.addEventListener('visibilitychange', () => audio.pause(document.hidden));
 function nearest() { let best = null, bd = 2.4; const p = new THREE.Vector3(); for (const t of app.targets) { if (t.off && t.off()) continue; const n = t.near || new THREE.Box3().setFromObject(t.nodes[0]).getCenter(p.clone()); const d = Math.hypot(n.x - me.x, n.z - me.z); const c = p.set(n.x - me.x, 0, n.z - me.z).normalize().dot(new THREE.Vector3(-Math.sin(me.yaw), 0, -Math.cos(me.yaw))); if (c > .5 && d < bd) { bd = d; best = t; } } return best; }
 $('#mute').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); app.muted = !app.muted; audio.mute(app.muted); $('#mute').classList.toggle('off', app.muted); });
 me.onStep = () => { audio.step(app.flags.bare && app.floor !== 'soil' ? 'bare' : app.floor || 'tile'); app.script && app.script.step && app.script.step(app); };
@@ -182,7 +182,7 @@ function guide(dt) {
 }
 
 /* ---------- 毎フレーム ---------- */
-let last = 0, slow = [], frame = 0;
+let last = 0, slow = [], frame = 0, fit = false, last0 = 0, stuck = false; const top = dpr;
 const STEP = Q.has('step'); let quiet = false;
 app.advance = async (sec) => { for (let i = 0; i < sec * 30; i++) { quiet = i < sec * 30 - 2; frameStep(1 / 30); await null; await new Promise((r) => setTimeout(r)); } quiet = false; };
 function loop(now) { requestAnimationFrame(loop); if (STEP && app.titled) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; frameStep(dt); }
@@ -197,15 +197,15 @@ function frameStep(dt) {
     // 目当てが画面の外なら、そちらへ向きなおる
     const aim = app.goal && app.goal.t && app.side && app.idle > .9 ? app.goal.at : app.follow && app.follow();
     if (aim && app.idle > .9 && !me.tw && !me.lock && app.titled) { const q = me.lookAt(aim), k = 1 - Math.exp(-dt * 1.7 * Math.min(1, app.idle - .9)); let d = ((q.yaw - me.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; if (Math.abs(d) < 1.9) { d = Math.sign(d) * Math.max(0, Math.abs(d) - .04); me.yaw += d * k; me.pitch += (q.pitch - me.pitch) * k; } }
-    me.update(dt, app.speed || 2);
+    me.ff = app.demo ? ff : 1; me.update(dt, app.speed || 2);
     if (app.shake > .001) { camera.position.x += (Math.random() - .5) * app.shake * .03; camera.position.y += (Math.random() - .5) * app.shake * .03; app.shake *= Math.exp(-5 * dt); }
     camera.updateMatrixWorld(); crossing(); purrTick(dt); app.script.update && app.script.update(app, app.room, dt, app.t); const G = app.gent; G.lit(app.room.sun.value, app.room.lamp.value); for (let i = 0; i < ff; i++) G.update(dt, camera); guide(dt); const gb = me.boxes[me.boxes.length - 1]; gb[0] = G.x; gb[1] = G.z; gb[2] = G.root.visible && !app.passing ? .30 : -9;
-    app.lens.step(dt, app.t); if (quiet) return; renderer.info.reset(); post.render(scene, camera); app.stats = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures };
+    app.lens.step(dt, app.t); if (quiet) return; if (fit) { fit = false; resize(); } renderer.info.reset(); post.render(scene, camera); app.stats = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures };
     // 重い端末では解像度を少しずつ下げる
-    if (!Q.has('dpr')) { slow.push(dt); if (slow.length === 90) { const m = slow.sort((a, b) => a - b)[45]; slow = []; if (m > .018 && dpr > 1) { dpr = Math.max(1, dpr - .15); resize(); } } }
+    if (!Q.has('dpr')) { slow.push(dt); if (slow.length === 90) { const m = slow.sort((a, b) => a - b)[45]; slow = []; if (loading) return; if (last0 && !stuck && m > last0 * .9) { dpr = Math.min(top, dpr + .15); fit = stuck = true; } else if (m > .018 && dpr > 1 && !stuck) { last0 = m; dpr = Math.max(1, dpr - .15); fit = true; } else last0 = 0; } }
     frame++;
 }
 app.ready = (async () => {
     await app.begin(Q.get('room') || ORDER[0]); looping = true; requestAnimationFrame(loop); if (app.nextId) app.load(app.nextId).catch(console.error); $('#load').classList.add('gone'); await app.fade(0, 1.2); $('#go').disabled = false;
 })().catch((e) => { console.error(e); $('#load').textContent = '読み込めませんでした。ページを開きなおしてください。'; });
-$('#go').addEventListener('click', () => { audio.start(); audio.waltz({ vol: .42 }); app.titled = true; window.gtag && window.gtag('event', 'game_start', { game: 'chumon' }); app.gent.onStep = () => { const g = app.gent, d = Math.hypot(g.x - me.x, g.z - me.z); audio.step(app.floor !== 'soil' && !g.on.boots ? 'bare' : app.floor, .55 / (1 + d * .5)); }; document.body.classList.add('play'); $('#title').classList.add('gone'); setTimeout(() => { $('#title').hidden = true; }, 700); app.script.start && app.script.start(app, app.room); });
+$('#go').addEventListener('click', () => { if (app.titled) return; $('#go').disabled = true; audio.start(); audio.mood(app.room.id); audio.waltz({ vol: .42 }); app.titled = true; window.gtag && window.gtag('event', 'game_start', { game: 'chumon' }); app.gent.onStep = () => { const g = app.gent, d = Math.hypot(g.x - me.x, g.z - me.z); audio.step(app.floor !== 'soil' && !g.on.boots ? 'bare' : app.floor, .55 / (1 + d * .5)); }; document.body.classList.add('play'); $('#title').classList.add('gone'); setTimeout(() => { $('#title').hidden = true; }, 700); app.script.start && app.script.start(app, app.room); });

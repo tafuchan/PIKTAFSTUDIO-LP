@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { LightProbeGenerator } from 'three/examples/jsm/lights/LightProbeGenerator.js';
-import { makeMaterial, lightTexture, freeTex, roomTextures, meltU } from './materials.js';
+import { makeMaterial, lightTexture, freeTex, retry, roomTextures, meltU } from './materials.js';
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
-export async function loadRoom(id, renderer) {
-    const dir = `a/${id}/`;
-    const [g, info, A, B] = await Promise.all([gltf.loadAsync(dir + 'room.glb'), fetch(dir + 'room.json').then((r) => r.json()), lightTexture(dir + 'lmA.webp'), lightTexture(dir + 'lmB.webp')]);
-    const room = { id, dir: id, info, A, B, rangeA: info.rangeA, rangeB: info.rangeB, sun: { value: 1 }, lamp: { value: 1 }, node: {}, mats: {}, root: g.scene, targets: [], portal: { value: new THREE.Vector4() }, portalOn: { value: 0 }, ...meltU() };
+export async function loadRoom(from, renderer, id = from) {
+    const dir = `a/${from}/`;
+    const [g, info, A, B] = await Promise.all([retry(() => gltf.loadAsync(dir + 'room.glb')), retry(() => fetch(dir + 'room.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })), lightTexture(dir + 'lmA.webp'), lightTexture(dir + 'lmB.webp')]);
+    const room = { id, dir: from, info, A, B, rangeA: info.rangeA, rangeB: info.rangeB, sun: { value: 1 }, lamp: { value: 1 }, node: {}, mats: {}, root: g.scene, targets: [], portal: { value: new THREE.Vector4() }, portalOn: { value: 0 }, ...meltU() };
     const names = new Set();
     g.scene.traverse((o) => { if (o.isMesh) names.add(o.material.name); if (o.name) room.node[o.name] = o; });
     await Promise.all([...names].map(async (n) => { const d = info.mats[n]; if (!d) throw new Error('質感がない: ' + n); room.mats[n] = await makeMaterial(n, d, room); }));

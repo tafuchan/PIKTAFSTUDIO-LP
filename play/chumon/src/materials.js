@@ -1,17 +1,18 @@
 /* 部屋の質感。色は塗りの絵、明るさは焼き込んだ光（昼 A + ランプ B）から */
 import * as THREE from 'three';
 const loader = new THREE.TextureLoader();
+export const retry = async (fn) => { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 3) throw e; await new Promise((r) => setTimeout(r, 1000 * 2 ** Math.min(i, 2))); } };
 const cache = new Map(), used = new Map();      // file -> 使っている部屋
 export function tex(file, { repeat = true, srgb = true, flip = false } = {}) {
     const key = file + repeat;
-    if (!cache.has(key)) cache.set(key, new Promise((res, rej) => loader.load('a/tex/' + file, (t) => {
+    if (!cache.has(key)) { const p = retry(() => new Promise((res, rej) => loader.load('a/tex/' + file, (t) => {
         t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = flip; t.anisotropy = 8;
         t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; res(t);
-    }, undefined, rej)));
+    }, undefined, rej))); cache.set(key, p); p.catch(() => cache.delete(key)); }
     return cache.get(key);
 }
 export function lightTexture(url) {
-    return new Promise((res, rej) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.channel = 1; t.anisotropy = 4; t.generateMipmaps = true; res(t); }, undefined, rej));
+    return retry(() => new Promise((res, rej) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.channel = 1; t.anisotropy = 4; t.generateMipmaps = true; res(t); }, undefined, rej)));
 }
 /* 部屋を片づける: ほかの部屋が使っていない絵だけ、画像処理装置から下ろす（また使うときは自動で戻る） */
 export function freeTex(room) { for (const [f, set] of used) if (set.delete(room.id) && !set.size) cache.get(f).then((t) => t.dispose()); }

@@ -62,8 +62,11 @@ export default {
         if (F.eyes && !F.over && !F.salted) { const want = F.wiping ? .58 * (1 - F.wipe / 3) + .02 : THREE.MathUtils.smoothstep(F.wait, 11, WAIT) * .52; if (want > .001) a.lens.wake(); a.lens.rise = a.damp(a.lens.rise, want, 2.5, dt); a.lens.drip = want > .05 ? .35 : 0; } else if (a.lens.rise > 0) { a.lens.rise = Math.max(0, a.lens.rise - dt * .5); a.lens.drip = 0; }
         if (F.wiping && !F.touched && (F.lazy += dt) > 9) a.release();
         if (paws.run) runPaws(dt);
+        // 鍵を持っていれば、えらぶ間は画面の左下に見えている
+        if (!F.over) { key.visible = !!(a.flags.key && F.eyes && !F.salted && !a.handle && !a.passing); if (key.visible) { key.position.copy(corner()); key.quaternion.copy(a.camera.quaternion).multiply(Q1.setFromEuler(TILT)); key.scale.setScalar(.5); } }
     }
 };
+const TILT = new THREE.Euler(-.5, 1.25, .35), corner = () => { const h = Math.tan(app.camera.fov * Math.PI / 360) * .42, w = h * app.camera.aspect; app.camera.updateMatrixWorld(true); return app.camera.localToWorld(new THREE.Vector3(-w + .05, -h + .06, -.42)); };
 const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0);
 const SAID = [[1.2, 'salt.v3'], [5.6, 'salt.v4'], [10.4, 'salt.v5'], [14.6, 'salt.v6']];
 const away = () => Math.cos(app.me.yaw) < -.35;
@@ -203,7 +206,7 @@ function makeKey() {
 async function locked() {
     if (F.over || F.salted) return; F.over = true; F.demo = 3; app.grab(); G.tok++; app.follow = null; app.ui.glow(false); const g = app.gent, hole = HOLE.clone().add(new THREE.Vector3(0, -.01, .03)); g.look = () => HOLE; upTo(g.walkTo(-.92, 3.95), 2).then(() => g.faceTo(0, -5.3)); g.emote({ crumple: .7, worry: 1 }); app.me.glide(stand(.05, 4.12, V(.08, 5.22, app.w > app.h ? 1.28 : 1.42), 1.52), .6);
     // 手もとの鍵が、かぎ穴へ
-    app.camera.updateMatrixWorld(true); F.gaze = hole; await wait(.3); const from = app.camera.localToWorld(new THREE.Vector3(.12, -.26, -.42)); key.visible = true; app.audio.coin(); await tween(.8, (k) => { key.position.lerpVectors(from, hole, k); key.position.y += Math.sin(k * Math.PI) * .05; key.rotation.set(.5 * (1 - k), -.7 * (1 - k), .5 * (1 - k)); F.gaze = key.position; }); app.audio.knob(); F.blink = 0; await wait(.25);
+    app.camera.updateMatrixWorld(true); F.gaze = hole; await wait(.3); const from = corner(); key.visible = true; app.audio.coin(); await tween(.8, (k) => { key.position.lerpVectors(from, hole, k); key.scale.setScalar(.5 + .5 * k); key.position.y += Math.sin(k * Math.PI) * .05; key.rotation.set(.5 * (1 - k), -.7 * (1 - k), .5 * (1 - k)); F.gaze = key.position; }); app.audio.knob(); F.blink = 0; await wait(.25);
     await tween(.32, (k) => { key.rotation.z = -1.5 * k; }); app.audio.lockUp(); app.shake = .3; F.heart = 0; await wait(.25);
     // 目が、しぶしぶ閉じる
     F.gaze = V(-.6, 4.0, 1.0); g.emote({ crumple: .4, shock: .6 }); await wait(.3); app.ui.line('salt.locked'); F.lidk = 4; F.lid = SHUT; await wait(1.1); showEyes(false); app.audio.rattle(); F.shove = .5; app.shake = .2; await wait(.2);

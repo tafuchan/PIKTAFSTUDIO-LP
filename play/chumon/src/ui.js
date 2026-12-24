@@ -18,9 +18,11 @@ export const ui = {
     button(mode) { const b = $('#turn'); if (b.dataset.mode === mode) return; b.dataset.mode = mode; if (UI[mode]) b.querySelector('b').textContent = UI[mode]; },
     /* 手のマーク。g = { m: 'tap'|'down'|'side', x, y, side: 'l'|'r'|'', label } */
     hand(g) {
-        const h = $('#hand'); if (!g) { h.classList.remove('on'); return; } const k = g.m + g.label;
-        if (h.dataset.k !== k) { h.dataset.k = k; h.dataset.m = g.m; const b = h.querySelector('b'); b.hidden = g.m !== 'tap'; b.textContent = UI[g.label] || ''; }
-        h.hidden = false; h.classList.toggle('l', g.side === 'l'); h.classList.toggle('r', g.side === 'r'); h.style.transform = `translate(${g.x.toFixed(1)}px,${g.y.toFixed(1)}px)`; h.classList.add('on');
+        const h = $('#hand'); if (!g) { h.classList.remove('on'); return; } const k = g.m + g.label; h.hidden = false;
+        if (h.dataset.k !== k) { h.dataset.k = k; h.dataset.m = g.m; const b = h.querySelector('b'); b.hidden = g.m !== 'tap'; b.textContent = UI[g.label] || ''; h.bw = b.offsetWidth; }
+        const bl = h.querySelector('b'); if (g.side || g.m !== 'tap') bl.style.left = ''; else bl.style.left = Math.max(10 + h.bw / 2, Math.min(innerWidth - 10 - h.bw / 2, g.x + 8)) - g.x + 'px';
+        const c = $('#cap'); if (g.m === 'tap' && c.classList.contains('on') && !c.classList.contains('up')) { const r = c.getBoundingClientRect(), l = g.x + 8 - h.bw / 2; if (r.top < g.y + 106 && r.bottom > g.y - 4 && r.left < Math.max(g.x + 40, l + h.bw) && r.right > Math.min(g.x - 20, l)) c.classList.add('up'); }
+        h.classList.toggle('l', g.side === 'l'); h.classList.toggle('r', g.side === 'r'); h.style.transform = `translate(${g.x.toFixed(1)}px,${g.y.toFixed(1)}px)`; h.classList.add('on');
     },
     /* やること（こすり方と、あと何回） */
     todo(label, n, of) {

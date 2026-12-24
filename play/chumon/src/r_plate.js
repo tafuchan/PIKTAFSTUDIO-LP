@@ -37,10 +37,11 @@ async function climb() {
     g.speed = 1.7; Promise.race([g.walkTo(-.78, 1.98), app.wait(1.2)]).then(() => { g.speed = .95; g.faceTo(0, -DY); });
     app.audio.creak(1.2); app.anim(1.7, (k) => { for (const o of lamp) o.position.y = y0 + 3.4 * k; F.glint = Math.max(0, 1 - k * 1.6); F.lamp = 1 - .20 * k; for (const n of ['x', 'y', 'h']) KEY[n] = FRONT[n] + (BACK[n] - FRONT[n]) * k; }, () => { for (const o of lamp) o.visible = false; });
     me.glide({ x: .10, z: -1.9, yaw: 0, pitch: -.50, eye: 1.60 }, .9); await app.wait(.85); me.glide({ x: 0, z: -DY, yaw: 0, pitch: -.45, eye: 1.42 }, 1.1); await app.wait(.95); app.audio.clink(.7); app.audio.step('bare'); await app.wait(.1);
-    // 見あげると、銀のふた
-    c.position.y = 3.1; c.visible = true; me.glide({ yaw: 0, pitch: 1.30, eye: 1.10 }, .6); app.audio.creak(2.4); await tween(1.9, (k, t) => { c.position.y = 3.1 - .95 * t; F.lamp = .80 - .10 * t; });
-    // ふちのむこうで、紳士が手をふっている
-    g.emote({ joy: 1 }); g.putHand('R', () => g.root.localToWorld(new THREE.Vector3(-.36 + Math.sin(app.t * 9) * .07, 1.52, .20)), { out: 1, down: -.6 }); const at = (h, eye) => ({ ...me.lookAt.call({ x: 0, z: -DY, eye }, new THREE.Vector3(g.x, h, g.z)), eye }); me.glide(at(1.30, 1.06), .7); await tween(1.1, (k, t) => { c.position.y = 2.15 - .25 * t; });
+    // 紳士が手をふっている。そこから見あげると、銀のふた
+    const at = (h, eye) => ({ ...me.lookAt.call({ x: 0, z: -DY, eye }, new THREE.Vector3(g.x, h, g.z)), eye }); g.emote({ joy: 1 }); g.putHand('R', () => g.root.localToWorld(new THREE.Vector3(-.36 + Math.sin(app.t * 9) * .07, 1.52, .20)), { out: 1, down: -.6 });
+    c.position.y = 2.6; c.visible = true; me.glide(at(1.35, 1.10), .7); await app.wait(1.3);
+    me.glide({ yaw: at(1, 1).yaw * .5, pitch: .95, eye: 1.10 }, .7); app.audio.creak(2.4); await tween(1.5, (k, t) => { c.position.y = 2.6 - .45 * t; F.lamp = .80 - .10 * t; });
+    me.glide(at(1.30, 1.06), .7); await tween(1.1, (k, t) => { c.position.y = 2.15 - .25 * t; });
     // すきまが細くなって、とじる
     me.glide(at(.92, 1.0), 1.1); await tween(1.2, (k, t) => { c.position.y = 1.90 + (DOWN - 1.90) * (.35 * t + .65 * t * t); F.lamp = .70 - .5 * t; });
     F.demo = 0; app.audio.metal(1); app.shake = .5; app.audio.musicVol(0, .1); app.fade(1, .15, '#030104'); await app.wait(.7); app.audio.bell(); await app.wait(.4); app.finish('kekko');

@@ -9,7 +9,7 @@ const at = (x, y, tx, ty, h, e) => stand(x, y, V(tx, ty, h), e);
 const W = () => at(.24, 1.52, -.86, 3.35, wide() ? 1.05 : 1.0), S = () => wide() ? at(0, 2.30, -.92, 3.62, .92) : at(-.10, 2.74, -.70, 3.90, .84), B = () => at(.16, 5.72, .26, 7.6, wide() ? 1.34 : 1.24), P = () => at(.06, 6.34, .02, 7.6, 1.16, 1.50), Q = () => at(.06, 6.34, .0, 7.6, 1.40, 1.52), L = () => wide() ? at(.46, 4.72, .30, 3.0, .50, 1.40) : at(.50, 5.30, .32, 3.0, .56, 1.46), X = () => at(.34, 6.02, .42, 8, 1.24);
 const THINGS = [['put_pin', ['safe_pin']], ['put_cuff', ['safe_cuff_1', 'safe_cuff_2']], ['put_wallet', ['safe_wallet']], ['put_glasses', ['safe_glasses']]];
 /* カメラの移動。お手本の間は「とばす」で早くなる */
-const go = (to, sec) => { const p = app.me.glide(to, sec); app.me.tw.pace = () => app.demo ? app.ff || 1 : 1; return p; };
+const go = (to, sec) => { const p = app.me.glide(to, sec); return p; };
 
 export default {
     exitX: .75, next: 'perfume', floor: 'tile', mark: { x: -1.08, y: 3.12, yaw: 146 },
@@ -101,7 +101,7 @@ async function takeKey() {
 /* つぼの前まで歩く。紳士が貼り紙を読み、つぼに手を入れて顔に塗る */
 async function goCream() {
     if (F.arr || app.busy || !F.go) return; F.arr = true; F.demo = 2; app.grab(); const g = app.gent, later = (s) => app.wait(s), b = B(), far = app.me.z > -4.7; app.follow = null;
-    const pts = [...(far ? [[.12, -4.75]] : []), [b.x, b.z]], sec = Math.max(1.1, Math.min(2.5, Math.hypot(app.me.x - b.x, app.me.z - b.z) / 1.65)), ride = app.me.ride(pts, b, sec); app.me.tw.pace = () => app.ff || 1; ride.then(() => app.free()); await Promise.race([F.gin, later(4)]);
+    const pts = [...(far ? [[.12, -4.75]] : []), [b.x, b.z]], sec = Math.max(1.1, Math.min(2.5, Math.hypot(app.me.x - b.x, app.me.z - b.z) / 1.65)), ride = app.me.ride(pts, b, sec); ride.then(() => app.free()); await Promise.race([F.gin, later(4)]);
     app.ui.line('safe.cream_read'); g.say(1.5); g.set({ armR: [-.5, 0, -.1], foreR: [-1.3, -.5, 0] }); await later(1.0); g.look = eye; Promise.race([g.faceTo(b.x, b.z), later(1)]); await ride; await later(.75); g.set({}); app.ui.line('safe.cream_read2'); await later(1.35); g.emote({ joy: 1 });
     // 両手をつぼに入れて、顔に
     const dip = (s) => ({ at: () => V(s * .10, 7.20, 1.09), down: -.4 }); g.look = V(0, 7.1, 1.0); g.ik.R = dip(-1); g.ik.L = dip(1); g.extra = (add) => { add('chest', .20); add('head', .10); }; await later(.55); app.audio.squish(1); await later(.2); g.extra = null; g.look = eye; g.ik.L = g.ik.R = null;

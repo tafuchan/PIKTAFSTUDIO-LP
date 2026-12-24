@@ -20,7 +20,7 @@ const go = (k, sec) => app.me.glide(VIEW[k](), sec);
 function mend(o, s, y0, y1) {
     o.traverse((m) => {
         if (!m.isMesh || !/felt/.test(m.material.name) || !m.geometry.attributes.uv1) return; if (m.geometry.index) { const g = m.geometry; m.geometry = g.toNonIndexed(); g.dispose(); } const { position: P, normal: M, uv1: U } = m.geometry.attributes, good = [], bad = [];
-        for (let i = 0; i < P.count; i += 3) { let hit = 0, front = 0, r = 9; for (let j = i; j < i + 3; j++) { const y = P.getY(j), z = P.getZ(j) * s; if (z > .08 && y > y0 && y < y1) hit++; front += M.getX(j); r = Math.min(r, Math.hypot(y + .13, z)); } if (r < .15 || front > 0) continue; if (hit) bad.push(i); else if (front < -1) good.push(i, i + 1, i + 2); }
+        for (let i = 0; i < P.count; i += 3) { let hit = 0, front = 0, r = 9; for (let j = i; j < i + 3; j++) { const y = P.getY(j), z = P.getZ(j) * s; if (z > 0 && y > y0 && y < y1) hit++; front += M.getX(j); r = Math.min(r, Math.hypot(y + .13, z)); } if (r < .14 || front > 0) continue; if (hit) bad.push(i); else if (front < -1) good.push(i, i + 1, i + 2); }
         const near = (i) => { let b = 0, d = 9; for (const k of good) { const q = (P.getY(i) - P.getY(k)) ** 2 + (P.getZ(i) - P.getZ(k)) ** 2; if (q < d) { d = q; b = k; } } return [U.getX(b), U.getY(b)]; };
         for (const i of good.length ? bad : []) { const q = [near(i), near(i + 1), near(i + 2)], far = q.some((e) => Math.hypot(e[0] - q[0][0], e[1] - q[0][1]) > .012); q.forEach((e, j) => U.setXY(i + j, ...(far ? q[0] : e))); }
     });
@@ -35,7 +35,7 @@ export default {
         app = a; room = r; N = r.node; F = { phase: 0, gun: 0, n: 0, hat: 0, coat: 0, boots: 0, demo: 0, open: false, jig: 0 }; r.windX.value = -1;
         for (let i = 1; i <= need; i++) { N.gun_belt.attach(N['gun_belt_round_' + i]); rest(N['gun_round_' + i]); }
         for (const n of ['gun_yours', 'gun_his', 'gun_belt', 'gun_hat_yours', 'gun_hat_his', 'gun_coat_yours', 'gun_coat_his', 'gun_shoe_L', 'gun_shoe_R', 'gun_shoe_his_L', 'gun_shoe_his_R']) rest(N[n]);
-        mend(N.gun_hat_yours, -1, -.30, -.04); mend(N.gun_hat_his, 1, -.36, .01);
+        mend(N.gun_hat_yours, -1, -.42, .06); mend(N.gun_hat_his, 1, -.42, .06);
         // 置いた物の丸い影
         const wall = { normal: 'x-', a: .5 }, X = 1.283; S = {
             gun_yours: blob(r, .80, 4.1, .782, .20, 1.2, { a: .5 }), gun_his: blob(r, 1.0, 4.1, .782, .20, 1.2, { a: .5 }), gun_belt: blob(r, .875, 3.395, .782, .38, .40, { a: .6 }),

@@ -41,7 +41,7 @@ export class Walker {
     }
     update(dt, speed = 2) {
         if (this.tw) {
-            const w = this.tw; w.t = Math.min(1, w.t + dt / w.sec * (w.pace ? (w.pk = damp(w.pk ?? 1, w.pace(), 6, dt)) : 1)); const e = w.curve ? cruise(w.t) : ease(w.t), ez = ease(w.t);
+            const w = this.tw; w.t = Math.min(1, w.t + dt * (this.ff || 1) / w.sec * (w.pace ? (w.pk = damp(w.pk ?? 1, w.pace(), 6, dt)) : 1)); const e = w.curve ? cruise(w.t) : ease(w.t), ez = ease(w.t);
             for (const k of ['pitch', 'eye']) this[k] = w.f[k] + (w.to[k] - w.f[k]) * ez;
             if (w.curve) {      // 進む先を見ながら歩き、終わりぎわに決まった向きへ
                 const p = w.curve.getPointAt(e), q = w.curve.getPointAt(Math.min(1, e + .55 / w.len)); this.x = p.x; this.z = p.z;

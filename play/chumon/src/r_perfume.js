@@ -25,7 +25,7 @@ export default {
         const push = async () => { if (near(0, 5.2, 1.6) || await go({ x: .10, z: -3.85, yaw: 0, pitch: -.03 })) room.push(); }, back = async () => { if (await go({ x: 0, z: -1.45, yaw: Math.PI, pitch: .02 })) room.behind(false); };
         A.push({ ...T.front, stop: here, use: push, swipe: (dx, dy) => dy < -40 && near(0, 5.2, 2.3) && (push(), true) }, { ...T.back, stop: here, use: back });
     },
-    enter() { room.arrive(); app.gent.emote({ smile: 1 }); app.post.u.uSour.value = 0; app.lens.drip = 0; }, shut: () => room.shut(),
+    enter() { room.arrive(); app.gent.emote({ smile: 1 }); app.post.u.uSour.value = 0; app.lens.drip = 0; if (app.prev && app.lens.on) { app.lens.open = 1; app.lens.thin = 1.2; app.anim(4, () => { }, () => { app.lens.thin = app.lens.open = 0; }); } }, shut: () => room.shut(),
     start() { if (!app.prev) room.shut(); intro(); },
     leave() { earMark(0); drops.forEach((o) => o.material.dispose()); },
     demo: () => !!F.demo, canTurn: () => F.open,
@@ -145,7 +145,7 @@ async function pourShow() {
     // くんくん……へんな顔
     app.me.glide(at(-.02, 2.58, V(-.02, 3.76, 1.52)), .7); app.audio.sniff(); g.emote({ joy: .4 }); g.extra = (add, t) => add('head', -.10 + Math.sin(t * 15) * .03, 0, .06); await later(.45);
     // すっぱい！ 顔をしかめてのけぞり、首をふって、手でぱたぱたあおぐ（顔はクリームで見えにくいので、体で見せる）
-    g.emote({ cry: .8, worry: .6 }); g.tremble(1, .8); g.look = eye; g.extra = (add, t) => { add('head', -.16, Math.sin(t * 24) * .22, 0); add('chest', -.12); }; g.putHand('R', () => g.bone.head.localToWorld(new THREE.Vector3(-.27 + Math.sin(app.t * 17) * .06, .02, .16)), { palm: .07, out: 1, down: -.9 }); await later(.6); g.emote({ worry: 1, shock: .8 }); g.extra = (add) => { add('head', -.08, 0, .24); add('chest', -.10); }; g.say(1.1); app.ui.line('perfume.poured'); await later(1.2); g.ik.R = null; g.extra = null; g.emote({ smile: 1 }); F.demo = 0; app.free(); if (F.pour >= NEED) return finish();
+    g.emote({ cry: .8, worry: .6 }); g.tremble(1, .8); g.look = eye; g.extra = (add, t) => { add('head', -.16, Math.sin(t * 24) * .22, 0); add('chest', -.12); }; g.putHand('R', () => g.bone.head.localToWorld(new THREE.Vector3(-.27 + Math.sin(app.t * 17) * .06, .02, .16)), { palm: .07, out: 1, down: -.9 }); await later(.6); g.emote({ worry: 1, shock: .8 }); g.extra = (add) => { add('head', -.08, 0, .24); add('chest', -.10); }; g.say(1.1); app.ui.line('perfume.poured'); await later(1.7); app.ui.hush(); g.ik.R = null; g.extra = null; g.emote({ smile: 1 }); F.demo = 0; app.free(); if (F.pour >= NEED) return finish();
     invite(app, ...SIDE, { side: 1, at: V(-.02, 3.3, 1.25) });
 }
 /* 前かけの無くなった掛け具がゆれている。日は沈み、紳士はもう扉の前 */

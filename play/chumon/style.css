@@ -16,6 +16,7 @@ h1 { font: 700 clamp(38px, 11.5vw, 60px)/1.18 KD, 'Hiragino Mincho ProN', serif;
 .plate:active { transform: translateY(1px); background: #f1e2c8; }
 .plate:disabled { opacity: .5; }
 .cap { position: fixed; left: 16px; right: 16px; bottom: calc(100px + var(--sb)); margin: auto; width: fit-content; max-width: 340px; padding: 9px 16px; background: rgba(46, 27, 48, .86); border-radius: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.cap.up { bottom: auto; top: calc(64px + var(--st)); }
 .cap.on { opacity: 1; transform: none; }
 .cap span { display: block; white-space: nowrap; }
 .cap.C { margin-right: 0; border-right: 3px solid var(--brass); } .cap.Y { margin-left: 0; border-left: 3px solid var(--paper); } .cap.N1, .cap.N2 { color: #f0c67a; text-align: center; }
@@ -57,3 +58,6 @@ svg path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: 
 #todo span { display: flex; gap: 6px; margin-top: 5px; } #todo i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--plum); } #todo i.d { background: var(--plum); }
 .rip { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid var(--paper); pointer-events: none; animation: rip .45s ease-out forwards; } @keyframes rip { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #hand[data-m=tap] .fin { animation: none; transform: rotate(-14deg); } #hand[data-m=tap] .ring { animation: none; } #hand[data-m=down] .fin, #hand[data-m=side] .fin { animation-duration: 3s; } }
+
+@media (max-width: 350px) { .cap { left: 8px; right: 8px; padding: 9px 12px; font-size: 16px; } }
+@media (orientation: landscape) and (max-height: 500px) { #title { right: auto; width: 54%; align-items: flex-start; text-align: left; padding: 40px 60px calc(24px + var(--sb)) calc(28px + env(safe-area-inset-left, 0px)); gap: 6px; background: linear-gradient(80deg, rgba(46, 27, 48, .78), rgba(46, 27, 48, .45) 55%, rgba(46, 27, 48, 0) 92%); } #title h1 { font-size: 34px; } #title .plate { margin-top: 6px; padding: 10px 30px; } }
