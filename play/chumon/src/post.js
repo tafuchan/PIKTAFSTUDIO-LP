@@ -5,7 +5,7 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position
 const FS = `
 varying vec2 vUv;
 uniform sampler2D tScene, tBlur, tLens;
-uniform vec2 uRes; uniform float uTime, uBlur, uLensOn, uSour, uVig, uSat, uFade, uWet; uniform vec3 uFadeCol, uTint; uniform float uExpo;
+uniform vec2 uRes; uniform float uTime, uBlur, uLensOn, uSour, uVig, uSat, uFade, uWet; uniform vec3 uFadeCol, uTint; uniform float uExpo, uLift;
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
 vec3 salt(vec3 c, vec2 uv, float k, float sz){          // 塩の粒: 向きのちがう小さな四角い結晶
   vec2 p = uv * vec2(uRes.x / uRes.y, 1.) * 844. / sz, i = floor(p); float r = h21(i + sz); if (r > k * .95) return c;
@@ -48,7 +48,7 @@ void main(){
   c = mix(c, c * uTint, v * uVig);
   float l = dot(c, vec3(.2126,.7152,.0722));
   c = mix(vec3(l), c, uSat);
-  c = mix(c, c + vec3(.05,.015,.06) * (1.-c), 1. - smoothstep(0., .24, l));   // 影は紫よりに
+  c = mix(c, c + vec3(.05,.015,.06) * uLift * (1.-c), 1. - smoothstep(0., .24, l));   // 影は紫よりに
   c = mix(c, uFadeCol, uFade);
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1./2.4)) - .055, step(.0031308, c));
   c += (h21(vUv*uRes + fract(uTime)) - .5) / 200.;
@@ -67,7 +67,7 @@ export class Post {
         this.u = {
             tScene: { value: this.main.texture }, tBlur: { value: this.b1.texture }, tLens: { value: null }, uRes: { value: new THREE.Vector2() },
             uTime: { value: 0 }, uBlur: { value: 0 }, uLensOn: { value: 0 }, uSour: { value: 0 }, uVig: { value: .38 }, uSat: { value: 1.04 }, uWet: { value: 0 },
-            uFade: { value: 1 }, uFadeCol: { value: new THREE.Color('#1b0f18') }, uTint: { value: new THREE.Color(.66, .5, .62) }, uExpo: { value: 1.04 }
+            uFade: { value: 1 }, uFadeCol: { value: new THREE.Color('#1b0f18') }, uTint: { value: new THREE.Color(.66, .5, .62) }, uExpo: { value: 1.04 }, uLift: { value: 1 }
         };
         this.mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: this.u, depthTest: false, depthWrite: false });
         this.bm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: BL, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false });

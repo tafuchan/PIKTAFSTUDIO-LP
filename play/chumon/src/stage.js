@@ -18,7 +18,7 @@ export function doors(app, room, { front = [], back = [], note, backtext, isOpen
     // となりの部屋が無いとき、すきまの向こうは暗やみ
     const wall = (z, flip) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3), DARK); m.position.set(flip ? 0 : room.script.exitX || 0, 1.5, z); if (flip) m.rotation.y = 0; m.userData.pass = true; m.raycast = () => { }; m.visible = false; room.root.add(m); return m; };
     const dv = D.back.length ? wall(.55, true) : null; if (dv) dv.rotation.y = Math.PI, dv.position.z = .55, dv.material.side = THREE.DoubleSide; const fv = D.front.length ? wall(-(room.info.len + .62)) : null;
-    room.dark = () => { if (dv) dv.visible = !(app.prev && app.prev.root.visible) && app.room === room; if (fv) fv.visible = !(app.next && app.next.root.visible) && app.room === room; };
+    room.dark = () => { if (dv) dv.visible = !(app.prev && app.prev.root.visible) && app.room === room && !room.flipped; if (fv) fv.visible = !(app.next && app.next.root.visible) && app.room === room && !room.flipped; };
     const st = room.door = { tries: 0, shut: true };
     room.open = async (to = wide, sec = openSec, quiet) => { if (!quiet) { audio.knob(); audio.latch(); audio.creak(sec); } await Promise.all(D.front.map((d) => swing(app, d.o, d.dir * to, sec))); };
     /* 前の扉: 用事がすんでいれば、そのまま歩いて通る。まだなら、がたがた鳴るだけ */
@@ -61,4 +61,33 @@ export function strokes(app, o) {
     const pass = () => { if (!s.on || s.n >= s.need) return; run = 0; s.n++; praise(app); navigator.vibrate && navigator.vibrate(12); o.onStep && o.onStep(s.n); if (s.n === s.need) { app.grab(); app.wait(o.after ?? .6).then(() => { app.free(); s.finished = true; if (app.handle === h) app.release(); o.done && o.done(); }); } };
     const tap = () => { if (tapping || s.n >= s.need) return; if (!o.onTap) return pass(); tapping = true; o.onTap(() => { tapping = false; pass(); }); };
     const h = { move(dx, dy, x, y) { run += Math.hypot(dx, dy); o.onMove && o.onMove(dx, dy, x, y, Math.min(1, run / (o.dist || 130))); if (run >= (o.dist || 130)) pass(); }, up(t) { o.onUp && o.onUp(); if (t) tap(); }, stroke: tap, exit() { s.on = false; o.exit && o.exit(!!s.finished); } }; app.hold(h); return s;
+}
+
+/* ---------- 物のあつかい ---------- */
+let blobT, puffT; const canvasTex = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); return new THREE.CanvasTexture(c); };
+const radial = (stops) => (g, n) => { const q = g.createRadialGradient(n / 2, n / 2, 1, n / 2, n / 2, n / 2 - 1); stops.forEach(([k, c]) => q.addColorStop(k, c)); g.fillStyle = q; g.fillRect(0, 0, n, n); };
+/* 丸い影。(x,y,z) は部屋の座標、w,d は大きさ(m)。normal: 'up' 床や台 / 'x+' 'x-' 'y-' その向きを向いた壁 */
+export function blob(room, x, y, z, w, d = w, { a = .55, normal = 'up', parent } = {}) {
+    blobT = blobT || canvasTex(64, radial([[0, 'rgba(46,20,38,1)'], [.45, 'rgba(46,20,38,.55)'], [1, 'rgba(46,20,38,0)']]));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, opacity: a, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); if (normal === 'up') m.rotation.x = -Math.PI / 2; else m.rotation.y = { 'x+': Math.PI / 2, 'x-': -Math.PI / 2, 'y-': 0 }[normal];
+    m.position.copy(V(x, y, z + (normal === 'up' ? .003 : 0))); m.userData.pass = true; m.raycast = () => { }; m.renderOrder = 1; (parent || room.root).add(m); return m;
+}
+/* けむり。p = 世界の点。n 個、広がり r、上がる高さ up */
+export function smoke(app, room, p, { n = 14, r = .2, up = .3, size = .16, sec = 1.6, col = '#efe6da', a = .34 } = {}) {
+    puffT = puffT || canvasTex(64, radial([[0, 'rgba(255,255,255,1)'], [.5, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']])); const S = [];
+    for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false, opacity: 0, color: col })); s.position.copy(p).add(new THREE.Vector3((Math.random() - .5) * r * 2, (Math.random() - .5) * r, (Math.random() - .5) * r * 2)); s.userData = { d: Math.random() * .4, y: s.position.y, x: (Math.random() - .5) * r * .5, s: size * (.6 + Math.random() * .8), pass: true }; s.raycast = () => { }; s.renderOrder = 6; room.root.add(s); S.push(s); }
+    return new Promise((done) => app.anim(sec, (k, t) => S.forEach((s) => { const q = THREE.MathUtils.clamp((t - s.userData.d) / .6, 0, 1), o = s.userData; s.material.opacity = Math.sin(q * Math.PI) * a; s.position.y = o.y + q * up; s.scale.setScalar(o.s * (1 + q * 1.6)); }), () => { S.forEach((s) => { s.removeFromParent(); s.material.dispose(); }); done(); }));
+}
+/* 置き場所をおぼえる（setup で呼ぶ）。hide: 置くまで見せない */
+export const rest = (o, hide = true) => { o.userData.rest = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; if (hide) o.visible = false; return o; };
+/* 置き場所へ動かす。from: 'hand' = 自分の手もと（画面の右下）/ 世界の点（紳士の手など）。arc = 弧の高さ */
+export function put(app, o, { from = 'hand', sec = .75, arc = .12, turn = [.5, .6, .3], hand = [.17, -.30, -.55] } = {}) {
+    const R = o.userData.rest, par = o.parent, cam = app.camera; cam.updateMatrixWorld(true); par.updateWorldMatrix(true, false); const w = from === 'hand' ? cam.localToWorld(new THREE.Vector3(...hand)) : from.clone(), a = par.worldToLocal(w), qa = R.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)));
+    o.visible = true; o.position.copy(a); return new Promise((r) => app.anim(sec, (k) => { o.position.lerpVectors(a, R.p, k); o.position.y += Math.sin(k * Math.PI) * arc; o.quaternion.slerpQuaternions(qa, R.q, k); }, () => { o.position.copy(R.p); o.quaternion.copy(R.q); r(); }));
+}
+/* その部屋に入るときの姿。途中の部屋から始めても、正しい姿になる */
+const ORD = ['field', 'hall', 'mirror', 'gun', 'safe', 'perfume', 'salt', 'plate'];
+export function arriveAs(app, id) {
+    const g = app.gent, f = app.flags, i = id === 'end' ? 9 : ORD.indexOf(id) < 0 ? 2 : ORD.indexOf(id), un = i > 3; g.hatOff = null; g.grip = null; g.wear({ hat: !un, coat: !un, boots: !un, socks: !un, belt: true, tie: i < 5, gun: !un });
+    f.bare = un; f.mud = i < 3; if (i !== 9) { g.cream(i > 4 ? 1 : 0); g.wet(i > 5 ? 1 : 0); g.salt(0); if (i > 4 && i < 7) app.lens.rim(); if (i > 5) app.post.u.uSour.value = Math.max(app.post.u.uSour.value, .12); if (i < 5) app.lens.off(); app.post.u.uBlur.value = Math.min(app.post.u.uBlur.value, i === 5 ? .06 : 0); }
 }

@@ -823,7 +823,7 @@ SPOTS = {'start': [0, 1.25], 'gent_start': [.62, 2.35], 'sign': [0, 13.95, 3.02]
          'handle_L': [-.066, 15.98, 1.12], 'handle_R': [.066, 15.98, 1.12], 'text_L': [-.455, 16.05, 1.475], 'text_R': [.455, 16.05, 1.475], 'lantern_L': [-1.62, 15.82, 1.86], 'lantern_R': [1.62, 15.82, 1.86], 'globe': [0, 15.0, 2.765],
          'path': [[round(_c(y), 3), y] for y in POLY_Y[1:]], 'tree': [-7.0, 11.2, 0], 'end_stop': [.35, 11.6], 'gent_end': [1.45, 12.6], 'end_look': [.1, 15.2, 1.05], 'end_tree': [-1.95, 14.35, 0], 'end_coat': v3(ends[1], -.35), 'end_hat': v3(ends[2], .08), 'end_shoe_L': v3(ends[4], .05), 'end_shoe_R': v3(ends[3], .05), 'end_wallet': v3(ends[5], .02),
          'end_smoke': [[-.6, 19.0, .1], [2.4, 18.9, .05], [4.2, 19.9, .1]]}
-META = {'mats': INFO, 'poly': POLY, 'len': L, 'eye': 1.57, 'entry': {'pos': [0, 1.25], 'yaw': 1, 'pitch': 4}, 'boxes': [], 'lampPos': [0, 15.0, 2.765], 'spots': SPOTS, 'grass': GL, 'grassEnd': GE, 'grassZ': -.03}
+META = {'mats': INFO, 'poly': POLY, 'len': L, 'eye': 1.57, 'entry': {'pos': [0, 1.25], 'yaw': 1, 'pitch': 4}, 'boxes': [], 'door': {'x': 0, 'y': 16, 'w': 1.8, 'h': 2.4}, 'lampPos': [0, 15.0, 2.765], 'spots': SPOTS, 'grass': GL, 'grassEnd': GE, 'grassZ': -.03}
 
 
 def island_scale(o, dens):

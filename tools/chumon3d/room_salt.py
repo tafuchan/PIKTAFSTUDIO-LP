@@ -632,7 +632,7 @@ bg.visible_shadow = bg.visible_diffuse = False
 bpy.context.view_layer.update()
 
 INFO['decal_last'].update(emit='#b4b0cc', emitStrength=.30); INFO['decal_perfume_back'].update(emit='#c8a888', emitStrength=.12)
-META = {'mats': INFO, 'poly': PTS, 'len': L, 'eye': 1.57, 'entry': {'pos': [0, 1.25], 'yaw': 5, 'pitch': -3},
+META = {'mats': INFO, 'poly': PTS, 'len': L, 'door': {'x': 0, 'y': 5.2, 'w': 1.15, 'h': 2.5}, 'eye': 1.57, 'entry': {'pos': [0, 1.25], 'yaw': 5, 'pitch': -3},
         'boxes': [[JX, JY, .30], [-1.30, wy1 + .15, .12]], 'lampPos': [0, SY, SZ],
         'spots': {'jar': [JX, JY, JZ + .13], 'jar_top': [JX, JY, JZ + .247], 'salt': [JX, JY, JZ + .235], 'jar_player': [.10, 2.95, 0], 'jar_gent': [-.35, 3.75, 0], 'lid_rest': [JX - .02, JY - .02, JZ + .247],
                   'keyhole_L': [-KX, L + .03, KZ + .085], 'keyhole_R': [KX, L + .03, KZ + .085], 'eye_L': [-KX, EY.y, EY.z], 'eye_R': [KX, EY.y, EY.z], 'door_player': [0, 3.85, 0], 'door_gent': [-.62, 4.10, 0], 'door_text': [0, L + .03, .558], 'door_hinge': [-DW / 2, L + .05, 0],

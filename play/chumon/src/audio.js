@@ -38,6 +38,7 @@ export const audio = {
     step(kind = 'tile', vol = 1) {
         if (kind === 'tile') { this.hit([[rnd(170, 190), .8, .09], [rnd(420, 470), .3, .05], [rnd(1250, 1400), .10, .03]], { vol: .13 * vol, click: 1.1, cf: rnd(1500, 2100), pan: rnd(-.12, .12) }); this.puff(rnd(700, 1000), .8, .07, .05 * vol, { when: .055 }); }
         else if (kind === 'bare') { this.hit([[120, .8, .06]], { vol: .12 * vol, click: 2, cf: 620 }); this.puff(1500, 1.2, .05, .05 * vol, { when: .04 }); }
+        else if (kind === 'soil') { this.hit([[84, .8, .07]], { vol: .13 * vol, click: .8, cf: 420, wet: .1 }); this.puff(rnd(1500, 2600), .8, .11, .045 * vol, { when: .02, att: .03, wet: .05 }); }
         else this.hit([[110, .9, .10], [240, .4, .06]], { vol: .16 * vol, click: .8, cf: 800 });
     },
     knob() { this.hit([[1150, .3, .05], [2300, .2, .04], [3900, .1, .03]], { vol: .12, cf: 4200 }); this.hit([[760, .3, .04]], { vol: .1, when: .09 }); },
@@ -50,6 +51,37 @@ export const audio = {
     clod() { this.hit([[130, .7, .07]], { vol: .14, cf: 500, click: 1.6 }); },
     wood(v = 1) { this.hit([[310, .7, .09], [690, .3, .05]], { vol: .22 * v, cf: 1600 }); },
     vanish() { if (!C) return; this.puff(5200, 1.4, 1.5, .12, { to: 260, att: .9, wet: 1 }); [1568, 1975, 2637, 3136].forEach((f, i) => this.hit([[f, .3, 1.3 - i * .15]], { vol: .035, when: i * .09, click: 0, wet: 1.4 })); },
+    /* ---------- 物の音 ---------- */
+    clink(p = 1) { this.hit([[2100 * p, .4, .35], [3420 * p, .25, .22], [5300 * p, .12, .12]], { vol: .11, cf: 6000 }); },
+    coin() { for (let i = 0; i < 4; i++) this.hit([[rnd(3000, 4200), .3, .12], [rnd(5200, 6400), .2, .08]], { vol: .06, when: i * .05 + rnd(0, .03), cf: 6500 }); },
+    round() { this.hit([[1480, .4, .10], [3150, .3, .07]], { vol: .10, cf: 4200 }); this.hit([[240, .5, .05]], { vol: .10, when: .02 }); },
+    rifle() { this.wood(1.1); this.hit([[620, .5, .09], [1500, .3, .08], [2700, .15, .05]], { vol: .16, when: .05, cf: 3000 }); this.hit([[130, .8, .12]], { vol: .22, when: .02 }); },
+    cloth(v = 1) { this.puff(1400, .6, .30, .09 * v, { to: 700, att: .06 }); this.puff(2600, .8, .18, .04 * v, { when: .10, att: .04 }); },
+    boot() { this.hit([[105, .9, .10], [230, .4, .07]], { vol: .24, click: 1.0, cf: 700 }); },
+    metal(v = 1) { this.hit([[92, .9, .35], [210, .6, .28], [468, .4, .22], [905, .25, .16]], { vol: .36 * v, wet: .9, click: .7, cf: 1400 }); },
+    safeShut() { this.creak(.8); const w = .75; this.hit([[62, 1, .5], [140, .8, .4], [330, .5, .3], [740, .3, .22]], { vol: .55, when: w, wet: 1 }); this.puff(180, .7, .3, .3, { when: w }); },
+    lockUp() { this.hit([[1250, .4, .05], [2600, .3, .04]], { vol: .18, cf: 4200 }); this.hit([[320, .9, .12], [880, .5, .10], [1900, .3, .07]], { vol: .30, when: .16, wet: .9, cf: 3200 }); this.hit([[110, .9, .18]], { vol: .3, when: .17 }); },
+    squish(v = 1) { this.puff(rnd(320, 520), 2.6, .16, .20 * v, { to: rnd(700, 1000), att: .03, wet: .15 }); this.puff(rnd(1300, 1800), 2, .06, .05 * v, { when: .09, wet: .15 }); },
+    lick() { this.puff(900, 3, .10, .12, { to: 1900, att: .02 }); this.hit([[540, .4, .06]], { vol: .08, when: .12, bend: .6 }); },
+    drop(p = 1) { this.hit([[rnd(700, 900) * p, .5, .09]], { vol: .10, bend: .55, click: .1, wet: .7 }); },
+    pour(sec = .7) { this.puff(1700, .8, sec, .13, { to: 1000, att: .08 }); for (let i = 0; i < 6; i++) this.hit([[rnd(500, 1000), .4, .07]], { vol: .06, bend: .5, when: rnd(.05, sec), click: 0 }); },
+    sniff() { this.puff(2400, 1.4, .16, .10, { to: 3400, att: .08 }); this.puff(2400, 1.4, .18, .11, { to: 3600, att: .09, when: .26 }); },
+    cork() { this.hit([[420, .9, .07]], { vol: .26, bend: .45, cf: 1800, click: .5 }); },
+    lid() { this.hit([[880, .5, .20], [1960, .35, .16], [3350, .2, .10]], { vol: .16, cf: 3800 }); },
+    salt(v = 1) { for (let i = 0; i < 5; i++) this.puff(rnd(4200, 7000), 1.6, .07, .06 * v, { when: i * .035, wet: .15, pan: rnd(-.4, .4) }); },
+    plates(v = 1) { for (let i = 0; i < 12; i++) this.hit([[rnd(1500, 2900), .4, .10], [rnd(3300, 5200), .25, .07]], { vol: .07 * v, when: rnd(0, .9), pan: rnd(-1, 1), cf: 5000 }); },
+    heart(v = 1) { this.hit([[56, 1, .16]], { vol: .5 * v, click: 0, wet: .1 }); this.hit([[50, 1, .18]], { vol: .36 * v, click: 0, when: .22, wet: .1 }); },
+    eyeOpen() { this.hit([[196, .5, 1.6], [207, .5, 1.6], [311, .25, 1.2]], { vol: .16, click: 0, wet: 1.2 }); this.hit([[2489, .3, .9]], { vol: .04, click: 0, when: .05, wet: 1.2 }); },
+    /* 犬がほえる / 猫のさけび */
+    bark(v = 1, pan = 0) { if (!C) return; const t = C.currentTime + rnd(0, .03), d = this.dest(pan, .7), o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(190, t); o.frequency.linearRampToValueAtTime(330, t + .035); o.frequency.exponentialRampToValueAtTime(120, t + .20); const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * v, t + .02); g.gain.exponentialRampToValueAtTime(1e-4, t + .23); for (const [f, q, a] of [[620, 3, 1], [1150, 4, .7], [2300, 5, .3]]) { const b = C.createBiquadFilter(), h = C.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; h.gain.value = a; o.connect(b); b.connect(h); h.connect(g); } g.connect(d); o.start(t); o.stop(t + .26); this.puff(900, .9, .16, .25 * v, { pan }); },
+    dogs(n = 6, v = 1) { for (let i = 0; i < n; i++) setTimeout(() => { this.bark(v * rnd(.7, 1), i % 2 ? .35 : -.35); }, i * 260 + rnd(0, 90)); },
+    yowl(v = 1) { if (!C) return; const t = C.currentTime, s = 1.5, d = this.dest(.1, 1), o = C.createOscillator(), l = C.createOscillator(), lg = C.createGain(); l.frequency.value = 7; lg.gain.value = 14; l.connect(lg); lg.connect(o.frequency); o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.linearRampToValueAtTime(560, t + .4); o.frequency.linearRampToValueAtTime(420, t + 1.0); o.frequency.exponentialRampToValueAtTime(170, t + s); const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.40 * v, t + .12); g.gain.setValueAtTime(.40 * v, t + .9); g.gain.exponentialRampToValueAtTime(1e-4, t + s); for (const [f0, f1, q, a] of [[500, 900, 5, 1], [2100, 1200, 6, .6]]) { const b = C.createBiquadFilter(), h = C.createGain(); b.type = 'bandpass'; b.frequency.setValueAtTime(f0, t); b.frequency.linearRampToValueAtTime(f1, t + .6); b.Q.value = q; h.gain.value = a; o.connect(b); b.connect(h); h.connect(g); } g.connect(d); o.start(t); l.start(t); o.stop(t + s); l.stop(t + s); },
+    burst() { this.shut(1.6); this.puff(700, .6, .5, .7, { to: 200 }); for (let i = 0; i < 9; i++) this.hit([[rnd(180, 700), .7, .08]], { vol: .22, when: rnd(0, .4), pan: rnd(-.8, .8), cf: 1800 }); },
+    paper() { for (let i = 0; i < 9; i++) this.puff(rnd(2400, 5200), 1.6, .06, rnd(.05, .12), { when: i * .045 + rnd(0, .03), wet: .2 }); },
+    fade(sec = 4) { if (!C) return; this.puff(420, .6, sec, .30, { to: 1500, att: sec * .5, wet: 1 }); [1175, 1568, 1976, 2349, 2637].forEach((f, i) => this.hit([[f, .3, 2]], { vol: .03, when: i * sec / 6, click: 0, wet: 1.4 })); },
+    bell() { this.hit([[1318, .6, 2.6], [2640, .35, 1.8], [3960, .18, 1.1], [5400, .1, .6]], { vol: .20, wet: 1.1, cf: 6000 }); },
+    /* 部屋ごとの曲のようす。進むほどやせて、少しずつ音がずれていく */
+    mood(id) { const M = { field: [.30, 0, 'box'], hall: [.42, 0, 'box bass'], mirror: [.42, 0, 'box bass cello'], gun: [.42, 0, 'box bass cello'], safe: [.40, -6, 'box bass'], perfume: [.34, -22, 'box'], salt: [0, -45, ''], plate: [.22, -60, ''], end: [0, 0, ''] }[id]; if (!M) return; this.space(...({ field: [.12, .04], end: [.12, .04], hall: [.7, .32], plate: [1.6, .5], salt: [.8, .4] }[id] || [.35, .22])); if (!music) return; music.detune = M[1]; music.stems = new Set(M[2].split(' ')); this.musicVol(M[0], 1.2); this.set('wind', { field: .10, end: .12 }[id] ?? .015, { field: 420, end: 420 }[id] || 240); },
     voice(who, text) { // ことばではない、もごもごした声
         if (!C) return; const p = { C: [118, .25, 1], Y: [150, -.05, .8], N1: [205, .3, .6], N2: [172, -.3, .6] }[who]; if (!p) return; const d = this.dest(p[1], .35), n = Math.min(26, [...text].filter((c) => !'、。／…'.includes(c)).length); let t = C.currentTime + .05;
         for (let i = 0; i < n; i++) { const L = rnd(.055, .085), o = C.createOscillator(); o.type = 'sawtooth'; const f0 = p[0] * (1.12 - .24 * i / n) * rnd(.95, 1.06); o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * rnd(.94, 1.04), t + L); const v = [[320, 800], [520, 1050], [430, 1500], [300, 1900]][Math.random() * 4 | 0], g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.085 * p[2], t + .014); g.gain.linearRampToValueAtTime(0, t + L); for (const [q, a] of [[v[0], 1], [v[1], .35]]) { const b = C.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = q; b.Q.value = 5; const h = C.createGain(); h.gain.value = a; o.connect(b); b.connect(h); h.connect(g); } g.connect(d); o.start(t); o.stop(t + L + .01); t += L + rnd(.008, .03) + ('、。'.includes(text[i]) ? .14 : 0); }

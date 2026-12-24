@@ -7,12 +7,20 @@ import { wind } from './materials.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { Lens } from './lens.js';
+import field from './r_field.js';
+import hall from './r_hall.js';
 import mirror from './r_mirror.js';
+import gun from './r_gun.js';
+import safe from './r_safe.js';
+import perfume from './r_perfume.js';
+import salt from './r_salt.js';
+import plate from './r_plate.js';
+import endField from './r_end.js';
 import { Gent } from './gent.js';
 import { blank } from './r_blank.js';
-import { calm } from './stage.js';
+import { calm, arriveAs } from './stage.js';
 const $ = (s) => document.querySelector(s);
-const ORDER = ['field', 'hall', 'mirror', 'gun', 'safe', 'perfume', 'salt', 'plate'], MADE = { mirror };
+const ORDER = ['field', 'hall', 'mirror', 'gun', 'safe', 'perfume', 'salt', 'plate'], MADE = { field, hall, mirror, gun, safe, perfume, salt, plate, end: endField };
 /* 筋書きがまだ無い部屋も、中を見られるようにする */
 const SCRIPTS = new Proxy(MADE, { get: (o, k) => o[k] || (o[k] = blank(k)) });
 
@@ -20,7 +28,7 @@ const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#171018');
-const camera = new THREE.PerspectiveCamera(70, 1, .03, 60); scene.add(camera);
+const camera = new THREE.PerspectiveCamera(70, 1, .03, 80); scene.add(camera);
 const post = new Post(renderer), me = new Walker(camera), ray = new THREE.Raycaster();
 const app = { scene, camera, post, me, audio, ui, renderer, room: null, script: null, handle: null, t: 0, flags: { mud: true }, damp, shake: 0, target: null };
 window.__chumon = app; app.lens = new Lens(renderer, post);
@@ -46,6 +54,7 @@ app.load = (id) => { if (!held.has(id)) held.set(id, (async () => {
 })()); return held.get(id); };
 app.drop = (room) => { if (!room || room === app.room || room === app.next) return; held.delete(room.id); room.script.leave && room.script.leave(app, room); dispose(room); if (app.prev === room) app.prev = null; };
 /* 次の部屋を扉の向こうに置いて、見えるようにする。door = 戸口 {x, y, w, h}（今の部屋の座標） */
+const entryOf = (n) => n.script.entry || n.info.entry, eyeOf = (n) => (n.info.eye || 1.57) - (app.flags.bare ? .03 : 0);
 const doorOf = (room) => room.info.door || { x: room.script.exitX ?? 0, y: room.info.len, w: .95, h: 2.15 };
 app.reveal = async (id = app.nextId) => {
     if (!id) return null; const n = await app.load(id), c = app.room, d = doorOf(c); if (app.next === n && n.root.visible) return n; app.next = n;
@@ -54,29 +63,41 @@ app.reveal = async (id = app.nextId) => {
 /* 今いる部屋を切りかえる。見た目は何も変わらない */
 function become(n, d) {
     const c = app.room, { x, z } = n.off || { x: 0, z: 0 }; n.root.position.set(0, 0, 0); n.portalOn.value = 0;
-    if (c) { c.root.position.set(-x, 0, -z); c.portal.value.set(-d.w / 2, d.w / 2, d.h, 0); c.portalOn.value = -1; c.root.updateMatrixWorld(true); app.prev = c; app.follow = null; (c.node.doors_next || []).forEach((o) => { o.visible = false; }); (n.node.doors || []).forEach((o) => { o.visible = true; }); }
-    n.root.updateMatrixWorld(true); n.info.boxes = n.info.boxes || []; if (!n.gentBox) { n.gentBox = [0, 0, -9]; n.info.boxes.push(n.gentBox); } me.setRoom(n.info); me.shift(x, z); camera.position.x -= x; camera.position.z -= z; camera.updateMatrixWorld(true); const G = app.gent; if (G) { G.x -= x; G.z -= z; if (G.path) { G.path.x -= x; G.path.z -= z; } G.pr = n.pr; G.key = n.script.key; G.envFrom && G.envFrom(n.env); }
-    scene.environment = n.env; app.room = n; app.script = n.script; app.next = null; app.nextId = Q.get('next') || n.script.next || null; app.targets = n.targets; app.floor = n.script.floor || 'tile'; n.root.visible = true;
+    if (c) { c.root.position.set(-x, 0, -z); if (d) { c.portal.value.set(-d.w / 2, d.w / 2, d.h, 0); c.portalOn.value = -1; } c.root.updateMatrixWorld(true); app.prev = c; app.follow = null; if (!d) c.portalOn.value = 0; (c.node.doors_next || []).forEach((o) => { o.visible = false; }); (n.node.doors || []).forEach((o) => { o.visible = true; }); }
+    n.root.updateMatrixWorld(true); n.info.boxes = n.info.boxes || []; if (!n.gentBox) { n.gentBox = [0, 0, -9]; n.info.boxes.push(n.gentBox); } me.setRoom(n.info); me.shift(x, z); camera.position.x -= x; camera.position.z -= z; camera.updateMatrixWorld(true); const G = app.gent; if (G) { G.x -= x; G.z -= z; if (G.path) { G.path.x -= x; G.path.z -= z; } G.pr = n.pr; G.key = n.script.key; arriveAs(app, n.id); }
+    scene.environment = n.env; app.room = n; app.script = n.script; app.next = null; app.nextId = Q.get('next') || n.script.next || null; app.targets = n.targets; app.floor = n.script.floor || 'tile'; audio.mood && audio.mood(n.id); n.root.visible = true;
 }
 /* 扉をくぐる。扉が開き、連れが先に入り、そのあとを止まらずに歩いていく。暗転なし */
 app.pass = async ({ open, sec, gentFirst = true, to } = {}) => {
     if (app.passing) return; app.passing = true; app.grab(); app.follow = null; const c = app.room, d = doorOf(c), G = app.gent; const n = await app.reveal(to);
-    const e = n.info.entry, nx = n.off.x, nz = n.off.z, mark = n.script.mark; let crossed = false; const cross = new Promise((r) => { app.onCross = () => { crossed = true; r(); }; }); app.crossAt = -(d.y + WALL * .5);
+    const e = entryOf(n), nx = n.off.x, nz = n.off.z, mark = n.script.mark; let crossed = false; const cross = new Promise((r) => { app.onCross = () => { crossed = true; r(); }; }); app.crossAt = -(d.y + WALL * .5);
     const walk = (x, y, f) => Object.getPrototypeOf(G).walkTo.call(G, x, y, f); G.walkTo = () => new Promise(() => { }); G.ik.L = G.ik.R = G.extra = G.grip = G.look = null; G.set({}); G.shiver = 0; G.emote({ smile: 1 }); calm();
     const opened = open ? open(n) : null; if (gentFirst && G.root.visible) { G.speed = 1.6; const run = async () => { await walk(d.x, d.y - .25); await walk(crossed ? 0 : nx, crossed ? .75 : -nz + .75); if (mark) { const o = crossed ? { x: 0, y: 0 } : { x: nx, y: -nz }; await walk(mark.x + o.x, mark.y + o.y, mark.yaw === undefined ? null : Math.PI - mark.yaw * Math.PI / 180); } G.speed = .95; }; app.gentIn = run(); await after(Math.min(2.4, Math.max(.7, Math.hypot(G.x - d.x, G.z + d.y) / 1.5 - Math.hypot(me.x - d.x, me.z + d.y) / 2 + .9))); } else await after(.5);
     const far = Math.hypot(me.x - d.x, me.z + d.y) > .9; const pts = [...(far ? [[d.x, -(d.y - .55)]] : []), [d.x, -(d.y + .08)], [nx, nz - .55], [nx + e.pos[0], nz - e.pos[1]]];
     let L = 0, a = [me.x, me.z]; for (const p of pts) { L += Math.hypot(p[0] - a[0], p[1] - a[1]); a = p; }
-    const ride = me.ride(pts, { yaw: -e.yaw * Math.PI / 180, pitch: e.pitch * Math.PI / 180, eye: n.info.eye || 1.57 }, sec || Math.max(1.8, L / 1.45)); if (gentFirst && me.tw) me.tw.pace = () => { const dx = G.x - me.x, dz = G.z - me.z, q = Math.hypot(dx, dz), front = (-Math.sin(me.yaw) * dx - Math.cos(me.yaw) * dz) / (q || 1); return front > .35 ? Math.max(.06, Math.min(1, (q - .75) / .5)) : 1; }; await cross; await ride; await opened;
+    const ride = me.ride(pts, { yaw: -e.yaw * Math.PI / 180, pitch: e.pitch * Math.PI / 180, eye: eyeOf(n) }, sec || Math.max(1.8, L / 1.45)); if (gentFirst && me.tw) me.tw.pace = () => { const dx = G.x - me.x, dz = G.z - me.z, q = Math.hypot(dx, dz), front = (-Math.sin(me.yaw) * dx - Math.cos(me.yaw) * dz) / (q || 1); return front > .35 ? Math.max(.06, Math.min(1, (q - .75) / .5)) : 1; }; await cross; await ride; await opened;
     app.free(); app.passing = false; delete G.walkTo; G.speed = .95; n.script.start && n.script.start(app, n);
 };
 /* 毎フレーム: 敷居をまたいだか */
 let purrNow = 0; function purrTick(dt) { purrNow = damp(purrNow, app.purr || 0, .8, dt); if (Math.abs(purrNow - (purrTick.p || 0)) > .003) audio.set('purr', purrTick.p = purrNow); }
 function crossing() { if (app.crossAt === undefined || !app.next || me.z > app.crossAt) return; const d = doorOf(app.room), n = app.next; app.crossAt = undefined; become(n, d); app.onCross(); n.script.enter && n.script.enter(app, n); const c = app.prev; after(n.script.shutAfter ?? 1.0).then(async () => { n.script.shut && await n.script.shut(app, n); c.root.visible = false; app.drop(c); if (app.nextId) app.load(app.nextId).catch(console.error); }); }
-app.begin = async (id) => { const n = await app.load(id); if (!app.gent) { app.gent = await Gent.load(); scene.add(app.gent.root); } app.gent.root.visible = true; for (const o of [app.room, app.next, app.prev]) if (o && o !== n) { app.next = null; const q = app.room; app.room = n; app.drop(o); app.room = q === o ? null : q; } app.room = null; become(n, null); const e = n.info.entry; me.place(e.pos[0], e.pos[1], e.yaw, e.pitch); me.eye = n.info.eye || 1.57; me.update(0); const k = n.script.mark; if (k) app.gent.place(k.x, k.y, k.yaw || 0); n.script.enter && n.script.enter(app, n); };
+app.begin = async (id) => { const n = await app.load(id); if (!app.gent) { app.gent = await Gent.load(); scene.add(app.gent.root); } app.gent.root.visible = true; for (const o of [app.room, app.next, app.prev]) if (o && o !== n) { app.next = null; const q = app.room; app.room = n; app.drop(o); app.room = q === o ? null : q; } app.prev = null; app.room = null; become(n, null); const e = entryOf(n); me.place(e.pos[0], e.pos[1], e.yaw, e.pitch); me.eye = eyeOf(n); me.update(0); const k = n.script.mark; if (k) app.gent.place(k.x, k.y, k.yaw || 0); n.script.enter && n.script.enter(app, n); };
+/* 部屋を半回転させて置きなおす（見た目は変わらない）。うしろの扉から出ていくときに使う。このあと扉は { x: 0, y: 0 } */
+app.flip = () => {
+    const c = app.room, G = app.gent; c.root.rotation.y += Math.PI; c.root.updateMatrixWorld(true); me.x *= -1; me.z *= -1; me.yaw += Math.PI; me.poly = me.poly.map(([x, z]) => [-x, -z]); me.boxes.forEach((b) => { if (b[2] > 0) { b[0] *= -1; b[1] *= -1; } });
+    G.x *= -1; G.z *= -1; G.yaw += Math.PI; if (G.wantYaw !== null) G.wantYaw += Math.PI; if (G.path) { G.path.x *= -1; G.path.z *= -1; } c.pr = c.pr.map((p) => ({ x: -p.x, z: -p.z, sh: p.sh.map((v, i) => v.clone().multiplyScalar(i > 1 && i < 6 ? -1 : 1)) })); G.pr = c.pr; const k = c.script.key; G.key = { ...k, x: -k.x, y: -k.y };
+    for (const m of Object.values(c.mats)) if (m.envMapRotation) m.envMapRotation.y += Math.PI; c.flipped = !c.flipped; c.info.door = { x: 0, y: 0, w: .95, h: 2.15 }; me.update(0); camera.updateMatrixWorld(true);
+};
+/* 今の部屋が上から煙になって消え、下から次の景色があらわれる。カメラはそのまま。at = 次の景色の座標で、今の部屋の原点にあたる所。keep = 消えずに残る箱 [x0,x1,y0,y1]（今の座標） */
+app.melt = async ({ to = 'end', at = [0, 0], sec = 5, keep, onLevel } = {}) => {
+    const c = app.room, n = await app.load(to); n.off = { x: -at[0], z: at[1] }; app.next = n; n.root.position.set(n.off.x, -.02, n.off.z); n.portalOn.value = 0; const b = new THREE.Box3(); for (const [x, z] of me.poly) b.expandByPoint(new THREE.Vector3(x, 0, z)); b.expandByScalar(.25);
+    for (const r of [c, n]) { r.meltBox.value.set(b.min.x, b.max.x, b.min.z, b.max.z); if (keep) r.meltKeep.value.set(keep[0], keep[1], -keep[3], -keep[2]); } c.melt.value.set(1, 5.2); n.melt.value.set(-1, 5.2); n.script.peek && n.script.peek(app, n); n.root.visible = true; n.root.updateMatrixWorld(true);
+    await new Promise((r) => app.anim(sec, (k) => { const y = 5.2 - 6.2 * k; c.melt.value.y = n.melt.value.y = y; onLevel && onLevel(k, y); }, r)); n.melt.value.set(0, 9); if (!keep) c.root.visible = false; else { const q = c.meltKeep.value, b2 = c.meltBox.value, { x, z } = n.off; for (const v of [q, b2]) v.set(v.x - x, v.y - x, v.z - z, v.w - z); } become(n, null); n.script.enter && n.script.enter(app, n); if (!keep) app.drop(c); return n;
+};
 /* 結末。もういちど = 野原を読み直し、今の場面が明るく溶けて野原に重なる */
 const DOORS = { kekko: 7, kamikuzu: 6, hikeba: 6, heiten: 6 };
 app.finish = (id) => { if (app.ended) return; app.ended = id; app.goal = null; ui.hand(null); ui.todo(''); ui.hush(); ui.result(id, DOORS[id], app.again); };
-app.again = async () => { app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; const rs = await Promise.all([...held.values()]); app.room = app.next = app.prev = null; held.clear(); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
+app.again = async () => { app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; post.u.uLift.value = post.u.uSat.value = 1; me.roll = me.lean = 0; me.lock = false; app.handle = null; app.crossAt = undefined; app.shake = 0; const rs = await Promise.all([...held.values()]); app.room = app.next = app.prev = null; held.clear(); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
 app.fade = (to, sec, col) => { if (col) post.u.uFadeCol.value.set(col); const f = post.u.uFade; const from = f.value; return new Promise((r) => app.anim(sec, (k) => { f.value = from + (to - from) * k; }, r)); };
 const anims = new Set();
 app.anim = (sec, fn, done) => { const a = { t: 0, sec, fn, done }; anims.add(a); return a; };
@@ -128,7 +149,7 @@ let looking = 1;
 app.turn = () => {
     if (!app.titled) return;
     if (app.demo && !app.handle) { app.ff = 5; return; } if (app.busy || !app.room) return; if (app.handle) return app.release(); audio.start(); ui.glow(false);
-    const back = Math.cos(me.yaw) > 0; const e = app.room.info; let z = me.z, x = me.x; if (back && me.z > -2.0) z = -2.0; if (!me.ok(x, z)) { x = me.x; z = me.z; }
+    const back = Math.cos(me.yaw) > 0; const e = { entry: entryOf(app.room) }; let z = me.z, x = me.x; if (back && me.z > -2.0) z = -2.0; if (!me.ok(x, z)) { x = me.x; z = me.z; }
     me.glide({ yaw: back ? Math.PI - Math.atan2(-x, 6) * .3 : e.entry.yaw * -Math.PI / 180, pitch: back ? .14 : e.entry.pitch * Math.PI / 180, x, z }, .6); audio.step(app.floor || 'tile', .6);
 };
 $('#turn').addEventListener('click', (e) => { app.turn(); if (e.detail) e.currentTarget.blur(); });
@@ -136,7 +157,7 @@ addEventListener('keydown', (e) => { if (e.repeat || !app.titled || ((e.code ===
 addEventListener('keyup', (e) => { me.keys[e.code] = 0; }); addEventListener('blur', () => { me.keys = {}; });
 function nearest() { let best = null, bd = 2.4; const p = new THREE.Vector3(); for (const t of app.targets) { if (t.off && t.off()) continue; const n = t.near || new THREE.Box3().setFromObject(t.nodes[0]).getCenter(p.clone()); const d = Math.hypot(n.x - me.x, n.z - me.z); const c = p.set(n.x - me.x, 0, n.z - me.z).normalize().dot(new THREE.Vector3(-Math.sin(me.yaw), 0, -Math.cos(me.yaw))); if (c > .5 && d < bd) { bd = d; best = t; } } return best; }
 $('#mute').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); app.muted = !app.muted; audio.mute(app.muted); $('#mute').classList.toggle('off', app.muted); });
-me.onStep = () => { audio.step(app.floor || 'tile'); app.script && app.script.step && app.script.step(app); };
+me.onStep = () => { audio.step(app.flags.bare && app.floor !== 'soil' ? 'bare' : app.floor || 'tile'); app.script && app.script.step && app.script.step(app); };
 
 /* ---------- 手のマーク: 今やることを、いつも1つだけ指す ---------- */
 const hv = new THREE.Vector3(); let hp = null;
@@ -187,4 +208,4 @@ function frameStep(dt) {
 app.ready = (async () => {
     await app.begin(Q.get('room') || ORDER[0]); looping = true; requestAnimationFrame(loop); if (app.nextId) app.load(app.nextId).catch(console.error); $('#load').classList.add('gone'); await app.fade(0, 1.2); $('#go').disabled = false;
 })().catch((e) => { console.error(e); $('#load').textContent = '読み込めませんでした。ページを開きなおしてください。'; });
-$('#go').addEventListener('click', () => { audio.start(); audio.waltz({ vol: .42 }); app.titled = true; window.gtag && window.gtag('event', 'game_start', { game: 'chumon' }); app.gent.onStep = () => { const g = app.gent, d = Math.hypot(g.x - me.x, g.z - me.z); audio.step(app.floor, .55 / (1 + d * .5)); }; document.body.classList.add('play'); $('#title').classList.add('gone'); setTimeout(() => { $('#title').hidden = true; }, 700); app.script.start && app.script.start(app, app.room); });
+$('#go').addEventListener('click', () => { audio.start(); audio.waltz({ vol: .42 }); app.titled = true; window.gtag && window.gtag('event', 'game_start', { game: 'chumon' }); app.gent.onStep = () => { const g = app.gent, d = Math.hypot(g.x - me.x, g.z - me.z); audio.step(app.floor !== 'soil' && !g.on.boots ? 'bare' : app.floor, .55 / (1 + d * .5)); }; document.body.classList.add('play'); $('#title').classList.add('gone'); setTimeout(() => { $('#title').hidden = true; }, 700); app.script.start && app.script.start(app, app.room); });
