@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { tex, wind } from './materials.js';
+import { V, doors, swing as sw, glad as gl, calm, praise as pr, invite as inviteAt, cancelInvite, him as himAt } from './stage.js';
 let F, N, mir, bits, prints, printMat, hand, app, room;
 
 const REFL = {
@@ -16,13 +17,13 @@ const REFL = {
         float f = (1.-smoothstep(.35, 1.35, d)) * uFog * br; c = mix(c, vec3(.80,.86,.84) * (.75 + .35*fb(vP*22.)), f * .86);
         c *= mix(1., .55, smoothstep(.90, 1., r)); c += vec3(.10,.09,.06) * (1.-smoothstep(.0,.02, abs(e.x*.55 + e.y*.8 - .25) - .10)) * .35; gl_FragColor = vec4(c, 1.); }`
 };
-const V = (x, y, z) => new THREE.Vector3(x, z, -y);           // Blender の座標で書く
 
 export default {
+    exitX: .60, next: 'gun', floor: 'tile', mark: { x: .30, y: 3.75, yaw: 6 },
     probes: [[0, 1.4], [0, 3], [.6, 4.5], [-.35, 3.9], [1.0, 3.2]], key: { x: 1.5, y: 2.65, h: 1.9, c: '#ffe6c4', i: 2.6 },
     async setup(a, r) {
-        app = a; room = r; N = room.node; F = { hair: 0, mud: 0, need: 6, held: false, done: false, back: false, gone: false, open: false }; app.floor = 'tile';
-        const A = app.targets;
+        app = a; room = r; N = room.node; F = { hair: 0, mud: 0, need: 6, held: false, done: false, back: false, gone: false, open: false }; app.purr = app.purr || 0;
+        const A = room.targets;
         // 鏡
         const g0 = N.mirror_frame_glass; const c = new THREE.Box3().setFromObject(g0).getCenter(new THREE.Vector3()); g0.visible = false;
         const s = new THREE.Shape(); s.absellipse(0, 0, .338, .508, 0, Math.PI * 2); const geo = new THREE.ShapeGeometry(s, 48);
@@ -35,22 +36,19 @@ export default {
         prints = []; tex('mudprint.webp', { repeat: false, flip: true }).then((t) => { printMat = t; });
         // 持ったブラシ
         const b = N.mirror_brush; F.home = { p: b.position.clone(), q: b.quaternion.clone() }; F.s0 = b.scale.x;
-        N.door_prev.userData.y0 = N.door_prev.rotation.y; N.door_next.userData.y0 = N.door_next.rotation.y;
-        N.door_next.attach(N.mirror_note); if (N.mirror_backtext) N.door_prev.attach(N.mirror_backtext);
+        const T = doors(app, room, { front: [{ n: 'door_next' }], back: [{ n: 'door_prev' }], note: 'mirror_note', backtext: 'mirror_backtext', isOpen: () => F.open, openSec: 1.2, shutW: 1, locked: (n) => { if (n === 1 && !F.read) { F.read = true; app.ui.line('mirror.front_read'); } } });
         // 景色の絵は、手前側にも裏返してつなぐ（ななめから見ても切れないように）
         const bg2 = N.backdrop.clone(); bg2.material = N.backdrop.material.clone(); bg2.material.side = THREE.DoubleSide; bg2.scale.z = -1; bg2.position.z = -.2; bg2.raycast = () => { }; room.root.add(bg2);
-        // 扉のむこう
-const dark = new THREE.Mesh(new THREE.PlaneGeometry(5.2 * 1.019253, 5.2), new THREE.MeshBasicMaterial({ color: '#ffffff' })); dark.position.copy(V(.62, 7.2, .95)); tex('next_gun.webp', { repeat: false, flip: true }).then((t) => { dark.material.map = t; dark.material.needsUpdate = true; }); room.root.add(dark); F.beyond = dark;
-        const g = app.gent; g.place(.30, 3.75, 6); g.emote({ smile: 1 }); g.hatOff = null; g.onStep = () => { const d = Math.hypot(g.x - app.me.x, g.z - app.me.z); app.audio.step('tile', .55 / (1 + d * .5)); };
         const mirrorStop = () => ({ ...me(c, .98, -.10), eye: 1.60 });
         A.push({ nodes: [N.mirror_brush], near: V(-.82, 4.42, 1.04), r: .30, off: () => F.held || F.gone || F.hair >= 4, stop: mirrorStop, use: () => take() });
         A.push({ nodes: [mir, N.mirror_frame_glass], near: c, r: .62, off: () => F.held || F.gone || F.hair >= 4, stop: mirrorStop, face: true, use: () => take() });
         A.push({ nodes: [N.mirror_mat], near: V(.6, 4.56, .02), r: .5, off: () => F.mud >= F.need, stop: () => ({ x: .5, z: -3.95, yaw: -.05, pitch: -1.02, eye: 1.52 }), face: true, use: () => scrub() });
         A.push({ nodes: [N.mirror_note], stop: () => ({ x: .6, z: -4.42, yaw: 0, pitch: -.02, eye: 1.55 }), face: true, off: () => F.open, use: () => { app.ui.read('お客さまがた、ここで髪をきちんとして、それからはきものの泥を落してください。'); if (!F.read) { F.read = true; app.ui.line('mirror.front_read', { wait: 900 }); } } });
-        A.push({ nodes: [N.door_next], swipe: (dx, dy) => dy < -40 && near(N.door_next, 2.3) && (push(), true), stop: () => near(N.door_next, 1.5) ? { x: app.me.x, z: app.me.z } : { x: .6, z: -4.1, yaw: 0, pitch: -.03 }, use: () => push() });
-        A.push({ nodes: [N.door_prev], swipe: (dx, dy) => near(N.door_prev, 2.4) && Math.abs(dy) > 40 && (behind(dy > 0), true), stop: () => ({ x: 0, z: -1.35, yaw: Math.PI, pitch: .02 }), use: () => behind(false) });
+        A.push(T.front, T.back);
     },
-    start(a) { app.audio.space(.35, .22); app.audio.waltz({ vol: .42 }); app.audio.set('purr', .0); app.audio.set('wind', .02, 240); F.read = true; demoHair(); },
+    enter(a) { room.arrive(); const g = app.gent; g.emote({ smile: 1 }); g.hatOff = null; app.audio.space(.35, .22); app.audio.set('wind', .02, 240); app.audio.musicVol(.42, 1); }, shut: () => room.shut(),
+    start(a) { F.read = true; F.bits = true; app.anim(.7, (k) => bits.forEach((b) => { b.material.opacity = k; })); demoHair(); },
+    leave() { bits.forEach((b) => { b.removeFromParent(); b.material.dispose(); }); mir.dispose(); mir.getRenderTarget().dispose(); },
     /* 手のマークが指す所。順番は自由だが、指すのは1つだけ */
     demo: () => !!F.demo, canTurn: () => F.called, greet() { if (F.demo || F.gone && !F.open) return; const g = app.gent; g.look = eye; g.faceTo(app.me.x, app.me.z); g.say(.6); app.audio.voice('C', 'ささ'); glad(); },
     goal() {
@@ -64,18 +62,16 @@ const dark = new THREE.Mesh(new THREE.PlaneGeometry(5.2 * 1.019253, 5.2), new TH
         const y = app.me.yaw; m.rotation.set(-Math.PI / 2, 0, y + s * .12, 'YXZ'); m.rotation.set(-Math.PI / 2, 0, 0); m.rotation.z = y + s * .10; m.position.set(app.me.x + Math.cos(y) * s * .10, .004 + prints.length * .0002, app.me.z - Math.sin(y) * s * .10); m.scale.x = s; m.material.side = THREE.DoubleSide; m.material.opacity = .82; m.userData.pass = true; m.raycast = () => { }; m.renderOrder = 1; room.root.add(m); prints.push(m);
     },
     update(a, r, dt, t) {
-        const L = N.mirror_lamp, g = wind.gust.value; L.rotation.z = Math.sin(t * .9) * .018 + g * .55 * Math.sin(t * 5.2); L.rotation.x = Math.sin(t * .7 + 1) * .014 + g * .3 * Math.sin(t * 4.1);
+        room.dark(); const L = N.mirror_lamp, g = wind.gust.value; L.rotation.z = Math.sin(t * .9) * .018 + g * .55 * Math.sin(t * 5.2); L.rotation.x = Math.sin(t * .7 + 1) * .014 + g * .3 * Math.sin(t * 4.1);
         r.lamp.value = 1 + Math.sin(t * 2.1) * .012 + (g > .05 ? (Math.random() - .5) * .35 * g : 0) + (F.warm || 0);
-        if (!app.titled && app.gent) app.gent.look = null;
         // 鏡のくもりは、立っている所についてくる
         const p = mir.worldToLocal(app.camera.position.clone()); const u = mir.material.uniforms; u.uFoot.value.set(app.damp(u.uFoot.value.x, THREE.MathUtils.clamp(p.x, -.22, .22), 5, dt), app.damp(u.uFoot.value.y, THREE.MathUtils.clamp(p.y + .02, -.3, .25), 5, dt)); u.uT.value = t;
         // 目の端の葉っぱ
         const h = Math.tan(app.camera.fov * Math.PI / 360) * .3, w = h * app.camera.aspect;
-        for (const b of bits) { const d = b.userData; if (d.off) { b.visible = false; continue; } const sw = Math.sin(t * 1.3 + d.x * 9) * .05 + app.me.vyaw * .02 + g; if (d.fall !== undefined) { d.v = (d.v || 0) + dt * 1.7; d.fall += d.v * dt; if (d.fall > 2.4) { d.off = true; } }
+        for (const b of bits) { const d = b.userData; if (d.off || !F.bits) { b.visible = false; continue; } const sw = Math.sin(t * 1.3 + d.x * 9) * .05 + app.me.vyaw * .02 + g; if (d.fall !== undefined) { d.v = (d.v || 0) + dt * 1.7; d.fall += d.v * dt; if (d.fall > 2.4) { d.off = true; } }
             const f = d.fall || 0; b.position.set((d.x + Math.sin(f * 5 + d.x) * .10 * Math.min(1, f * 2)) * w, (d.y - f + (d.tug || 0) * -.06) * h, -.3); b.rotation.z = d.rot + sw + f * 3 * (d.x < 0 ? 1 : -1); b.scale.setScalar(d.sz * Math.min(w * 1.5, h * .8)); }
         if (F.held && hand) { const q = F.stroke; hand.position.x = app.damp(hand.position.x, q.x, 14, dt); hand.position.y = app.damp(hand.position.y, q.y, 14, dt); hand.rotation.z = app.damp(hand.rotation.z, q.r, 10, dt); }
         F.bv = app.damp(F.bv || 0, 0, 9, dt); app.audio.set && app.audio.set('brush', Math.min(.35, F.bv * .0011), 2600 + F.bv * 1.6); F.sv = app.damp(F.sv || 0, 0, 9, dt); app.audio.set('scrub', Math.min(.5, F.sv * .0012), 600 + F.sv * .5);
-        F.pl = app.damp(F.pl || 0, F.purr || 0, .8, dt); if (Math.abs(F.pl - (F.pp || 0)) > .003) { app.audio.set('purr', F.pp = F.pl); }
         // 舞う葉
         if (F.leaves) for (const m of F.leaves) { const d = m.userData; d.t += dt; m.position.set(d.c.x + Math.cos(d.a + d.t * d.w) * d.r, d.c.y + d.t * d.up - .55 * d.t * d.t, d.c.z + Math.sin(d.a + d.t * d.w) * d.r); if (m.position.y < .012) { m.position.y = .012; m.rotation.x = -Math.PI / 2; } else m.rotation.set(d.t * d.w, d.t * 3 + d.a, d.t * 2); }
         if (N.mirror_note && g > .01) N.mirror_note.rotation.x = -Math.abs(Math.sin(t * 16)) * .35 * g; else if (N.mirror_note) N.mirror_note.rotation.x *= .8;
@@ -83,7 +79,7 @@ const dark = new THREE.Mesh(new THREE.PlaneGeometry(5.2 * 1.019253, 5.2), new TH
 };
 const me = (c, d, dp) => { const n = new THREE.Vector3(.7071, 0, .7071); const x = c.x + n.x * d, z = c.z + n.z * d; return { x, z, yaw: Math.PI / 4, pitch: dp }; };
 const near = (o, d) => { const b = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); return Math.hypot(b.x - app.me.x, b.z - app.me.z) < d; };
-const praise = () => { F.purr = Math.min(.5, (F.purr || 0) + .05); };
+const praise = () => { app.purr = Math.min(.5, (app.purr || 0) + .05); };
 
 /* ブラシ */
 function take() {
@@ -128,7 +124,7 @@ function check() { if (F.hair >= 4 && F.mud >= F.need && F.back && !F.gone) vani
 /* ブラシがぼうっとかすんで無くなって、風がどうっと入ってくる */
 async function vanish() {
     F.gone = true; app.grab(); const b = N.mirror_brush; app.gent.look = () => p; app.gent.walkTo(.86, 2.86, null).then(() => app.gent.faceTo(-.8, -4.4)); const p = new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3());
-    await app.wait(.35); await app.me.glide({ ...me(p, .92, 0), ...app.me.lookAt.call({ x: p.x + .65, z: p.z + .65, eye: 1.5 }, p), eye: 1.5 }, .9); await app.wait(.3); app.audio.musicVol(0, .15); F.purr = 0; app.audio.vanish();
+    await app.wait(.35); await app.me.glide({ ...me(p, .92, 0), ...app.me.lookAt.call({ x: p.x + .65, z: p.z + .65, eye: 1.5 }, p), eye: 1.5 }, .9); await app.wait(.3); app.audio.musicVol(0, .15); app.purr = 0; app.audio.vanish();
     const mats = new Set(); b.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.onBeforeCompile = room.mats[o.material.name] ? room.mats[o.material.name].onBeforeCompile : o.material.onBeforeCompile; o.material.transparent = true; mats.add(o.material); } });
     const smoke = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), transparent: true, depthWrite: false, opacity: 0, color: '#efe6da' })); s.position.copy(p).add(new THREE.Vector3((Math.random() - .5) * .22, .01, (Math.random() - .5) * .22)); s.userData = { d: Math.random() * .4, s: .06 + Math.random() * .09, x: (Math.random() - .5) * .08 }; s.raycast = () => { }; room.root.add(s); smoke.push(s); }
     await new Promise((r) => app.anim(1.5, (k, t) => { mats.forEach((m) => { m.opacity = 1 - THREE.MathUtils.smoothstep(t, .15, .8); }); smoke.forEach((s) => { const q = THREE.MathUtils.clamp((t - s.userData.d) / .6, 0, 1); s.material.opacity = Math.sin(q * Math.PI) * .34; s.position.y = p.y + .02 + q * .16; s.position.x += s.userData.x * .01; s.scale.setScalar(s.userData.s * (1 + q * 1.6)); }); }, r));
@@ -137,26 +133,11 @@ async function vanish() {
     app.audio.gust(); app.shake = 1.1; leaves(); startled(); const w = app.me.lookAt(V(app.gent.x + .02, -app.gent.z, 1.38)); app.me.glide({ ...w, eye: 1.57 }, .70);
     app.anim(2.3, (k, t) => { wind.gust.value = (t < .12 ? t / .12 : Math.pow(1 - (t - .12) / .88, 1.3)) * .75; }, () => { wind.gust.value = 0; });
     app.anim(1.6, (k, t) => { room.sun.value = 1 - .35 * Math.sin(t * Math.PI) + .1 * Math.sin(t * 40) * (1 - t); }, () => { room.sun.value = 1; });
-    await app.wait(1.35); app.audio.latch(); swing(N.door_next, 1.0, .42); app.audio.shut(1.1); app.shake = .6; app.gent.jump(.06); await app.wait(.35); await app.me.glide({ x: .22, z: -2.75, ...app.me.lookAt.call({ x: .22, z: -2.75, eye: 1.57 }, V(.55, 5.2, 1.30)) }, 1.0); app.free(); F.open = true; app.audio.musicVol(.30, 1.5); recover();
+    await app.wait(.9); await app.reveal(); await app.wait(.45); app.audio.latch(); swing(N.door_next, 1.0, .42); app.audio.shut(1.1); app.shake = .6; app.gent.jump(.06); await app.wait(.35); await app.me.glide({ x: .22, z: -2.75, ...app.me.lookAt.call({ x: .22, z: -2.75, eye: 1.57 }, V(.55, 5.2, 1.30)) }, 1.0); app.free(); F.open = true; app.audio.musicVol(.30, 1.5); recover();
 }
 let puffT; function puffTex() { if (puffT) return puffT; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.5, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return puffT = new THREE.CanvasTexture(c); }
 async function leaves() { const t = await tex('bit_leaf.webp', { repeat: false, flip: true }); F.leaves = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.075, .075), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, color: '#d8b9a0' })); m.raycast = () => { }; m.userData = { c: V(.2 + Math.random() * .4, 2.6 + Math.random() * 1.4, .9 + Math.random() * .5), a: Math.random() * 6, w: 2.4 + Math.random() * 2, r: .25 + Math.random() * .5, up: .8 + Math.random() * .7, t: 0 }; room.root.add(m); F.leaves.push(m); } }
-function swing(d, to, sec) { const y0 = d.userData.y0, f = d.rotation.y - y0; return new Promise((r) => app.anim(sec, (k) => { d.rotation.y = y0 + f + (to - f) * k; }, r)); }
-
-/* 前の扉 */
-async function push() {
-    if (app.busy) return; app.grab();
-    if (!F.open) { app.audio.knob(); await app.wait(.16); app.audio.rattle(); app.shake = .25; const d = N.door_next, y0 = d.userData.y0; await new Promise((r) => app.anim(.42, (k, t) => { d.rotation.y = y0 + Math.sin(t * 38) * .010 * (1 - t); }, r)); d.rotation.y = y0; app.free(); F.tries = (F.tries || 0) + 1; if (F.tries === 1 && !F.read) { F.read = true; app.ui.line('mirror.front_read'); } return; }
-    app.audio.creak(1.5); swing(N.door_next, 1.62, 1.7); await app.me.glide({ x: .6, z: -4.35, yaw: 0, pitch: -.02 }, .9); await app.me.glide({ x: .6, z: -5.3 }, 1.2); app.audio.waltzStop(); await app.fade(1, .8, '#1b0f18'); document.body.classList.add('fin'); app.ui.show('#fin'); app.free();
-}
-/* うしろの扉: 押してもガタつくだけ、引くと少し開く */
-async function behind(pull) {
-    if (app.busy) return; app.grab(); const d = N.door_prev, y0 = d.userData.y0;
-    if (!pull) { app.audio.knob(); app.audio.rattle(); app.shake = .25; await new Promise((r) => app.anim(.45, (k, t) => { d.rotation.y = y0 + Math.sin(t * 38) * .010 * (1 - t); }, r)); d.rotation.y = y0; }
-    else { F.purr = 0; app.audio.latch(); app.audio.creak(1.1); app.audio.musicVol(.06, .2); await swing(d, -.22, 1.0); await app.wait(.9); await swing(d, 0, .5); app.audio.shut(1); app.audio.musicVol(.42, 1); }
-    app.free();
-}
-
+const swing = (d, to, sec) => sw(app, d, to, sec);
 /* ---------- 紳士の芝居（先にやって見せる） ---------- */
 const eye = () => app.camera.position, later = (s) => app.wait(s);
 let gladT = 0; function glad() { const g = app.gent, my = ++gladT; g.emote({ joy: 1 }); g.extra = (add, t) => add('head', Math.sin(t * 9) * .05); setTimeout(() => { if (my === gladT) { g.emote({ smile: 1 }); g.extra = null; } }, 900); }

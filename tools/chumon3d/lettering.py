@@ -54,4 +54,13 @@ if __name__ == '__main__':
     for n, t, c in (('push', '押', '#7e2a40'), ('pull', '引', '#7e2a40')):
         im = Image.new('RGBA', (270, 180), '#fff6e6'); d = ImageDraw.Draw(im); d.rounded_rectangle((10, 10, 260, 170), 16, outline='#c8953f', width=7)
         d.text((135, 92), t, font=ImageFont.truetype(F, 118), fill=c, anchor='mm'); im.convert('RGB').save(f'{OUT}/p_{n}.jpg', quality=92)
+    # 看板・ガラスの金文字・さいごの扉の銀文字
+    decal('d_glass_front_L', 'glass_front_L', '#f0c55a', 640, 460, 74, dark='#4a2c10'); decal('d_glass_front_R', 'glass_front_R', '#f0c55a', 640, 460, 74, dark='#4a2c10')
+    decal('d_glass_back_L', 'glass_back_L', '#f0c55a', 640, 460, 82, dark='#4a2c10'); decal('d_glass_back_R', 'glass_back_R', '#f0c55a', 640, 460, 82, dark='#4a2c10')
+    decal('d_last_front', 'last_front', '#e6e4ea', 960, 680, 72, dark='#1c0a16')
+    b = Image.open(OUT + '/board.jpg').convert('RGBA').resize((1280, 854)); L = T['board']['text'].split('／'); y = 200
+    for l, px, c in zip(L, (92, 118, 84, 168), ('#fff3dc', '#ffffff', '#f0c55a', '#f7cf62')):
+        for col, off in (('#2a0c1c', 5), (c, 0)): b.alpha_composite(ink(1280, 300, [l], col, px), (off, y - 150 + off))
+        y += {92: 132, 118: 128, 84: 158, 168: 0}[px]
+    b.convert('RGB').save(OUT + '/n_board.jpg', quality=92)
     print('ok')

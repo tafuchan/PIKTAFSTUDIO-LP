@@ -50,3 +50,15 @@ if __name__ == '__main__':
             im = Image.open(f'{SRC}/{g}.png').convert('RGB'); im.thumbnail((1024, 1024)); im.save(f'{OUT}/{k}.jpg', quality=88)
     l = load('m_lace').mean(2); al = np.clip((l - 40) / 120, 0, 1); al = .16 + .78 * al
     Image.fromarray(np.dstack([np.full_like(l, 255), np.full_like(l, 250), np.full_like(l, 242), al * 255]).astype(np.uint8), 'RGBA').save(OUT + '/lace.png'); print('lace')
+    # --- 残りの部屋と野原 ---
+    for n in ['m_boards', 'm_dirt', 'tex_ground']: save(seam(flat(load(n))), n)
+    for n in ['m_brick', 'tex_roof', 'wall_3c', 'wall_5c', 'paper']: save(load(n), n)
+    for n in ['bg_hall', 'bg_gun', 'bg_safe', 'bg_perfume', 'bg_salt', 'pic_2', 'pic_3', 'pic_4', 'pic_5', 'painting', 'board', 'runner', 'm_iris', 'sky_pano']:
+        im = Image.open(f'{SRC}/{n}.png').convert('RGB'); im.thumbnail((2048 if n == 'sky_pano' else 1280,) * 2); im.save(f'{OUT}/{n}.jpg', quality=90)
+    im = Image.open(f'{SRC}/jar_blue.png').convert('RGB'); im.crop((8, 24, im.width - 8, im.height - 28)).resize((1024, 512)).save(OUT + '/jar_blue.jpg', quality=90)
+    for n, ch in (('apron', 2), ('susuki_a', 2), ('susuki_b', 2), ('hills_far', 1), ('hills_near', 1)):      # 青・緑の地を抜く
+        a = np.asarray(Image.open(f'{SRC}/{n}.png').convert('RGB')).astype(np.float32); o = [c for c in (0, 1, 2) if c != ch]
+        spill = a[..., ch] - np.maximum(a[..., o[0]], a[..., o[1]]); al = np.clip(1 - (spill - 30) / 110, 0, 1); al[spill > 140] = 0
+        a[..., ch] = np.minimum(a[..., ch], np.maximum(a[..., o[0]], a[..., o[1]]) + 6); al3 = np.maximum(al, .02)[..., None]
+        fill = a[al > .98].mean(0); rgb = np.where(al3 > .5, a, a * al3 + fill * (1 - al3))
+        im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al * 255]).astype(np.uint8), 'RGBA'); im.thumbnail((1536 if 'hills' in n else 1024,) * 2); im.save(f'{OUT}/{n}.png')
