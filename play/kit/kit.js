@@ -75,6 +75,7 @@
     document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('[data-track]'); if (!a) return;
         var v = a.getAttribute('data-track').split(':');
+        if (v[0] === 'store') return;   // ストアのボタンは js/analytics.js が数える
         track(v[0] + '_click', { to: v[1] || a.getAttribute('href'), from: root.getAttribute('data-page') || 'top' });
     });
 

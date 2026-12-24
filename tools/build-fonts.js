@@ -23,14 +23,15 @@ const noComment = (s) => s.replace(/('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?
 const jsText = (s) => noComment(s).replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})/gi, (m, a, b) => code(a || b));
 const cssText = (s) => (noComment(s).match(/content:[^;}]+/g) || []).join('').replace(/\\([0-9a-f]{4,6})\s?/gi, (m, h) => code(h));
 const strings = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
-const walk = (d, re) => (fs.existsSync(at(d)) ? fs.readdirSync(at(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`, re) : re.test(e.name) ? [`${d}/${e.name}`] : [])) : []);
+const BATTLE = 'play/dot-battle/app'; // 書き出したバトルの画面は、自分のドット文字のフォントで描く
+const walk = (d, re) => (d !== BATTLE && fs.existsSync(at(d)) ? fs.readdirSync(at(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`, re) : re.test(e.name) ? [`${d}/${e.name}`] : [])) : []);
 
 const top = (l) => l.prefix.slice(1) + (l.prefix && '/') + 'index.html';
 const sitePages = () => C.locales.map((l) => ({ lang: l.code, files: [top(l), ...walk((l.prefix + '/play').slice(1), /\.html$/)].filter((f) => fs.existsSync(at(f))) }));
 
-/* { latin, core, text } をそれぞれ「字 → 最初に見つけたファイル」の表で返す。同じ字は先の組にだけ入る */
+/* { latin, core, text, deck } をそれぞれ「字 → 最初に見つけたファイル」の表で返す。同じ字は先の組にだけ入る */
 function collect() {
-    const set = { latin: new Map(), core: new Map(), text: new Map() }, done = new Set();
+    const set = { latin: new Map(), core: new Map(), text: new Map(), deck: new Map() }, done = new Set();
     const add = (to, chars, from) => { for (const c of chars) if (c >= ' ' && c !== '\x7f' && !done.has(c)) { done.add(c); set[to].set(c, from); } };
     const main = C.defaultLang, pages = sitePages();
     // ページが読み込む js と css の文字列も画面に出る
@@ -56,6 +57,9 @@ function collect() {
     // 3. text：ほかのページとゲームの中の字
     pages.forEach((p) => parts(p.files).map(load).forEach(([f, s]) => add('text', s, f)));
     walk('play', /\.js$/).filter((f) => /\/i18n\/[\w-]+\.js$|\/results\.js$/.test(f)).forEach((f) => add('text', jsText(read(f)), f));
+
+    // 4. deck：体験版で配るデッキの名前（NAME_WEIGHT だけ）。text に入れると、ほかのページの読み込みまで重くなる
+    walk('play', /^decks\.json$/).forEach((f) => add('deck', JSON.parse(read(f)).decks.map((d) => d.ja + d.en).join(''), f));
     return set;
 }
 
@@ -87,9 +91,12 @@ function check() {
         const cover = new Set(list.filter((f) => f.weight === +w).flatMap((f) => [...f.chars]));
         used.forEach(([c, from]) => { if (has.has(c) && !cover.has(c)) (miss[c] = miss[c] || { from, w: [] }).w.push(w); });
     }
+    // デッキの名前は NAME_CSS を読まないページに出るので、deck の組に入っているかを見る
+    const inPage = new Set(list.filter((f) => f.weight === NAME_WEIGHT && !f.url.includes(`-${NAME_WEIGHT}-name`)).flatMap((f) => [...f.chars]));
+    use.deck.forEach((from, c) => { if (has.has(c) && !inPage.has(c)) miss[c] = { from, w: [NAME_WEIGHT] }; });
     const m = Object.entries(miss);
     if (m.length) errors.push(`フォントに入れていない字が ${m.length} 字ある ${again}\n` + m.slice(0, 60).map(([c, x]) => `    ${c} U+${c.codePointAt(0).toString(16)}  太さ ${x.w.join('・')}  ${x.from}`).join('\n'));
-    const none = used.filter(([c, from]) => from !== BASE && !has.has(c) && !/[\p{C}\p{Z}\p{M}]/u.test(c)).map(([c]) => c);
+    const none = [...used, ...use.deck].filter(([c, from]) => from !== BASE && !has.has(c) && !/[\p{C}\p{Z}\p{M}]/u.test(c)).map(([c]) => c);
     if (none.length) notes.push('このフォントに無い字（端末のフォントで出る）: ' + none.join(' '));
     const late = list.filter((f) => f.url.includes('-text.')).flatMap((f) => [...f.chars]).filter((c) => use.core.has(c));
     if (late.length) notes.push(`トップページの字が text に入っている（作り直すと軽くなる）: ${[...new Set(late)].join('')}`);
@@ -136,8 +143,8 @@ async function build() {
     const css = { [CSS]: [], [NAME_CSS]: [] }, keep = new Set();
     for (const w of Object.keys(WEIGHTS)) {
         let sum = 0;
-        for (const [slice, chars] of Object.entries(+w === NAME_WEIGHT ? { ...base, ...names } : base)) {
-            if (!chars.length) continue;
+        for (const [slice, chars] of Object.entries({ ...base, ...names })) {
+            if (!chars.length || (+w !== NAME_WEIGHT && (slice === 'deck' || slice in names))) continue;
             const data = await subset(ttf[w], chars.join(''), { targetFormat: 'woff2', keepFeatures: ['ccmp', 'liga', 'kern', 'mark', 'mkmk'], dropTables: ['vhea', 'vmtx'] });
             const name = `${FILE}-${w}-${slice}.woff2`, v = require('crypto').createHash('sha256').update(data).digest('hex').slice(0, 8);
             fs.writeFileSync(at('fonts/' + name), data); keep.add(name); sum += data.length;

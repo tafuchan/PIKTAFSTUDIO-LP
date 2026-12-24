@@ -13,5 +13,5 @@ module.exports = {
         { code: 'en', prefix: '/en', og: 'en_US', name: 'English', privacy: '/privacy-en.html' }
     ],
     // ゲームの並び順（新しいものを先頭に）
-    games: ['horror-check', 'unsei-2027']
+    games: ['dot-battle', 'horror-check', 'unsei-2027']
 };

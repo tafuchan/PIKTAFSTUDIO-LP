@@ -1,0 +1,37 @@
+/* Dot Card Battle trial: English text */
+(function (root, d) { if (typeof module !== 'undefined' && module.exports) module.exports = d; else root.PK_TEXT = d; })(this, {
+    name: 'Dot Card Battle: Free Trial', trial: 'Free Trial',
+    headline: '20 random cards.<br>One battle.',
+    rules: [
+        'You are dealt a 20-card deck from a pool of 8,192 cards',
+        'Drag a card up to play it. Drag a unit onto an enemy to attack',
+        'Bring your opponent’s 20 life down to 0 to win'
+    ],
+    note: 'Free, no sign-up. This game has sound. The first load is about 5 MB.',
+    start: 'Deal my 20 cards', startSame: 'Play the same 20 cards',
+    sameNote: 'Same 20 cards and same opponent as your friend.',
+    sameOld: 'The cards have been updated since this link was made, so here is a fresh deck instead.',
+    dealing: 'Dealing 20 cards…', slow: 'Still loading. Thanks for waiting…',
+    yourDeck: 'Your 20 cards', go: 'Start the battle', vsCpu: 'Opponent: Computer', cpu: 'Computer', you: 'You',
+    vsHuman: 'Start to look for someone playing right now', searching: 'Looking for an opponent… {n}s', searchCpu: 'Play the computer now',
+    nobody: 'Nobody else is here right now, so you will play the computer.',
+    full: 'Today’s player matches are full, so you will play the computer.',
+    hintPlay: 'Drag a card up to play it', hintPlaySub: 'Glowing cards can be played now. Tap a card to read it',
+    hintAttack: 'Drag a unit onto an enemy to attack', hintAttackSub: 'Take the leader at the top left down to 0 life to win',
+    hintEnd: 'Nothing left to do? Press End turn', hintEndSub: 'You get one more mana every turn',
+    hintOk: 'Got it',
+    quitTitle: 'Leave this battle?', quitHuman: 'Leaving counts as a loss. Leave anyway?', resume: 'Return to your battle', resumeNote: 'You have a battle in progress.', quitYes: 'Leave', quitNo: 'Keep playing', stuck: 'This battle got stuck. Please start again with new cards',
+    win: 'You win!', lose: 'You lose…', draw: 'Draw', rounds: 'Finished in {n} turns', overLeft: 'Your opponent left', left: 'Your life {me} / Opponent {foe}',
+    appTitle: 'Keep playing in the app', appText: 'Collect 8,192 cards and battle with a deck of your own.',
+    again: 'Play again with 20 new cards', share: 'Post result', invite: 'Challenge a friend', copied: 'Copied',
+    code: 'Copy deck code', codeNote: 'You can load it in the app’s deck builder. Only cards you have collected there can be used.',
+    shareWin: 'I won with 20 random cards: “{deck}”!\nYou can play the same cards against the same opponent.\n#DotGacha #DotCardBattle',
+    shareLose: 'I lost with 20 random cards: “{deck}”.\nSame cards, same opponent. Can you win?\n#DotGacha #DotCardBattle',
+    shareWinHuman: 'I beat a random player with 20 random cards: “{deck}”!\n#DotGacha #DotCardBattle',
+    shareLoseHuman: 'I lost to a random player with 20 random cards: “{deck}”.\n#DotGacha #DotCardBattle',
+    shareDraw: 'I got a draw with 20 random cards: “{deck}”. Can you win?\nSame deck, same opponent.\n#DotGacha #DotCardBattle',
+    shareDrawHuman: 'I got a draw against a random player with 20 random cards: “{deck}”.\n#DotGacha #DotCardBattle',
+    inviteText: 'Can you win with these 20 cards? Same deck, same opponent.',
+    loadError: 'Could not load the game. Please check your connection and try again.', reload: 'Reload',
+    frameTitle: 'Dot Card Battle match', magic: 'Magic', rune: 'Rune', stadium: 'Stadium', weapon: 'Weapon'
+});

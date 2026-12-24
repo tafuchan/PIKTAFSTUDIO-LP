@@ -18,7 +18,7 @@ module.exports = {
         langTip: 'このページは日本語でも見られます', close: '閉じる', skip: '本文へ進む',
         aboutGame: 'どんなゲーム？', howto: '遊び方', results: '結果の種類', faq: 'よくある質問',
         screenAlt: '「{title}」のゲーム画面', thisPerson: 'この人は…',
-        genre: { horror: 'ホラー', escape: '3D脱出', quiz: '診断' },
+        genre: { horror: 'ホラー', escape: '3D脱出', quiz: '診断', card: 'カードゲーム' },
         nfTitle: 'ページが見つかりません', nfText: '移動したか、なくなったようです。かわりに、こちらはいかがですか。'
     },
     en: {
@@ -39,7 +39,7 @@ module.exports = {
         langTip: 'This page is also available in English', close: 'Close', skip: 'Skip to content',
         aboutGame: 'What kind of game is it?', howto: 'How to play', results: 'Possible results', faq: 'Questions',
         screenAlt: 'Screenshot of {title}', thisPerson: 'This player is...',
-        genre: { horror: 'Horror', escape: '3D escape', quiz: 'Quiz' },
+        genre: { horror: 'Horror', escape: '3D escape', quiz: 'Quiz', card: 'Card game' },
         nfTitle: 'Page not found', nfText: 'It may have moved or been removed. How about one of these instead?'
     }
 };

@@ -4,10 +4,11 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), C = require('../site/config.js');
 const errs = [], bad = (f, m) => errs.push(`${f}: ${m}`);
+const BATTLE = 'play/dot-battle/app'; // ドットガチャのリポジトリから書き出したバトルの画面。ページとしては調べず、書き出したままかだけを 7. で調べる
 const exists = (u) => { const f = path.join(ROOT, decodeURIComponent(u)); return fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html'))); };
 const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => {
     const p = path.join(d, e.name);
-    if (e.isDirectory()) return ['node_modules', '.git', 'gift-intelligence', 'tools', 'site', 'src'].includes(e.name) ? [] : walk(p);
+    if (e.isDirectory()) return ['node_modules', '.git', 'gift-intelligence', 'tools', 'site', 'src'].includes(e.name) || p === BATTLE ? [] : walk(p);
     return e.name.endsWith('.html') ? [p] : [];
 });
 const pages = walk('.'), html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(path.join(ROOT, p), 'utf8')]));
@@ -61,6 +62,13 @@ walk('.').concat(['play', 'css', 'js']).forEach((p) => { if (/(^|\/)_(?!config)/
 // 6. 自前のフォントに入っていない字（あると、その字だけ別の書体になる）
 try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-fonts.js'), '--check'], { stdio: 'pipe' }); }
 catch (e) { bad('css/fonts.css', '字が足りない。node tools/build-fonts.js を実行する\n' + String(e.stdout || '') + String(e.stderr || '')); }
+
+// 7. ドットカードバトル体験版の、書き出したバトルの画面と配るデッキ
+for (const [f, tool] of [[BATTLE, 'build-dot-battle.mjs'], ['play/dot-battle/decks.json', 'build-dot-battle-decks.mjs']]) {
+    if (!fs.existsSync(path.join(ROOT, f))) continue;
+    try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, tool), '--check'], { stdio: 'pipe' }); }
+    catch (e) { bad(f, String(e.stderr || e).trim()); }
+}
 
 console.log(`${pages.length} ページ（うち site/ から ${mine.length}）を点検`);
 if (errs.length) { console.error(errs.length + ' 件の問題\n  ' + errs.join('\n  ')); process.exit(1); }

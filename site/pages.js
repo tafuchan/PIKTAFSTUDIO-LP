@@ -53,7 +53,7 @@ function game(games, g, lang) {
     const ld = [{ '@context': 'https://schema.org', '@graph': [
         { '@type': g.genre === 'quiz' ? 'WebApplication' : ['VideoGame', 'WebApplication'], name: m.title, url: abs(lang, dir), description: m.seoDesc,
           image: C.url + og(g, lang, 'main'), inLanguage: lang, applicationCategory: g.genre === 'quiz' ? 'EntertainmentApplication' : 'GameApplication', operatingSystem: 'Any',
-          ...(g.webgl ? { browserRequirements: 'Requires WebGL' } : {}), ...(g.genre === 'quiz' ? {} : { gamePlatform: 'Web browser', playMode: 'https://schema.org/SinglePlayer', genre: g.schemaGenre }),
+          ...(g.webgl ? { browserRequirements: 'Requires WebGL' } : {}), ...(g.genre === 'quiz' ? {} : { gamePlatform: 'Web browser', playMode: g.online ? ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'] : 'https://schema.org/SinglePlayer', genre: g.schemaGenre }),
           isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: lang === 'ja' ? 'JPY' : 'USD' }, datePublished: g.released, publisher: { '@type': 'Organization', name: C.name, url: C.url + '/' } },
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ui.navGames, item: abs(lang, '/') }, { '@type': 'ListItem', position: 2, name: m.title }] }] }];
     return page({

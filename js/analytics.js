@@ -214,9 +214,12 @@
         var store = href.indexOf('play.google.com') > -1 ? 'google_play'
             : href.indexOf('apps.apple.com') > -1 ? 'app_store' : '';
         if (!store) return;
+        // data-track="store:<アプリ>-<OS>" があれば、どのページから押されてもそのアプリとして数える
+        var mark = /^store:([a-z]+)-/.exec(a.getAttribute('data-track') || '');
         gtag('event', 'store_click', {
             store: store,
-            app: currentApp(),
+            app: mark ? mark[1] : currentApp(),
+            from: document.documentElement.getAttribute('data-page') || currentApp(),
             link_url: href
         });
     }, true);

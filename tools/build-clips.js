@@ -6,6 +6,7 @@
    ゲームを足すとき: 下の CLIPS に { langs, view, scale, crop, css, record } を1つ足す。
      langs  絵の中に文字があるゲームだけ書く（ja は clip.*、ほかは clip-<言語>.*）
      view   撮るときの画面の大きさ。scale をかけて（crop があればその範囲だけ切り出して）540x720 になるようにする
+     prepare ページを開く前にすること（省ける）
      record 録り方。g.open で開く → g.freeze で時計を止める → g.roll で1コマずつ進めながら撮る → g.startAt で1コマ目を選ぶ */
 const fs = require('fs');
 const os = require('os');
@@ -17,6 +18,28 @@ const ROOT = path.join(__dirname, '..');
 const FPS = 15, W = 540, H = 720, MAX_MP4 = 350, MAX_JPG = 60; // 上限は KB
 
 const CLIPS = {
+    // 20枚が配られて、めくれる → 別の20枚。カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
+    'dot-battle': {
+        langs: ['ja', 'en'], view: [360, 480], scale: 1.5,
+        css: `.scr-title,.deal-head,.deal-foot{display:none!important}
+            .scr-deal{padding:12px!important}.deal-grid{width:100%!important;gap:7px!important;padding-top:10px!important}`,
+        async prepare(page) { await (await import(path.join(process.env.DOTGACHA_DIR || path.join(ROOT, '../dotgacha'), 'tools/card_battle/battle-screen.mjs'))).routeOutside(page); },
+        // 配られるデッキを決めておく（自分・相手・並びの順に3つずつ使う）
+        init: () => { const q = [0, 1, 1, 366, 1, 1, 264, 1, 1]; crypto.getRandomValues = (a) => { a[0] = q.length ? q.shift() : 1; return a; }; },
+        async record(g) {
+            await g.open('#frame', () => document.querySelector('#btn-start'));
+            const opened = () => !document.querySelector('#btn-go').disabled && [...document.querySelectorAll('#deal-grid img')].every((i) => i.complete && i.naturalWidth);
+            await g.page.evaluate(() => document.querySelector('#btn-start').click());   // 1回目は読み込みのため（撮らない）
+            await g.page.waitForFunction(opened, null, { timeout: 60000 });
+            await g.freeze();
+            for (let k = 0; k < 2; k++) {
+                await g.page.evaluate(() => document.querySelector('#btn-again').click());
+                await g.rollUntil(opened); await g.roll(22);
+            }
+            g.startAt(38);
+        }
+    },
+
     // ケイビインが廊下の奥から迫ってくる。横長（PC）の画面の、まんなかだけを使う（人が大きく映り、まわりの暗い所が入らない）
     'horror-check': {
         gl: true, view: [960, 720], scale: 1.5, crop: [300, 120, 360, 480], eq: 'gamma=1.25',
@@ -158,7 +181,7 @@ const ONLY = (sel) => {
 /* ---------- 録る ---------- */
 
 function serve() {
-    const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+    const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.json': 'application/json' };
     const server = http.createServer((req, res) => {
         let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
         if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
@@ -177,6 +200,7 @@ async function record(browser, base, slug, lang) {
     await ctx.addInitScript(CLOCK);
     if (c.init) await ctx.addInitScript(c.init);
     const page = await ctx.newPage();
+    if (c.prepare) await c.prepare(page);
     page.on('pageerror', (e) => { console.error(slug, 'ページのエラー:', e.message); process.exitCode = 1; });
 
     let shots = [];
