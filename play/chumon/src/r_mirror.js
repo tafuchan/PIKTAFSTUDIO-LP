@@ -43,7 +43,7 @@ export default {
         A.push({ nodes: [N.mirror_brush], near: V(-.82, 4.42, 1.04), r: .30, off: () => F.held || F.gone || F.hair >= 4, stop: mirrorStop, use: () => take() });
         A.push({ nodes: [mir, N.mirror_frame_glass], near: c, r: .62, off: () => F.held || F.gone || F.hair >= 4, stop: mirrorStop, face: true, use: () => take() });
         A.push({ nodes: [N.mirror_mat], near: V(.6, 4.56, .02), r: .5, off: () => F.mud >= F.need, stop: () => ({ x: .5, z: -3.95, yaw: -.05, pitch: -1.02, eye: 1.52 }), face: true, use: () => scrub() });
-        A.push({ nodes: [N.mirror_note], stop: () => ({ x: .6, z: -4.42, yaw: 0, pitch: -.02, eye: 1.55 }), face: true, off: () => F.open, use: () => { app.ui.read('お客さまがた、ここで髪をきちんとして、それからはきものの泥を落してください。'); if (!F.read) { F.read = true; app.ui.line('mirror.front_read', { wait: 900 }); } } });
+        A.push({ nodes: [N.mirror_note], stop: () => ({ x: .6, z: -4.42, yaw: 0, pitch: -.02, eye: 1.55 }), face: true, off: () => F.open, use: () => { if (F.ask) return F.ask(); app.ui.read('お客さまがた、ここで髪をきちんとして、それからはきものの泥を落してください。'); if (!F.read) { F.read = true; app.ui.line('mirror.front_read', { wait: 900 }); } } });
         A.push(T.front, T.back);
     },
     enter(a) { room.arrive(); const g = app.gent; g.emote({ smile: 1 }); g.hatOff = null; app.audio.space(.35, .22); app.audio.set('wind', .02, 240); app.audio.musicVol(.42, 1); }, shut: () => room.shut(),
@@ -53,7 +53,7 @@ export default {
     demo: () => !!F.demo, canTurn: () => F.called, greet() { if (F.demo || F.gone && !F.open) return; const g = app.gent; g.look = eye; g.faceTo(app.me.x, app.me.z); g.say(.6); app.audio.voice('C', 'ささ'); glad(); },
     goal() {
         const A = app.targets;
-        if (F.held) return { label: 'do_hair', m: 'down', n: F.hair, of: 4 }; if (F.scrub) return { label: 'do_mud', m: 'side', n: F.mud, of: F.need };
+        if (F.ask) return { label: 'see', at: V(.6, 5.14, 1.50), t: A[3] }; if (F.held) return { label: 'do_hair', m: 'down', n: F.hair, of: 4 }; if (F.scrub) return { label: 'do_mud', m: 'side', n: F.mud, of: F.need };
         if (F.moving) return null; if (F.called) return { label: 'door', at: V(.72, 5.15, 1.02), t: A[4] }; if (F.gone) return null;
         if (F.hair < 4) return { label: 'hair', at: V(-.80, 4.45, 1.12), t: A[0] }; if (F.mud < F.need) return { label: 'mud', at: V(.6, 4.56, .03), t: A[2] }; return null;
     },
@@ -83,7 +83,7 @@ const praise = () => { app.purr = Math.min(.5, (app.purr || 0) + .05); };
 
 /* ブラシ */
 function take() {
-    if (F.held || F.gone) return; F.held = true; F.stroke = { x: .055, y: -.055, r: .35 }; const b = N.mirror_brush; hand = b; app.audio.wood(.6);
+    if (F.ask) return F.ask(); if (F.held || F.gone) return; F.held = true; F.stroke = { x: .055, y: -.055, r: .35 }; const b = N.mirror_brush; hand = b; app.audio.wood(.6);
     const w = b.getWorldPosition(new THREE.Vector3()); app.camera.updateMatrixWorld(); app.camera.attach(b); b.renderOrder = 40; F.scale = b.scale.x; const from = { p: b.position.clone(), q: b.quaternion.clone() }; const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(1.15, .15, -.35, 'YXZ'));
     F.moving = true; app.anim(.5, (k) => { b.position.lerpVectors(from.p, new THREE.Vector3(.055, -.075, -.34), k); b.scale.setScalar(F.scale * (1 - .45 * k)); b.quaternion.slerpQuaternions(from.q, q, k); }, () => { b.rotation.reorder('YXZ'); F.moving = false; });
     let run = 0; const pass = () => {
@@ -109,7 +109,7 @@ function back() {
 }
 /* 泥 */
 function scrub() {
-    if (F.scrub || F.mud >= F.need) return; F.scrub = true; F.inv = (F.inv || 0) + 1; app.gent.ik.R = null; app.gent.extra = null; app.follow = null; let run = 0; const pass = () => { if (F.mud >= F.need) return; run = 0; F.mud++; praise(); if (F.mud % 3 === 0) glad(); app.audio.clod(); clods(); navigator.vibrate && navigator.vibrate(12); if (F.mud === F.need) app.grab(); if (F.mud === F.need) app.wait(.45).then(() => { app.free(); if (F.scrub) app.release(); ready(); check(); }); };
+    if (F.ask) return F.ask(); if (F.scrub || F.mud >= F.need) return; F.scrub = true; F.inv = (F.inv || 0) + 1; app.gent.ik.R = null; app.gent.extra = null; app.follow = null; let run = 0; const pass = () => { if (F.mud >= F.need) return; run = 0; F.mud++; praise(); if (F.mud % 3 === 0) glad(); app.audio.clod(); clods(); navigator.vibrate && navigator.vibrate(12); if (F.mud === F.need) app.grab(); if (F.mud === F.need) app.wait(.45).then(() => { app.free(); if (F.scrub) app.release(); ready(); check(); }); };
     const tapStroke = () => { F.sv = 380; const s = F.mud % 2 ? 1 : -1; app.anim(.25, (k) => { app.me.roll = s * .025 * Math.sin(k * Math.PI); }); pass(); };
     app.hold({
         move(dx, dy) { const d = Math.hypot(dx, dy); F.sv = Math.min(420, d * 26 + (F.sv || 0) * .5); app.me.roll = app.damp(app.me.roll, THREE.MathUtils.clamp(-dx * .0016, -.03, .03), 12, .016); run += d; if (run > 95) pass(); },
@@ -142,9 +142,9 @@ const swing = (d, to, sec) => sw(app, d, to, sec);
 const eye = () => app.camera.position, later = (s) => app.wait(s);
 let gladT = 0; function glad() { const g = app.gent, my = ++gladT; g.emote({ joy: 1 }); g.extra = (add, t) => add('head', Math.sin(t * 9) * .05); setTimeout(() => { if (my === gladT) { g.emote({ smile: 1 }); g.extra = null; } }, 900); }
 async function demoHair() {
-    const g = app.gent, V = (x, y, z) => new THREE.Vector3(x, z, -y); F.demo = 1; F.moving = false; const him = (h = 1.30, side = 0) => () => new THREE.Vector3(g.x + side, h, g.z); app.follow = him(1.25, -.12);
+    const g = app.gent, V = (x, y, z) => new THREE.Vector3(x, z, -y); F.moving = false; const him = (h = 1.30, side = 0) => () => new THREE.Vector3(g.x + side, h, g.z); app.follow = him(1.25, -.12);
     // 貼り紙を読んで、ふり返って感心する
-    g.look = V(.6, 5.2, 1.54); await later(.7); await Promise.race([g.faceTo(app.me.x, app.me.z), later(1.2)]); g.look = eye; g.emote({ joy: 1 }); g.set({ armL: [-.5, 0, .1], foreL: [-1.3, .5, 0] }); g.say(1.7); app.ui.line('mirror.front_read'); await later(1.5); g.set({}); g.emote({ smile: 1 }); g.look = null;
+    g.look = V(.6, 5.2, 1.54); F.demo = 0; await new Promise((r) => { F.ask = () => { F.ask = null; r(); }; later(6).then(() => F.ask && F.ask()); }); F.demo = 1; app.ui.read('お客さまがた、ここで髪をきちんとして、それからはきものの泥を落してください。'); await Promise.race([g.faceTo(app.me.x, app.me.z), later(1.2)]); g.look = eye; g.emote({ joy: 1 }); g.set({ armL: [-.5, 0, .1], foreL: [-1.3, .5, 0] }); g.say(1.7); app.ui.line('mirror.front_read'); await later(.9); g.set({}); g.emote({ smile: 1 }); g.look = null;
     // 鏡の前で髪をとかす
     const c = mir.position, n = new THREE.Vector3(.7071, 0, .7071), sx = c.x + n.x * .74, sz = c.z + n.z * .74; app.follow = him(1.45, -.10); await g.walkTo(sx, -sz, Math.atan2(-n.x, -n.z)); g.look = () => c; await later(.35);
     const hat = () => g.world('hat').add(new THREE.Vector3(0, .06, 0)); g.ik.L = { at: () => g.bone.head.localToWorld(new THREE.Vector3(.20, .24, .06)) }; await later(.55); g.hatOff = 'handL'; g.grip = { L: .8 }; app.audio.puff(900, .8, .16, .05); await later(.25); g.ik.L = { at: () => g.root.localToWorld(new THREE.Vector3(.27, 1.02, .34)), out: 1 }; await later(.5);
@@ -155,7 +155,7 @@ async function demoHair() {
     g.ik.R = { at: () => b.localToWorld(grip.clone()), out: 1, down: -.5, back: -.2, palm: .085 }; await later(.55); g.grip = { R: 1, L: .8 }; await later(.2); app.audio.wood(.5); await new Promise((r) => app.anim(.7, (k) => { w = k; }, r)); g.emote({ joy: .7, smile: .3 });
     for (let i = 0; i < 2; i++) { g.extra = (add) => add('head', .04, 0, -.10 * Math.sin(q * Math.PI)); app.audio.puff(3000, .7, .42, .07, { when: .1, att: .1, pan: -.2 }); await new Promise((r) => app.anim(.62, (k) => { q = k; }, r)); await new Promise((r) => app.anim(.34, (k) => { q = 1 - k; }, r)); }
     g.extra = null; await new Promise((r) => app.anim(.75, (k) => { w = 1 - k; }, r)); g.after = null; b.position.copy(F.home.p); b.quaternion.copy(F.home.q); app.audio.wood(.8); g.grip = null; g.ik.R = null;
-    g.ik.L = { at: () => g.bone.head.localToWorld(new THREE.Vector3(.17, .27, .05)) }; await later(.35); g.hatOff = null; await later(.45); g.ik.L = null; g.emote({ joy: 1 }); await later(.3); app.wait(.7).then(() => { F.demo = 0; }); await invite();
+    g.ik.L = { at: () => g.bone.head.localToWorld(new THREE.Vector3(.17, .27, .05)) }; await later(.35); g.hatOff = null; await later(.45); g.ik.L = null; g.emote({ joy: 1 }); app.wait(.4).then(() => { F.demo = 0; }); await invite();
 }
 async function demoMat() {
     const g = app.gent; F.demo = 2; F.shown = true; F.inv = (F.inv || 0) + 1; const him = (h = 1.30) => () => new THREE.Vector3(g.x, h, g.z); g.ik.R = null; g.extra = null; const wide = app.w > app.h, spot = { x: -.15, z: wide ? -2.45 : -2.95, eye: 1.57 }; app.me.glide({ ...spot, ...app.me.lookAt.call(spot, V(.6, 4.5, wide ? .35 : .60)) }, .9);
