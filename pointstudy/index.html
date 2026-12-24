@@ -16,7 +16,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -67,17 +67,6 @@
             border-radius: 999px;
             font-size: 0.8rem;
             color: var(--color-text-light);
-        }
-        .app-status {
-            display: inline-block;
-            padding: 6px 14px;
-            background: var(--color-primary);
-            color: #fff;
-            border-radius: 999px;
-            font-family: var(--font-pixel);
-            font-size: 0.7rem;
-            letter-spacing: 0.05em;
-            margin-bottom: 16px;
         }
         .feature-grid {
             display: grid;

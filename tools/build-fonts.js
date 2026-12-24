@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* フォント「M PLUS Rounded 1c」を、サイトで使う字だけの小さなファイルに切り分ける（fonts/ と css/fonts.css、css/fonts-names.css を書き出す）
+   css の中身が変わるとページに書く版（?v=）も変わるので、最後に build-site.js も動かす
    使い方: 文言やゲームを足したら、build-site.js のあとに  node tools/build-fonts.js（初回だけ tools で npm install）
            node tools/build-fonts.js --check   足りない字がないかだけ調べる（npm install はいらない） */
 const fs = require('fs'), path = require('path');
@@ -156,6 +157,7 @@ async function build() {
     fs.readdirSync(at('fonts')).filter((f) => f.endsWith('.woff2') && !keep.has(f)).forEach((f) => fs.unlinkSync(at('fonts/' + f)));
     for (const [f, rules] of Object.entries(css)) fs.writeFileSync(at(f), `/* node tools/build-fonts.js が書き出したもの（直接編集しない）。フォントのライセンスは /fonts/OFL.txt */\n${rules.join('\n')}\n`);
     fs.writeFileSync(at(GLYPHS), `# このフォントが持っている字の一覧（build-fonts.js --check が使う。ページからは読まない）\n${toRange(has)}\n`);
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-site.js')], { stdio: 'inherit' });
 }
 
 function report() {

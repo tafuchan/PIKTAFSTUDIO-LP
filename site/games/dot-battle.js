@@ -1,6 +1,15 @@
 /* ドットカードバトル 体験版：一覧に出す情報と、ページの中身。
    対戦の画面そのものは play/dot-battle/app/（tools/build-dot-battle.mjs がアプリのリポジトリから書き出す） */
 // 人との対戦のサーバー。空のあいだは、いつもコンピューターが相手（online.js も読み込まない）
+/* アドレスを入れるときは、同時に privacy.html・privacy-en.html・privacy-fr.html の「7」の一覧へ次の2つを足す（足りないと tools/check-site.js が止める）。
+   載せる前に、対戦の記録とIPアドレスをサーバーがどれだけの間持つかを確かめて書き足す（今のコードでは、対戦の期限は2時間）
+   「4」の保存の項目にも足す：対戦へ戻るための一時的な番号を、ブラウザの sessionStorage に持つ（タブを閉じると消える。online.js の remember）
+   日 対戦サーバー: ドットカードバトル体験版で、人と対戦するためのサーバー（Cloudflare 上で当方が運営）。始めるときと対戦中に、対戦の操作、その対戦のためだけの一時的な番号、IPアドレス等の通信情報が送信されます。名前やメールアドレスは送信しません
+      Cloudflare Turnstile: 人による操作かどうかの確認。必要なときだけ読み込まれ、IPアドレスやブラウザの情報が Cloudflare に送信されます
+   英 Match server: used in the Dot Card Battle trial to play against another person (run by us on Cloudflare). When you start and during the match, your moves, a temporary number for that match and connection data including your IP address are sent to it. No name or email address is sent
+      Cloudflare Turnstile: checks that a person is playing. It loads only when needed and sends your IP address and browser information to Cloudflare
+   仏 Serveur de combat : sert, dans la version d'essai de Dot Card Battle, à jouer contre une autre personne (serveur que nous exploitons chez Cloudflare). Au lancement et pendant le combat, vos actions, un numéro temporaire propre à ce combat et des données de connexion, dont votre adresse IP, lui sont transmis. Ni nom ni adresse e-mail ne sont transmis
+      Cloudflare Turnstile : vérifie qu'une personne est bien aux commandes. Il n'est chargé qu'en cas de besoin et transmet votre adresse IP et des informations sur votre navigateur à Cloudflare */
 const SERVER = '';
 const DECKS = require('../../play/dot-battle/decks.json').decks.length;
 const APP = require('../apps.js').find((a) => a.id === 'dotgacha');

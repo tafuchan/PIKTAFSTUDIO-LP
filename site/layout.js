@@ -7,6 +7,9 @@ const loc = (code) => C.locales.find((l) => l.code === code);
 const abs = (lang, path) => C.url + loc(lang).prefix + path;
 const strip = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '');
 const ph = (s, lang) => phrase(s, lang, esc);   // 文節で折り返す文（class="ph" と組で使う）
+// css と js の名前に付ける版。中身が変わると名前も変わるので、前に見た人の古い写しと新しいページが混ざらない
+const ver = (u) => require('crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', u))).digest('hex').slice(0, 8);
+const versioned = (html) => html.replace(/ (href|src)="(\/[^"?]+\.(?:css|js))"/g, (m, a, u) => ` ${a}="${u}?v=${ver(u)}"`);
 const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 /* p = { lang, path, langs, title, desc, ogTitle, ogDesc, ogImage, canonical, noCanonical, alternates, css, cover, ld, robots, page, head, body, end, scripts } */
@@ -45,7 +48,7 @@ function page(p) {
         ...(p.head || []),
         ...(p.ld || []).map(jsonld)
     ].filter(Boolean).map((x) => '    ' + x).join('\n');
-    return `<!DOCTYPE html>
+    return versioned(`<!DOCTYPE html>
 <html lang="${p.lang}" data-prefix="${l.prefix}" data-page="${p.page}">
 <head>
 ${head}
@@ -58,7 +61,7 @@ ${p.end || `    <div class="end end-slim">${footer(p.lang)}</div>`}
 ${(p.scripts || []).map((s) => '    ' + s).join('\n')}
 </body>
 </html>
-`;
+`);
 }
 
 function header(p, others) {
@@ -137,10 +140,10 @@ function appItem(a, lang) {
     return `<li class="app">${link(icon(a), ' tabindex="-1" aria-hidden="true"')}<div><h3>${link(esc(t.name))}</h3><p class="ph">${ph(t.desc, lang)}</p>
                 <div class="os">${a.os.map((o) => `<a class="pill" href="${store[o](a, lang)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} ${o}" data-track="store:${a.id}-${o.toLowerCase()}">${o}</a>`).join('')}</div></div></li>`;
 }
-/* ゲームの下の棚にまぜるアプリのカード（棚の形はゲームと同じ） */
+/* ゲームの下の棚にまぜるアプリのカード（棚の形はゲームと同じ）。紹介ページがない言語ではストアへ直接行く。Android の人の行き先は data-android（kit.js が差し替える） */
 function appCard(a, lang) {
     const t = a[lang], ui = UI[lang], url = a.url[lang], os = a.os[0];
-    return `<li><a class="gc gc-app" href="${url || store[os](a, lang)}"${url ? '' : ' target="_blank" rel="noopener"'} style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:${a.id}">
+    return `<li><a class="gc gc-app" href="${url || store[os](a, lang)}"${url ? '' : ` target="_blank" rel="noopener"${a.os.includes('Android') ? ` data-android="${store.Android(a, lang)}"` : ''}`} style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:${a.id}">
                 <span class="gc-screen">${icon(a)}</span>
                 <span class="gc-panel"><h3 class="gc-title ph">${ph(t.name, lang)}</h3>
                 <span class="gc-meta"><span class="gc-genre">${ui.app}</span><span>${a.os.join(' / ')}</span></span>
@@ -157,4 +160,4 @@ function more(games, lang, slug, appId) {
         <div class="follow-bar"><p class="ph">${ph(ui.followTitle, lang)}</p><a class="pill pill-x" href="${followUrl}" target="_blank" rel="noopener" data-track="follow:x">${ui.followBtn}</a></div>
     </section>`;
 }
-module.exports = { C, UI, APPS, esc, ph, fill, loc, abs, page, footer, shelf, gameCard, appItem, icon, more, screen, followUrl };
+module.exports = { C, UI, APPS, ver, esc, ph, fill, loc, abs, page, header, footer, shelf, gameCard, appItem, icon, more, screen, followUrl };

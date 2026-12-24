@@ -2,13 +2,13 @@
 .play-wrap { padding-top: 28px; padding-bottom: 10px; max-width: 620px; }
 .game-panel { background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; }
 .game-head {
-    text-align: center; color: #fff; padding: 26px 20px 24px;
+    text-align: center; color: var(--dark); padding: 26px 20px 24px;
     background: linear-gradient(135deg, #FF5C93 0%, #FF8A3C 100%);
 }
-.game-kicker { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.1em; opacity: 0.95; }
+.game-kicker { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.1em; }
 .game-h1 { font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 800; line-height: 1.3; }
 .game-h1 .year { font-size: 1.35em; letter-spacing: 0.02em; }
-.game-sub { font-weight: 700; font-size: clamp(0.85rem, 4vw, 1rem); opacity: 0.95; }
+.game-sub { font-weight: 700; font-size: clamp(0.85rem, 4vw, 1rem); }
 .screen { padding: 22px; }
 :lang(en) .game-kicker { letter-spacing: 0.03em; }
 :lang(en) .game-h1 { font-size: clamp(1.4rem, 7vw, 2.3rem); }

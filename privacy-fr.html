@@ -16,7 +16,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -27,11 +27,11 @@
     <!-- Navigation -->
     <nav class="nav">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo">PIKTAF<span>STUDIO</span></a>
+            <a href="/en/" class="nav-logo">PIKTAF<span>STUDIO</span></a>
             <ul class="nav-links">
-                <li><a href="index.html#apps">Apps</a></li>
-                <li><a href="index.html#about">About</a></li>
-                <li><a href="index.html#contact">Contact</a></li>
+                <li><a href="/en/#apps">Apps</a></li>
+                <li><a href="/en/#about">About</a></li>
+                <li><a href="/en/#contact">Contact</a></li>
             </ul>
             <div class="nav-meta">
                 <button class="theme-toggle" type="button" aria-label="Changer de thème" aria-pressed="false" title="Passer en mode sombre">
@@ -47,7 +47,7 @@
             <div class="legal-header">
                 <p class="legal-label">Website Privacy Policy</p>
                 <h1 class="legal-title">Politique de confidentialité du site</h1>
-                <p class="legal-updated">En vigueur : 20 août 2026 · Dernière mise à jour : 2 septembre 2026</p>
+                <p class="legal-updated">En vigueur : 20 août 2026 · Dernière mise à jour : 24 décembre 2026</p>
                 <p class="legal-langs"><a href="privacy.html">日本語</a> · <a href="privacy-en.html">English</a> · Français</p>
             </div>
 
@@ -76,18 +76,20 @@
                     <li>la provenance (site ou moteur de recherche d'origine) ;</li>
                     <li>le type de navigateur, le système d'exploitation, la taille d'écran et la langue ;</li>
                     <li>une localisation approximative (pays et ville) déduite de l'adresse IP ;</li>
-                    <li>les clics sur les liens vers les magasins d'applications.</li>
+                    <li>les clics sur les liens vers les magasins d'applications ;</li>
+                    <li>l'utilisation des jeux : parties commencées, abandonnées ou rejouées, type de résultat ou score, nombre de tours et issue des combats, erreurs de fonctionnement ;</li>
+                    <li>les clics sur les cartes des jeux et des applications, le changement de langue, le bouton d'abonnement, les boutons de partage ou d'enregistrement d'un résultat et celui qui copie le code d'un deck.</li>
                 </ul>
-                <p>Ces informations sont traitées de manière agrégée. <strong>Nous ne collectons aucune information permettant de vous identifier directement</strong>, telle que votre nom ou votre adresse e-mail. Votre adresse IP est utilisée lors du traitement par Google mais n'est pas conservée dans Google Analytics 4.</p>
+                <p>Ces informations sont traitées de manière agrégée. <strong>Nous ne collectons aucune information permettant de vous identifier directement</strong>, telle que votre nom ou votre adresse e-mail. Le nom et la date d'anniversaire saisis dans le test « 2027 Fortune Quiz » ne sont pas non plus transmis à Google Analytics ni à nous-mêmes (si vous partagez votre résultat, votre nom figure dans le message). Votre adresse IP est utilisée lors du traitement par Google mais n'est pas conservée dans Google Analytics 4.</p>
                 <p>Nous <strong>n'utilisons pas ces données à des fins publicitaires</strong>. Les cookies liés à la publicité sont désactivés en permanence par la configuration du Site.</p>
 
                 <h2>4. Cookies et consentement</h2>
                 <ul>
-                    <li><strong>Visiteurs de l'EEE et du Royaume-Uni</strong> : Google Analytics n'est pas chargé et aucun cookie n'est déposé tant que vous n'avez pas cliqué sur « Accepter ».</li>
+                    <li><strong>Visiteurs de l'EEE, du Royaume-Uni et du reste de l'Europe, d'une partie du Canada et du Brésil, et visiteurs dont la région ne peut pas être déterminée</strong> : Google Analytics n'est pas chargé et aucun cookie n'est déposé tant que vous n'avez pas cliqué sur « Accepter ». La région est déterminée d'après le fuseau horaire réglé sur votre appareil.</li>
                     <li><strong>Visiteurs des autres régions</strong> : Google Analytics est activé par défaut. Vous pouvez le désactiver à tout moment via « Paramètres des cookies » en bas de chaque page.</li>
-                    <li><strong>Préférence de thème (sombre/clair) et choix de consentement</strong> : conservés dans le localStorage de votre navigateur. Ils servent uniquement à l'affichage du Site et ne sont jamais transmis à des tiers.</li>
+                    <li><strong>Préférence de thème (sombre/clair), choix de consentement, indication de ne plus afficher l'avis de langue et données de jeu (progression dans les conseils de la version d'essai de Dot Card Battle, résultats déjà obtenus dans le « 2027 Fortune Quiz »)</strong> : conservés dans le localStorage de votre navigateur. Ces données servent uniquement à l'affichage du Site et ne sont jamais transmises à l'extérieur.</li>
                 </ul>
-                <p>En cas de retrait de votre consentement, nous cessons de charger Google Analytics et supprimons les cookies Google Analytics déjà déposés (ceux commençant par <code>_ga</code>).</p>
+                <p>En cas de retrait de votre consentement, nous cessons de charger Google Analytics et de lui transmettre des données, et supprimons les cookies Google Analytics déjà déposés (ceux commençant par <code>_ga</code>).</p>
 
                 <h2>5. Modifier ou retirer votre consentement</h2>
                 <ul>
@@ -103,8 +105,9 @@
                 <p>Nous ne vendons ni ne communiquons vos informations à des tiers. Toutefois, les services suivants peuvent recevoir des informations du fait de leur utilisation sur le Site :</p>
                 <dl>
                     <div class="dl-row"><dt>Google Analytics</dt><dd>Mesure d'audience (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Règles de confidentialité de Google</a>)</dd></div>
-                    <div class="dl-row"><dt>Google Fonts</dt><dd>Diffusion des polices web. Des données de connexion, dont votre adresse IP, sont transmises à Google lors du chargement des polices</dd></div>
+                    <div class="dl-row"><dt>Google Fonts</dt><dd>Diffusion des polices web (uniquement sur certaines pages, comme les pages des applications et la présente page). Des données de connexion, dont votre adresse IP, sont transmises à Google lors du chargement des polices</dd></div>
                     <div class="dl-row"><dt>Cloudflare</dt><dd>Hébergement et diffusion du Site (CDN). Cloudflare, Inc. peut collecter des journaux d'accès à des fins de sécurité et de diffusion (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Politique de confidentialité de Cloudflare</a>)</dd></div>
+                    <div class="dl-row"><dt>assets.dotgacha.com</dt><dd>Diffusion des images des cartes de la version d'essai de Dot Card Battle (serveur que nous exploitons chez Cloudflare). Des données de connexion, dont votre adresse IP, sont transmises à ce serveur lors du chargement des images</dd></div>
                     <div class="dl-row"><dt>Cloudflare Web Analytics</dt><dd>Mesure d'audience sans cookies. Elle agrège les pages vues et les performances de chargement, sans cookies ni données permettant d'identifier une personne</dd></div>
                 </dl>
                 <p>En raison de la nature de ces services, des informations peuvent être transférées et stockées sur des serveurs situés hors de votre pays, notamment aux États-Unis.</p>
@@ -123,7 +126,7 @@
                 <p>Pour toute question relative à la présente politique, contactez piktafstudio@gmail.com.</p>
             </div>
 
-            <a href="index.html" class="legal-back">&laquo; Retour à l'accueil</a>
+            <a href="/en/" class="legal-back">&laquo; Retour à l'accueil</a>
         </div>
     </main>
 

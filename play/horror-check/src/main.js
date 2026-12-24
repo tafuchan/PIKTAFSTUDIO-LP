@@ -29,13 +29,15 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const dbg = new URLSearchParams(location.search);
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ================= 描画の準備 =================
 const canvas = $('stage');
 let renderer;
 try { renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
 catch (e) { // 3Dを出せないブラウザでは、理由を書いて止まる（ページのほかの部分は使える）
-    $('btn-start').disabled = true; document.querySelector('#scr-title .note').textContent = L.noWebgl;
+    $('btn-start').disabled = true; document.querySelector('#scr-title .lead').textContent = L.noWebgl;
+    document.querySelectorAll('#scr-title .rules, #scr-title .note').forEach((n) => n.remove());
     throw e;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -236,7 +238,7 @@ const monster = makeMonster();
 // ================= 状態 =================
 const st = {
     mode: 'title', time: 0, stamina: 100, running: false, yaw: 0, pitch: 0,
-    stats: null, lastTile: '', near: false, wasClose: false, yawHist: [], panicCool: 0
+    stats: null, lastTile: '', near: false, wasClose: false, yawHist: [], panicCool: 0, flick: 1, flickLen: 0
 };
 window.__horror = st; // 動作確認用
 st.info = () => renderer.info.render;
@@ -626,11 +628,10 @@ function updateFx(dt) {
     const md = monsterDist();
     const fear = st.mode === 'play' ? clamp(1 - (md - 2) / 12, 0, 1) : 0;
     $('vignette').style.opacity = String(0.35 + fear * 0.55);
-    // 懐中電灯のちらつき（近いほど不安定に）
-    let f = 1;
-    if (Math.random() < 0.004 + fear * 0.05) st.flick = rand(0.06, 0.25);
-    if (st.flick > 0) { st.flick -= dt; f = Math.random() < 0.5 ? 0.15 : 0.6; }
-    torch.intensity = 60 * f;
+    // 懐中電灯のちらつき（近いほど起きやすい）。激しい点滅にならないよう、1回ずつなめらかに暗くし、次まで0.7秒以上あける
+    st.flick += dt;
+    if (!CALM && st.flick > st.flickLen + 0.7 && Math.random() < 0.004 + fear * 0.05) { st.flick = 0; st.flickLen = rand(0.25, 0.45); }
+    torch.intensity = 60 * (st.flick < st.flickLen ? 1 - 0.6 * Math.sin(Math.PI * st.flick / st.flickLen) : 1);
     $('stamina-bar').style.width = st.stamina + '%';
     $('stamina').classList.toggle('low', !!st.tired);
 }
@@ -643,7 +644,11 @@ function resize() {
     aspect = w / h; camera.aspect = aspect; camera.fov = aspect < 1 ? 80 : 70; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
+// 説明やほかのゲームを見ていて、画面の外にある間は描かない
+let onScreen = true;
+new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; }).observe(canvas);
 function frame(now) {
+    if (!onScreen) { last = now; requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (st.mode === 'title') {
         // タイトルの背景：ゆっくり廊下を見回す
@@ -662,6 +667,7 @@ function frame(now) {
 
 // ================= 画面遷移 =================
 function startGame() {
+    $('frame').classList.add('started'); resize(); $('frame').scrollIntoView({ block: 'start' });   // 言語のお知らせを閉じたあとや、横向きで始めたあとは、高さが変わっている
     audioStart();
     newGame();
     $('scr-title').hidden = true; $('scr-over').hidden = true; $('hud').hidden = false;

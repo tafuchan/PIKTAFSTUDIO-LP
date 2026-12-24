@@ -98,6 +98,7 @@ h1, h2, h3, .lead, .o-lead { word-break: auto-phrase; }
 .lang-tip a { padding: 10px 8px; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; }
 .lang-tip button { width: 44px; height: 44px; font: inherit; font-size: 1.2rem; background: none; border: 0; color: inherit; cursor: pointer; }
 .lang-tip :focus-visible { outline-color: var(--sun); outline-offset: -3px; }
+.lang-tip:not([hidden]) ~ main { --tip: 46px; }   /* 出ている間の高さ。画面いっぱいに出すゲームは、この分だけ低くする */
 
 /* --- ボタン --- */
 .btn {
@@ -146,6 +147,7 @@ h1, h2, h3, .lead, .o-lead { word-break: auto-phrase; }
 }
 .gc-screen { position: relative; flex: none; aspect-ratio: 3 / 4; border-radius: calc(var(--r) - var(--f)); overflow: hidden; background: var(--c); isolation: isolate; }
 .gc-screen > img, .gc-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gc-screen video { clip-path: inset(0 0 1px); }   /* 絵より1px小さくして、動画が出た時刻まで「表示にかかった時間」（LCP）に数えられるのを防ぐ */
 /* 絵の中の文字にかからないよう、カードの上のふちにまたがせる */
 .gc-new { position: absolute; left: 14px; top: -11px; z-index: 1; padding: 1px 10px; border-radius: 99px; background: #fff; color: var(--dark); box-shadow: 0 0 0 3px var(--c); font-weight: 900; font-size: 13px; line-height: 1.7; letter-spacing: 0.03em; }
 .gc-panel { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 9px 5px 1px; min-width: 0; }
@@ -182,7 +184,7 @@ h1, h2, h3, .lead, .o-lead { word-break: auto-phrase; }
     /* 本数が奇数のとき、最後の1枚は横長にして段のあきを出さない */
     .shelf li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .shelf li:last-child:nth-child(odd) .gc { flex-direction: row; }
-    .shelf li:last-child:nth-child(odd) .gc-screen { width: calc(50% - 5px - var(--f)); }
+    .shelf li:last-child:nth-child(odd) .gc-screen { width: calc(50% - 5px - var(--f)); align-self: center; }
     .shelf li:last-child:nth-child(odd) .gc-panel { padding: 10px 6px 1px 15px; gap: 8px; }
     .shelf li:last-child:nth-child(odd) .gc-title { font-size: 20px; }
     .shelf li:last-child:nth-child(odd) .gc-catch { display: block; }
@@ -242,6 +244,9 @@ h1, h2, h3, .lead, .o-lead { word-break: auto-phrase; }
     .many .gc-catch { font-size: 15px; }
 }
 @media (min-width: 1180px) { .shelf.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* JavaScript が止まっているとき、ゲームの上に出す文 */
+.need-js { padding: 12px 8px; font-weight: 700; text-align: center; }
 
 /* --- ゲームの下：ほかのゲームとアプリの棚、フォロー --- */
 .more { margin-top: 40px; }

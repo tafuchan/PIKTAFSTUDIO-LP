@@ -16,7 +16,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -47,7 +47,7 @@
             <div class="legal-header">
                 <p class="legal-label">Website Privacy Policy</p>
                 <h1 class="legal-title">当ウェブサイトのプライバシーポリシー</h1>
-                <p class="legal-updated">制定日: 2026年8月20日　最終更新: 2026年9月2日</p>
+                <p class="legal-updated">制定日: 2026年8月20日　最終更新: 2026年12月24日</p>
                 <p class="legal-langs">日本語 · <a href="privacy-en.html">English</a> · <a href="privacy-fr.html">Français</a></p>
             </div>
 
@@ -77,18 +77,20 @@
                     <li>ブラウザの種類、OS、画面サイズ、言語設定などの端末情報</li>
                     <li>IPアドレスから推定されるおおよその地域（国・都市レベル）</li>
                     <li>アプリストアへのリンクをクリックした回数</li>
+                    <li>ゲームの遊ばれ方（始めたこと、途中でやめたこと、もう一度遊んだこと、結果の種類や点数、対戦のターン数と勝敗、読み込みの失敗などの不具合）</li>
+                    <li>ゲームやアプリのカード、言語の切り替え、フォロー、結果の共有・保存、デッキコードのコピーなどのボタンを押したこと</li>
                 </ul>
-                <p>これらの情報は統計的に処理されるものであり、<strong>氏名・メールアドレスなど、個人を直接特定できる情報は取得しません</strong>。IPアドレスは Google による処理の過程で使用されますが、Google アナリティクス 4 ではログとして保存されません。</p>
+                <p>これらの情報は統計的に処理されるものであり、<strong>氏名・メールアドレスなど、個人を直接特定できる情報は取得しません</strong>。運勢診断に入力された名前と誕生日も、Google アナリティクスや当方には送信されません（結果をシェアすると、名前は投稿文に入ります）。IPアドレスは Google による処理の過程で使用されますが、Google アナリティクス 4 ではログとして保存されません。</p>
                 <p>当方は、取得したデータを<strong>広告目的で利用しません</strong>。広告に関する Cookie の使用は、当サイトの設定により常に無効化しています。</p>
 
                 <h2>4. Cookie の使用と同意</h2>
                 <p>当サイトは、次のとおり Cookie を扱います。</p>
                 <ul>
-                    <li><strong>欧州経済領域（EEA）・英国等からのアクセス</strong>：同意ボタンを押していただくまで、Google アナリティクスを読み込みません。Cookie も作成されません。</li>
+                    <li><strong>欧州経済領域（EEA）・英国などのヨーロッパ、カナダとブラジルの一部からのアクセス、および地域を判定できないアクセス</strong>：同意ボタンを押していただくまで、Google アナリティクスを読み込みません。Cookie も作成されません。地域は、お使いの端末のタイムゾーンの設定で判定します。</li>
                     <li><strong>それ以外の地域からのアクセス</strong>：Google アナリティクスは既定で有効です。ページ下部の「Cookie設定」からいつでも無効にできます。</li>
-                    <li><strong>テーマ設定（ダーク／ライト）および同意の記録</strong>：ブラウザの localStorage に保存されます。これらは当サイトの表示のためだけに使用され、外部へ送信されることはありません。</li>
+                    <li><strong>テーマ設定（ダーク／ライト）、同意の記録、言語の案内をもう出さないための記録、ゲームの記録（ドットカードバトル体験版の操作の案内をどこまで見たか、運勢診断でこれまでに出た結果）</strong>：ブラウザの localStorage に保存されます。これらの記録は当サイトの表示のためだけに使用され、外部へ送信されることはありません。</li>
                 </ul>
-                <p>同意を撤回された場合、当方は Google アナリティクスの読み込みを停止し、すでに保存されている Google アナリティクスの Cookie（<code>_ga</code> で始まるもの）を削除します。</p>
+                <p>同意を撤回された場合、当方は Google アナリティクスの読み込みと情報の送信を停止し、すでに保存されている Google アナリティクスの Cookie（<code>_ga</code> で始まるもの）を削除します。</p>
 
                 <h2>5. 同意の変更・撤回の方法</h2>
                 <ul>
@@ -104,8 +106,9 @@
                 <p>当方は、取得した情報を第三者に販売・提供しません。ただし、次のサービスの利用に伴い、当該事業者が情報を取得することがあります。</p>
                 <dl>
                     <div class="dl-row"><dt>Google アナリティクス</dt><dd>アクセス解析（<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシーポリシー</a>）</dd></div>
-                    <div class="dl-row"><dt>Google Fonts</dt><dd>ウェブフォントの配信。フォント読み込みの際に、IPアドレス等の通信情報が Google に送信されます</dd></div>
+                    <div class="dl-row"><dt>Google Fonts</dt><dd>ウェブフォントの配信（アプリの紹介ページや本ページなど、一部のページのみ）。フォント読み込みの際に、IPアドレス等の通信情報が Google に送信されます</dd></div>
                     <div class="dl-row"><dt>Cloudflare</dt><dd>当サイトのホスティングと配信（CDN）。Cloudflare, Inc. がセキュリティと配信のためにアクセスログを取得する場合があります（<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare プライバシーポリシー</a>）</dd></div>
+                    <div class="dl-row"><dt>assets.dotgacha.com</dt><dd>ドットカードバトル体験版のカードの絵の配信（Cloudflare 上で当方が運営）。絵を読み込む際に、IPアドレス等の通信情報がこのサーバーに送信されます</dd></div>
                     <div class="dl-row"><dt>Cloudflare Web Analytics</dt><dd>Cookie を使わないアクセス解析。ページの表示回数や表示速度を集計するもので、Cookie や個人を特定する情報は使用しません</dd></div>
                 </dl>
                 <p>これらのサービスの性質上、情報が日本国外（米国等）のサーバーに転送・保存されることがあります。</p>

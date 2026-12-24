@@ -16,7 +16,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -27,11 +27,11 @@
     <!-- Navigation -->
     <nav class="nav">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo">PIKTAF<span>STUDIO</span></a>
+            <a href="/en/" class="nav-logo">PIKTAF<span>STUDIO</span></a>
             <ul class="nav-links">
-                <li><a href="index.html#apps">Apps</a></li>
-                <li><a href="index.html#about">About</a></li>
-                <li><a href="index.html#contact">Contact</a></li>
+                <li><a href="/en/#apps">Apps</a></li>
+                <li><a href="/en/#about">About</a></li>
+                <li><a href="/en/#contact">Contact</a></li>
             </ul>
             <div class="nav-meta">
                 <button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false" title="Switch to dark mode">
@@ -47,7 +47,7 @@
             <div class="legal-header">
                 <p class="legal-label">Website Privacy Policy</p>
                 <h1 class="legal-title">Website Privacy Policy</h1>
-                <p class="legal-updated">Effective: 20 August 2026 · Last updated: 2 September 2026</p>
+                <p class="legal-updated">Effective: 20 August 2026 · Last updated: 24 December 2026</p>
                 <p class="legal-langs"><a href="privacy.html">日本語</a> · English · <a href="privacy-fr.html">Français</a></p>
             </div>
 
@@ -77,17 +77,19 @@
                     <li>Browser type, operating system, screen size and language settings</li>
                     <li>Approximate location (country and city level) derived from your IP address</li>
                     <li>Clicks on links to the app stores</li>
+                    <li>How games are played: starting, quitting or replaying a game, the type of result or score, the number of turns and the outcome of a battle, and errors</li>
+                    <li>Clicks on game and app cards, the language switch, the follow button, buttons that share or save a result, and the button that copies a deck code</li>
                 </ul>
-                <p>This information is processed on an aggregated basis. <strong>We do not collect information that directly identifies you</strong>, such as your name or email address. Your IP address is used during processing by Google but is not stored in Google Analytics 4.</p>
+                <p>This information is processed on an aggregated basis. <strong>We do not collect information that directly identifies you</strong>, such as your name or email address. The name and birthday you type into the 2027 Fortune Quiz are not sent to Google Analytics or to us either (if you share your result, your name appears in the post). Your IP address is used during processing by Google but is not stored in Google Analytics 4.</p>
                 <p>We <strong>do not use this data for advertising</strong>. Advertising-related cookies are disabled at all times by the Site's configuration.</p>
 
                 <h2>4. Cookies and consent</h2>
                 <ul>
-                    <li><strong>Visitors from the EEA and the UK</strong>: Google Analytics is not loaded and no cookies are set until you press the accept button.</li>
+                    <li><strong>Visitors from the EEA, the UK and the rest of Europe, from parts of Canada and Brazil, and visitors whose region cannot be determined</strong>: Google Analytics is not loaded and no cookies are set until you press the accept button. We determine your region from the time zone set on your device.</li>
                     <li><strong>Visitors from other regions</strong>: Google Analytics is enabled by default. You can disable it at any time via "Cookie settings" at the bottom of any page.</li>
-                    <li><strong>Theme preference (dark/light) and your consent choice</strong>: stored in your browser's localStorage. They are used only to display the Site and are never transmitted elsewhere.</li>
+                    <li><strong>Theme preference (dark/light), your consent choice, a note not to show the language notice again, and game records (how far you got through the hints in the Dot Card Battle trial, and the results you have found in the 2027 Fortune Quiz)</strong>: stored in your browser's localStorage. These records are used only to display the Site and are never transmitted elsewhere.</li>
                 </ul>
-                <p>If you withdraw consent, we stop loading Google Analytics and delete the Google Analytics cookies already stored (those beginning with <code>_ga</code>).</p>
+                <p>If you withdraw consent, we stop loading Google Analytics and sending data to it, and delete the Google Analytics cookies already stored (those beginning with <code>_ga</code>).</p>
 
                 <h2>5. How to change or withdraw consent</h2>
                 <ul>
@@ -103,8 +105,9 @@
                 <p>We do not sell or share your information with third parties. However, the following services may receive information as a result of their use on the Site:</p>
                 <dl>
                     <div class="dl-row"><dt>Google Analytics</dt><dd>Website analytics (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>)</dd></div>
-                    <div class="dl-row"><dt>Google Fonts</dt><dd>Web font delivery. Connection data including your IP address is sent to Google when fonts are loaded</dd></div>
+                    <div class="dl-row"><dt>Google Fonts</dt><dd>Web font delivery (only on some pages, such as the app pages and this page). Connection data including your IP address is sent to Google when fonts are loaded</dd></div>
                     <div class="dl-row"><dt>Cloudflare</dt><dd>Hosting and content delivery (CDN) for the Site. Cloudflare, Inc. may collect access logs for security and delivery purposes (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy Policy</a>)</dd></div>
+                    <div class="dl-row"><dt>assets.dotgacha.com</dt><dd>Delivery of the card pictures in the Dot Card Battle trial (run by us on Cloudflare). Connection data including your IP address is sent to this server when the pictures are loaded</dd></div>
                     <div class="dl-row"><dt>Cloudflare Web Analytics</dt><dd>Cookie-free traffic measurement. It aggregates page views and loading performance, and uses no cookies or personally identifiable information</dd></div>
                 </dl>
                 <p>Because of the nature of these services, information may be transferred to and stored on servers outside your country, including in the United States.</p>
@@ -123,7 +126,7 @@
                 <p>For any questions about this policy, please contact piktafstudio@gmail.com.</p>
             </div>
 
-            <a href="index.html" class="legal-back">&laquo; Back to home</a>
+            <a href="/en/" class="legal-back">&laquo; Back to home</a>
         </div>
     </main>
 

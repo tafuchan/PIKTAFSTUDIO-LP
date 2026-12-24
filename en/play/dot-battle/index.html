@@ -27,11 +27,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
-    <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/play.css">
-    <link rel="stylesheet" href="/play/dot-battle/style.css">
+    <link rel="stylesheet" href="/css/fonts.css?v=657fdc55">
+    <link rel="stylesheet" href="/css/play.css?v=1e071a94">
+    <link rel="stylesheet" href="/play/dot-battle/style.css?v=a3a7b21a">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
-    <script src="/js/analytics.js"></script>
+    <script src="/js/analytics.js?v=360930c5"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"Dot Card Battle: Free Trial","url":"https://piktaf-studio.com/en/play/dot-battle/","description":"Get a random 20-card deck from a pool of 8,192 pixel art cards and play a battle right away. Free in your browser on phone or PC, no sign-up, no download. A trial of the battle mode in the Dot Gacha app.","image":"https://piktaf-studio.com/play/dot-battle/og/en/main.jpg","inLanguage":"en","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","genre":["Card game","Strategy"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"datePublished":"2026-12-24","publisher":{"@type":"Organization","name":"PIKTAF STUDIO","url":"https://piktaf-studio.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Games","item":"https://piktaf-studio.com/en/"},{"@type":"ListItem","position":2,"name":"Dot Card Battle: Free Trial"}]}]}</script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
     <main id="main">
-    <div class="wrap play-wrap">
+    <div class="wrap play-wrap"><noscript><p class="need-js">Please turn on JavaScript in your browser to play this game.</p></noscript>
         <div class="game-frame" id="frame">
             <!-- はじめの画面 -->
             <div class="scr scr-title" id="scr-title">
@@ -84,7 +84,7 @@
                     <p class="over-sub"><span id="o-rounds"></span><span id="o-left"></span></p>
                     <ul class="over-deck" id="o-deck" aria-hidden="true"></ul>
                     <div class="app-box">
-                        <img src="/dotgacha/assets/app-icon.jpg" alt="" width="64" height="64" loading="lazy">
+                        <img src="/dotgacha/assets/icon-256.webp" alt="" width="64" height="64" loading="lazy">
                         <div><h3>Keep playing in the app</h3><p>Collect 8,192 cards and battle with a deck of your own.</p></div>
                         <div class="stores" id="stores">
                             <a class="btn" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" data-track="store:dotgacha-iphone">iPhone</a>
@@ -123,11 +123,11 @@
                 <span class="gc-meta"><span class="gc-genre">Quiz</span><span>30 sec</span></span>
                 <span class="gc-catch ph">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
                 <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Play</span></span></span></a></li>
-            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
-                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
+            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" data-android="https://play.google.com/store/apps/details?id=com.piktaf.dotgacha&amp;hl=en" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
+                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/icon-256.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
                 <span class="gc-panel"><h3 class="gc-title ph">Dot Gacha</h3>
                 <span class="gc-meta"><span class="gc-genre">App</span><span>iPhone / Android</span></span>
-                <span class="gc-catch ph">Collect 8,192 pixel arts by gacha and decorate with them.</span>
+                <span class="gc-catch ph">Collect 8,192 pixel art pieces from the gacha and decorate your own boards.</span>
                 <span class="gc-slot"><span class="gc-go">See the app</span></span></span></a></li></ul>
         <div class="follow-bar"><p class="ph">New games are announced on X</p><a class="pill pill-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">Follow @tafu_app</a></div>
     </section>
@@ -149,8 +149,8 @@
             <small>&copy; 2026 PIKTAF STUDIO</small>
         </footer>
     </div>
-    <script src="/play/dot-battle/i18n/en.js"></script>
-    <script src="/play/kit/kit.js"></script>
-    <script src="/play/dot-battle/game.js"></script>
+    <script src="/play/dot-battle/i18n/en.js?v=fb1ff3e4"></script>
+    <script src="/play/kit/kit.js?v=a17abdee"></script>
+    <script src="/play/dot-battle/game.js?v=cc8defb9"></script>
 </body>
 </html>

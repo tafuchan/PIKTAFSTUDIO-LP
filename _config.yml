@@ -1,8 +1,9 @@
 # GitHub Pages で配信しないもの（元データ・道具・収集データ）。配信されるページ自体には影響しない
+# 名前の先頭が同じものはすべて外れるので、フォルダは最後に / を付ける（site だけだと sitemap.xml も消える）
 exclude:
-  - site
-  - tools
-  - gift-intelligence
+  - site/
+  - tools/
+  - gift-intelligence/
   - play/chumon/src
   - play/horror-check/src
   - README.md

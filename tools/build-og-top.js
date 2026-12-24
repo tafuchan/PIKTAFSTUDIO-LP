@@ -29,7 +29,7 @@ function html(lang, base) {
 
 (async () => {
     const { chromium } = require('playwright');
-    const TYPE = { '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+    const TYPE = { '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
     const server = http.createServer((q, r) => {
         const u = decodeURIComponent(q.url.split('?')[0]), m = u.match(/^\/og-top-(\w+)$/), f = path.join(ROOT, u);
         if (m) { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(html(m[1], '/')); }

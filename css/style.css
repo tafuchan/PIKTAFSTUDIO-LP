@@ -800,16 +800,33 @@ a:hover { color: var(--color-primary); }
 }
 .footer-links {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 20px;
     list-style: none;
 }
 .footer-links a {
+    white-space: nowrap;
     font-size: 0.8rem;
     color: var(--color-text-light);
 }
 .footer-links a:hover {
     color: var(--color-primary);
 }
+
+/* --- アプリのページの状態の札（リリース済み など） --- */
+.app-status {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--color-primary-dark);
+    color: #fff;
+    border-radius: 999px;
+    font-family: var(--font-pixel);
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+}
+[data-theme="dark"] .app-status { color: #0d1418; }
 
 /* --- Scroll Animation --- */
 .fade-in {

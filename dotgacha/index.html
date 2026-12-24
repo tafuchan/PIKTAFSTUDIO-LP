@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ドットガチャ - あつめて、かざる。ドット絵コレクション | PIKTAF STUDIO</title>
     <meta name="description" content="ドットガチャは、8,192種類のドット絵をガチャで集めて図鑑を埋め、自分だけのボードに自由に飾れるiOS・Android向けコレクションゲームです。">
+    <link rel="canonical" href="https://piktaf-studio.com/dotgacha/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ドットガチャ - あつめて、かざる。ドット絵コレクション">
+    <meta property="og:description" content="8,192種類のドット絵をガチャで集めて図鑑を埋め、自分だけのボードに自由に飾れるiOS・Android向けコレクションゲームです。">
+    <meta property="og:image" content="https://piktaf-studio.com/dotgacha/assets/app-icon.jpg">
+    <meta property="og:url" content="https://piktaf-studio.com/dotgacha/">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +23,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap"></noscript>
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
+            var t = null; try { t = localStorage.getItem('theme'); } catch (e) { }
             if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', t);
         })();
@@ -68,17 +75,6 @@
             border-radius: 999px;
             font-size: 0.8rem;
             color: var(--color-text-light);
-        }
-        .app-status {
-            display: inline-block;
-            padding: 6px 14px;
-            background: var(--color-primary);
-            color: #fff;
-            border-radius: 999px;
-            font-family: var(--font-pixel);
-            font-size: 0.7rem;
-            letter-spacing: 0.05em;
-            margin-bottom: 16px;
         }
         .feature-grid {
             display: grid;

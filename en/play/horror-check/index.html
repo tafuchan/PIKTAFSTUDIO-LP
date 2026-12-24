@@ -27,11 +27,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
-    <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/play.css">
-    <link rel="stylesheet" href="/play/horror-check/style.css">
+    <link rel="stylesheet" href="/css/fonts.css?v=657fdc55">
+    <link rel="stylesheet" href="/css/play.css?v=1e071a94">
+    <link rel="stylesheet" href="/play/horror-check/style.css?v=a16b6170">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
-    <script src="/js/analytics.js"></script>
+    <script src="/js/analytics.js?v=360930c5"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"How Scared Are You?","url":"https://piktaf-studio.com/en/play/horror-check/","description":"Get out of a dark 3D maze while something hunts you by sound. How you run, freeze or panic decides your horror tolerance % and your type. Free, about 3 minutes, no download, on phone or PC.","image":"https://piktaf-studio.com/play/horror-check/og/en/main.jpg","inLanguage":"en","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","genre":["Horror","Maze"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"datePublished":"2026-12-19","publisher":{"@type":"Organization","name":"PIKTAF STUDIO","url":"https://piktaf-studio.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Games","item":"https://piktaf-studio.com/en/"},{"@type":"ListItem","position":2,"name":"How Scared Are You?"}]}]}</script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
     <main id="main">
-    <div class="wrap play-wrap">
+    <div class="wrap play-wrap"><noscript><p class="need-js">Please turn on JavaScript in your browser to play this game.</p></noscript>
         <div class="game-frame" id="frame">
             <canvas id="stage" aria-label="Game screen"></canvas>
             <div class="vignette" id="vignette" aria-hidden="true"></div>
@@ -71,11 +71,13 @@
             <!-- タイトル -->
             <div class="overlay" id="scr-title">
                 <div class="card">
-                    <h1 class="kicker">How Scared Are You?</h1>
-                    <p class="title">Can you get out<br>before it gets you?</p>
-                    <p class="lead">You wake up in a building you don’t know.<br>The exit is where the music box plays.</p>
-                    <ul class="rules"><li><b>PC</b>: WASD to walk, Shift to run, drag to look around</li><li><b>Phone</b>: drag on the left to walk, on the right to look, and use the Run button</li><li>Running leaves you out of breath, and it can hear your footsteps</li><li>The way you escape decides your horror tolerance</li></ul>
-                    <p class="note">This game has sound, and headphones make it better. There are no sudden loud noises and no heavy flashing.</p>
+                    <div class="card-text">
+                        <h1 class="kicker">How Scared Are You?</h1>
+                        <p class="title">Can you get out<br>before it gets you?</p>
+                        <p class="lead">You wake up in a building you don’t know.<br>The exit is where the music box plays.</p>
+                        <ul class="rules"><li class="k-pc"><b>PC</b>: WASD to walk, Shift to run, drag to look around</li><li><b>Phone</b>: drag on the left to walk, on the right to look, and use the Run button</li><li>Running leaves you out of breath, and it can hear your footsteps</li><li>The way you escape decides your horror tolerance</li></ul>
+                        <p class="note">This game has sound, and headphones make it better. There are no sudden loud noises and no heavy flashing.</p>
+                    </div>
                     <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">Start</button>
                 </div>
             </div>
@@ -110,11 +112,11 @@
                 <span class="gc-meta"><span class="gc-genre">Quiz</span><span>30 sec</span></span>
                 <span class="gc-catch ph">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
                 <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Play</span></span></span></a></li>
-            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
-                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
+            <li><a class="gc gc-app" href="https://apps.apple.com/app/id6791782195" target="_blank" rel="noopener" data-android="https://play.google.com/store/apps/details?id=com.piktaf.dotgacha&amp;hl=en" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
+                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/icon-256.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
                 <span class="gc-panel"><h3 class="gc-title ph">Dot Gacha</h3>
                 <span class="gc-meta"><span class="gc-genre">App</span><span>iPhone / Android</span></span>
-                <span class="gc-catch ph">Collect 8,192 pixel arts by gacha and decorate with them.</span>
+                <span class="gc-catch ph">Collect 8,192 pixel art pieces from the gacha and decorate your own boards.</span>
                 <span class="gc-slot"><span class="gc-go">See the app</span></span></span></a></li></ul>
         <div class="follow-bar"><p class="ph">New games are announced on X</p><a class="pill pill-x" href="https://x.com/intent/follow?screen_name=tafu_app" target="_blank" rel="noopener" data-track="follow:x">Follow @tafu_app</a></div>
     </section>
@@ -136,8 +138,8 @@
             <small>&copy; 2026 PIKTAF STUDIO</small>
         </footer>
     </div>
-    <script src="/play/horror-check/i18n/en.js"></script>
-    <script src="/play/kit/kit.js"></script>
-    <script src="/play/horror-check/game.js"></script>
+    <script src="/play/horror-check/i18n/en.js?v=dba31358"></script>
+    <script src="/play/kit/kit.js?v=a17abdee"></script>
+    <script src="/play/horror-check/game.js?v=64e2d732"></script>
 </body>
 </html>

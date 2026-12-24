@@ -9,8 +9,10 @@
 
     var CONSENT_KEY = 'analytics-consent'; // 'granted' | 'denied'
 
+    var on = false;   // 計測してよいか（同意したとき、または同意のいらない地域）
+
     window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
+    function gtag() { if (arguments[0] === 'event' && !on) return; dataLayer.push(arguments); }   // 計測してよいときの操作だけを数える
     window.gtag = gtag;
 
     // --- 同意の保存・読み出し ---
@@ -51,10 +53,11 @@
     // --- GA4 の読み込み（同意後、または同意不要な地域のみ） ---
     var loaded = false;
     function loadGA() {
-        if (loaded) return;
         if (!GA_ID || GA_ID.charAt(2) === 'X') return; // 測定ID未設定のうちは何も読み込まない
-        loaded = true;
+        on = true; window['ga-disable-' + GA_ID] = false;
         gtag('consent', 'update', { analytics_storage: 'granted' });
+        if (loaded) return;
+        loaded = true;
         var s = document.createElement('script');
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -153,6 +156,7 @@
         no.textContent = s.no;
         no.addEventListener('click', function () {
             writeConsent('denied');
+            on = false; window['ga-disable-' + GA_ID] = true;   // 読み込み済みのページでも、ここから先は送らない
             gtag('consent', 'update', { analytics_storage: 'denied' });
             clearGACookies();
             removeBanner();
@@ -180,15 +184,14 @@
     // --- フッターに「Cookie設定」（同意の撤回・変更用） ---
     function reopen(e) {
         e.preventDefault();
-        try { localStorage.removeItem(CONSENT_KEY); } catch (err) { }
-        showBanner();
+        showBanner();   // 前の答えは、選び直すまで残す
     }
     function addSettingsLink() {
         // 新しいページはフッターに最初からボタンがある
         var btn = document.querySelector('[data-consent-settings]');
         if (btn) { if (!btn.dataset.on) { btn.dataset.on = '1'; btn.addEventListener('click', reopen); } return; }
         if (document.getElementById('consent-settings-link')) return;
-        var host = document.querySelector('.footer-inner');
+        var host = document.querySelector('.footer-inner, .mag-footer, .legal-container');   // 後ろの2つは、おくるねの記事と、フッターのない規約のページ
         if (!host) return;
         var a = document.createElement('a');
         a.id = 'consent-settings-link';
@@ -214,8 +217,8 @@
         var store = href.indexOf('play.google.com') > -1 ? 'google_play'
             : href.indexOf('apps.apple.com') > -1 ? 'app_store' : '';
         if (!store) return;
-        // data-track="store:<アプリ>-<OS>" があれば、どのページから押されてもそのアプリとして数える
-        var mark = /^store:([a-z]+)-/.exec(a.getAttribute('data-track') || '');
+        // data-track="store:<アプリ>-<OS>" か "app:<アプリ>" があれば、どのページから押されてもそのアプリとして数える
+        var mark = /^(?:store|app):([a-z]+)/.exec(a.getAttribute('data-track') || '');
         gtag('event', 'store_click', {
             store: store,
             app: mark ? mark[1] : currentApp(),

@@ -86,6 +86,11 @@
         });
     });
 
+    // 紹介ページがなくストアへ直接行くカードは、Android の人には Google Play を開く
+    document.addEventListener('DOMContentLoaded', function () {
+        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('[data-android]').forEach(function (a) { a.href = a.getAttribute('data-android'); });
+    });
+
     // カードの動画。画面に入ったときだけ読み込んで動かし、出たら止める。
     // 動きを減らす設定と、通信量を抑える設定の人には絵のまま見せる
     function initClips() {

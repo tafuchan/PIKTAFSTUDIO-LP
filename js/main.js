@@ -2,6 +2,12 @@
    PIKTAF STUDIO - Main Script
    ============================================ */
 
+// ブラウザの保存領域（使えない設定の人でも止まらないように）
+const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+};
+
 // --- Theme toggle ---
 (function () {
     const THEME_KEY = 'theme';
@@ -9,7 +15,7 @@
 
     // 初期テーマは <head> のインラインスクリプトで既に設定されているため、ここでは未設定時のみ補正
     if (!root.getAttribute('data-theme')) {
-        const saved = localStorage.getItem(THEME_KEY);
+        const saved = store.get(THEME_KEY);
         const initial = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         root.setAttribute('data-theme', initial);
     }
@@ -26,7 +32,7 @@
         btn.addEventListener('click', () => {
             const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
             root.setAttribute('data-theme', next);
-            localStorage.setItem(THEME_KEY, next);
+            store.set(THEME_KEY, next);
             updateLabel();
         });
     }
@@ -34,7 +40,7 @@
     // OS のテーマ変更を反映（ユーザーが明示的に切り替えていない場合のみ）
     const mq = matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', (e) => {
-        if (!localStorage.getItem(THEME_KEY)) {
+        if (!store.get(THEME_KEY)) {
             root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
         }
     });

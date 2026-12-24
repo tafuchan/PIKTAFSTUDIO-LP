@@ -7,11 +7,7 @@
 }
 @media (max-width: 640px) {
     .play-wrap { padding: 0 8px; }
-    .game-frame { height: calc(100svh - var(--head) - 12px); min-height: 520px; border-radius: 20px; }
-}
-/* スマホを横にしたとき、始めるボタンまで画面に収める */
-@media (orientation: landscape) and (max-height: 500px) {
-    .game-frame { height: calc(100svh - 12px); min-height: 0; }
+    .game-frame { height: calc(100svh - var(--head) - var(--tip, 0px) - 12px); min-height: 440px; border-radius: 20px; }
 }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.9) 100%); opacity: 0.35; transition: opacity 0.3s; }
@@ -54,7 +50,26 @@
 .lead { font-weight: 700; line-height: 1.7; }
 .rules { list-style: none; text-align: left; background: var(--bg); border-radius: 14px; padding: 12px 14px; margin: 14px 0 10px; font-size: 0.86rem; display: grid; gap: 4px; }
 .rules li::before { content: '・'; color: var(--pink); font-weight: 800; }
-.note { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 14px; text-align: left; line-height: 1.6; }
+.note { font-size: 0.78rem; color: var(--text-soft); text-align: left; line-height: 1.6; }
+
+/* タイトル：説明だけがカードの中でスクロールし、始めるボタンはいつも見えている */
+#scr-title .card { display: flex; flex-direction: column; overflow: hidden; }
+.card-text {   /* 続きがあるときだけ、下のふちに影が出る（最後まで送ると、地の色が影をかくす） */
+    overflow: auto; min-height: 0; margin-bottom: 14px;
+    background: linear-gradient(var(--surface), var(--surface)) bottom / 100% 10px no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--text) 28%, transparent)) bottom / 100% 10px no-repeat;
+}
+#btn-start { flex: none; }
+@media (max-width: 640px), (orientation: landscape) and (max-height: 500px) { .consent-banner { bottom: auto; top: calc(var(--head) + 8px); } }   /* 下に出ると始めるボタンが隠れる */
+@media (hover: none) and (pointer: coarse) { .k-pc { display: none; } }   /* スマホでは PC の操作を出さない（下の「遊び方」には両方ある） */
+/* スマホを横にしたときと、PC で大きく拡大しているとき */
+@media (orientation: landscape) and (max-height: 500px) {
+    .game-frame { height: calc(100svh - var(--head) - var(--tip, 0px) - 12px); min-height: 0; }
+    .game-frame.started { height: calc(100svh - 24px); }   /* 始めたら画面いっぱいに（横向きでは上の帯は一緒に流れて消える） */
+    .overlay { padding: 8px; }
+    #scr-title .card { width: min(620px, 100%); padding: 14px 20px 18px; }
+    #scr-title .title { font-size: 1.5rem; }
+    #btn-start { padding-block: 11px; }
+}
 
 .o-you { font-weight: 800; color: var(--text-soft); margin-top: 8px; }
 .o-pct { font-size: clamp(3rem, 14vw, 4.2rem); font-weight: 800; line-height: 1.05; }

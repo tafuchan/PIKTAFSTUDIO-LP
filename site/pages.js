@@ -1,6 +1,6 @@
 /* トップ・ゲーム・結果・404 の各ページ */
 const L = require('./layout.js');
-const { C, UI, APPS, esc, ph, fill, loc, abs, page, footer, shelf, gameCard, appItem, icon, more, screen, followUrl } = L;
+const { C, UI, APPS, esc, ph, fill, loc, abs, page, header, footer, shelf, gameCard, appItem, icon, more, screen, followUrl } = L;
 const org = { '@type': 'Organization', '@id': C.url + '/#org', name: C.name, url: C.url + '/', logo: C.url + '/apple-touch-icon.png', sameAs: ['https://x.com/' + C.xHandle] };
 
 const ogTop = (lang) => `/img/og-top${lang === C.defaultLang ? '' : '-' + lang}.jpg`;
@@ -60,7 +60,7 @@ function game(games, g, lang) {
         lang, path: dir, langs: g.langs, page: g.slug, cover: g.cover, title: m.seoTitle, desc: m.seoDesc, ogTitle: m.ogTitle, ogDesc: m.ogDesc, ogImage: og(g, lang, 'main'),
         css: [...(g.typesName ? ['/css/fonts-names.css'] : []), '/css/play.css', dir + 'style.css'], ld,
         body: `    <main id="main">
-    <div class="wrap play-wrap">${g.frame(t, esc, lang)}
+    <div class="wrap play-wrap"><noscript><p class="need-js">${ui.needJs}</p></noscript>${g.frame(t, esc, lang)}
     </div>
 ${more(games, lang, g.slug, g.app)}
     <div class="wrap">
@@ -101,17 +101,21 @@ ${more(games, lang, g.slug, g.app)}
     });
 }
 
-/* 404 は1枚だけ。/en/ で始まるアドレスなら英語の文に切り替える */
+/* 404 は1枚だけ。アドレスが /en/ などで始まればその言語、ほかは見る人のブラウザの言語に、ヘッダーとフッターごと切り替える */
 function notFound(games) {
+    const title = (lang) => `${UI[lang].nfTitle} - ${C.name}`;
     const block = (lang) => `<div data-l="${lang}" lang="${lang}"${lang === C.defaultLang ? '' : ' hidden'}><div class="intro"><h1 class="ph">${ph(UI[lang].nfTitle, lang)}</h1><p class="ph">${ph(UI[lang].nfText, lang)}</p></div>
             ${shelf(games.filter((g) => g.langs.includes(lang)).slice(0, 6).map((g) => gameCard(g, lang, { h: 'h2' })))}</div>`;
+    const parts = Object.fromEntries(C.locales.filter((l) => l.code !== C.defaultLang).map((l) => [l.code, { title: title(l.code), prefix: l.prefix, skip: UI[l.code].skip, top: header({ lang: l.code, path: '/' }, []), foot: footer(l.code) }]));
     return page({
         lang: C.defaultLang, path: '/', langs: [C.defaultLang], page: '404', noCanonical: true, robots: 'noindex',
-        title: `${UI[C.defaultLang].nfTitle} - ${C.name}`, desc: UI[C.defaultLang].nfText, ogImage: ogTop(C.defaultLang), css: ['/css/play.css', '/css/portal.css'],
+        title: title(C.defaultLang), desc: UI[C.defaultLang].nfText, ogImage: ogTop(C.defaultLang), css: ['/css/play.css', '/css/portal.css'],
         body: `    <main class="wrap" id="main">${C.locales.map((l) => block(l.code)).join('\n        ')}
-        <script>(function(){var m=location.pathname.match(/^\\/(\\w\\w)\\//);var l=m&&document.querySelector('[data-l="'+m[1]+'"]');if(!l)return;document.querySelectorAll('[data-l]').forEach(function(x){x.hidden=x!==l});document.documentElement.lang=m[1]})();</script>
     </main>`,
-        scripts: ['<script src="/play/kit/kit.js"></script>']
+        scripts: [`<script>(function(){var P=${JSON.stringify(parts).replace(/</g, '\\u003c')},d=document,r=d.documentElement,$=function(s){return d.querySelector(s)};
+    var c=[(location.pathname.match(/^\\/(\\w\\w)\\//)||[])[1]].concat([].slice.call(navigator.languages||[navigator.language]),'${C.xDefault}').map(function(x){return String(x).slice(0,2).toLowerCase()}).filter(function(x){return $('[data-l="'+x+'"]')})[0],p=P[c];if(!p)return;
+    d.querySelectorAll('[data-l]').forEach(function(x){x.hidden=x.getAttribute('data-l')!==c});
+    r.lang=c;r.setAttribute('data-prefix',p.prefix);d.title=p.title;$('.skip').textContent=p.skip;$('.topbar').outerHTML=p.top;$('.foot').outerHTML=p.foot})();</script>`, '<script src="/play/kit/kit.js"></script>']
     });
 }
 
@@ -123,7 +127,7 @@ function sitemap(games) {
     });
     add('/', C.locales.map((l) => l.code), games.map((g) => g.updated || g.released).sort().pop());
     games.forEach((g) => add(`/play/${g.slug}/`, g.langs, g.updated || g.released, (lang) => og(g, lang, 'main')));
-    ['/simpletodo/'].forEach((p) => add(p, ['ja']));
+    ['/dotgacha/', '/simpletodo/'].forEach((p) => add(p, ['ja']));
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 }
 module.exports = { home, game, result, notFound, sitemap, texts, og };

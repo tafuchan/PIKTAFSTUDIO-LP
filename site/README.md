@@ -29,4 +29,5 @@
 6. `node tools/build-site.js` → `node tools/build-fonts.js`（新しい漢字をフォントに足す。初回だけ `cd tools && npm install`。入力された名前を画面に出すゲームは、定義に `typesName: true` を書くと名前用の漢字も読む） → `node tools/build-og-top.js`（トップの共有画像） → `node tools/check-site.js`
 
 URLの決まり：日本語は `/play/<slug>/`、ほかの言語は前に付けるだけ（`/en/play/<slug>/`）。slug と結果の id は訳さない。
+css と js は、ページに書くときに中身から作った版（`?v=…`）が付く。css・js を直したら `node tools/build-site.js` で書き出し直す（忘れると check-site.js が知らせる）。
 画像・音・モデルは言語が違っても `/play/<slug>/…` の1か所だけに置くので、ゲームの中では必ず `/play/<slug>/` から始まる絶対パスで読む。

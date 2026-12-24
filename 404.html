@@ -21,11 +21,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
-    <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/play.css">
-    <link rel="stylesheet" href="/css/portal.css">
+    <link rel="stylesheet" href="/css/fonts.css?v=657fdc55">
+    <link rel="stylesheet" href="/css/play.css?v=1e071a94">
+    <link rel="stylesheet" href="/css/portal.css?v=c6ef258e">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
-    <script src="/js/analytics.js"></script>
+    <script src="/js/analytics.js?v=360930c5"></script>
 </head>
 <body>
     <a class="skip" href="#main">本文へ進む</a>
@@ -80,7 +80,6 @@
                 <span class="gc-meta"><span class="gc-genre">Quiz</span><span>30 sec</span></span>
                 <span class="gc-catch ph">Enter your name and birthday to find out what kind of year your 2027 will be.</span>
                 <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Play</span></span></span></a></li></ul></div>
-        <script>(function(){var m=location.pathname.match(/^\/(\w\w)\//);var l=m&&document.querySelector('[data-l="'+m[1]+'"]');if(!l)return;document.querySelectorAll('[data-l]').forEach(function(x){x.hidden=x!==l});document.documentElement.lang=m[1]})();</script>
     </main>
     <div class="end end-slim">
         <footer class="foot">
@@ -90,6 +89,10 @@
             <small>&copy; 2026 PIKTAF STUDIO</small>
         </footer>
     </div>
-    <script src="/play/kit/kit.js"></script>
+    <script>(function(){var P={"en":{"title":"Page not found - PIKTAF STUDIO","prefix":"/en","skip":"Skip to content","top":"    \u003cheader class=\"topbar\">\n        \u003cdiv class=\"wrap topbar-inner\">\n            \u003ca href=\"/en/\" class=\"logo\">\u003cimg src=\"/favicon.svg\" alt=\"\" width=\"30\" height=\"30\">PIKTAF STUDIO\u003c/a>\n            \u003cnav class=\"topnav\">\n                \u003ca href=\"/en/#games\">Games\u003c/a>\n                \u003ca href=\"/en/#apps\">Apps\u003c/a>\n                \u003ca class=\"nav-about\" href=\"/en/#about\">About\u003c/a>\n                \n            \u003c/nav>\n        \u003c/div>\n    \u003c/header>","foot":"\n        \u003cfooter class=\"foot\">\n            \u003ca href=\"/privacy-en.html\">Privacy policy\u003c/a>\n            \u003ca href=\"mailto:piktafstudio@gmail.com\">Contact\u003c/a>\n            \u003cbutton type=\"button\" data-consent-settings>Cookie settings\u003c/button>\n            \u003csmall>&copy; 2026 PIKTAF STUDIO\u003c/small>\n        \u003c/footer>\n    "}},d=document,r=d.documentElement,$=function(s){return d.querySelector(s)};
+    var c=[(location.pathname.match(/^\/(\w\w)\//)||[])[1]].concat([].slice.call(navigator.languages||[navigator.language]),'en').map(function(x){return String(x).slice(0,2).toLowerCase()}).filter(function(x){return $('[data-l="'+x+'"]')})[0],p=P[c];if(!p)return;
+    d.querySelectorAll('[data-l]').forEach(function(x){x.hidden=x.getAttribute('data-l')!==c});
+    r.lang=c;r.setAttribute('data-prefix',p.prefix);d.title=p.title;$('.skip').textContent=p.skip;$('.topbar').outerHTML=p.top;$('.foot').outerHTML=p.foot})();</script>
+    <script src="/play/kit/kit.js?v=a17abdee"></script>
 </body>
 </html>

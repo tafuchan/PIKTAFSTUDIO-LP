@@ -27,11 +27,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
-    <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/play.css">
-    <link rel="stylesheet" href="/play/horror-check/style.css">
+    <link rel="stylesheet" href="/css/fonts.css?v=657fdc55">
+    <link rel="stylesheet" href="/css/play.css?v=1e071a94">
+    <link rel="stylesheet" href="/play/horror-check/style.css?v=a16b6170">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
-    <script src="/js/analytics.js"></script>
+    <script src="/js/analytics.js?v=360930c5"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"ホラー耐性チェック","url":"https://piktaf-studio.com/play/horror-check/","description":"暗い3D迷路で化け物から逃げ、オルゴールの鳴る出口をめざす無料ホラーゲーム。質問ではなく逃げ方から、ホラー耐性を%と全8タイプで診断します。約3分、登録なし、スマホ・PCのブラウザで遊べます。","image":"https://piktaf-studio.com/play/horror-check/og/main.jpg","inLanguage":"ja","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","genre":["Horror","Maze"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"datePublished":"2026-12-19","publisher":{"@type":"Organization","name":"PIKTAF STUDIO","url":"https://piktaf-studio.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ゲーム","item":"https://piktaf-studio.com/"},{"@type":"ListItem","position":2,"name":"ホラー耐性チェック"}]}]}</script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     var hit=w.filter(function(x){return have.indexOf(x)>-1})[0]||'en';if(hit===me||have.indexOf(hit)<0)return;
     document.querySelectorAll('.lang-tip').forEach(function(x){if(x.dataset.lang===hit)x.hidden=false;x.addEventListener('click',function(e){try{localStorage.setItem(k,'1')}catch(_){}if(e.target.tagName==='BUTTON')x.hidden=true})})})();</script>
     <main id="main">
-    <div class="wrap play-wrap">
+    <div class="wrap play-wrap"><noscript><p class="need-js">このゲームで遊ぶには、ブラウザの JavaScript をオンにしてください。</p></noscript>
         <div class="game-frame" id="frame">
             <canvas id="stage" aria-label="ゲーム画面"></canvas>
             <div class="vignette" id="vignette" aria-hidden="true"></div>
@@ -71,11 +71,13 @@
             <!-- タイトル -->
             <div class="overlay" id="scr-title">
                 <div class="card">
-                    <h1 class="kicker">ホラー耐性チェック</h1>
-                    <p class="title">化け物から、<br>逃げきれるか。</p>
-                    <p class="lead">目が覚めると、知らない建物の中。<br>出口はオルゴールの鳴るほう。</p>
-                    <ul class="rules"><li><b>PC</b>：WASD で歩く、Shift で走る、ドラッグで見回す</li><li><b>スマホ</b>：左側をドラッグで歩く、右側で見回す、「走る」ボタン</li><li>走ると息が切れる。足音は、化け物にも聞こえる</li><li>逃げ方から「ホラー耐性◯%」を判定</li></ul>
-                    <p class="note">音が出ます（イヤホン推奨）。急に大きな音が鳴ったり、画面が激しく点滅したりする演出はありません。</p>
+                    <div class="card-text">
+                        <h1 class="kicker">ホラー耐性チェック</h1>
+                        <p class="title">化け物から、<br>逃げきれるか。</p>
+                        <p class="lead">目が覚めると、知らない建物の中。<br>出口はオルゴールの鳴るほう。</p>
+                        <ul class="rules"><li class="k-pc"><b>PC</b>：WASD で歩く、Shift で走る、ドラッグで見回す</li><li><b>スマホ</b>：左側をドラッグで歩く、右側で見回す、「走る」ボタン</li><li>走ると息が切れる。足音は、化け物にも聞こえる</li><li>逃げ方から「ホラー耐性◯%」を判定</li></ul>
+                        <p class="note">音が出ます（イヤホン推奨）。急に大きな音が鳴ったり、画面が激しく点滅したりする演出はありません。</p>
+                    </div>
                     <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">はじめる</button>
                 </div>
             </div>
@@ -111,7 +113,7 @@
                 <span class="gc-catch ph"><span class="st">名前と<wbr>誕生日を<wbr>入れるだけ。</span><span class="st">あなたの<wbr>2027年は<wbr>「何の年」？</span></span>
                 <span class="gc-slot"><span class="gc-go"><svg viewBox="0 0 13 15" width="13" height="15" aria-hidden="true"><path d="M2.2 2.1v10.8l8.8-5.4z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>あそぶ</span></span></span></a></li>
             <li><a class="gc gc-app" href="/dotgacha/" style="--c:#14bdb2;--on:#17151c;--chip:rgba(255,255,255,.42)" data-track="app:dotgacha">
-                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/app-icon.jpg" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
+                <span class="gc-screen"><span class="ico"><img src="/dotgacha/assets/icon-256.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span></span>
                 <span class="gc-panel"><h3 class="gc-title ph">ドットガチャ</h3>
                 <span class="gc-meta"><span class="gc-genre">アプリ</span><span>iPhone / Android</span></span>
                 <span class="gc-catch ph">8,192種類の<wbr>ドット絵を<wbr>ガチャで<wbr>集めて、<wbr>かざる。</span>
@@ -136,8 +138,8 @@
             <small>&copy; 2026 PIKTAF STUDIO</small>
         </footer>
     </div>
-    <script src="/play/horror-check/i18n/ja.js"></script>
-    <script src="/play/kit/kit.js"></script>
-    <script src="/play/horror-check/game.js"></script>
+    <script src="/play/horror-check/i18n/ja.js?v=193022c9"></script>
+    <script src="/play/kit/kit.js?v=a17abdee"></script>
+    <script src="/play/horror-check/game.js?v=64e2d732"></script>
 </body>
 </html>

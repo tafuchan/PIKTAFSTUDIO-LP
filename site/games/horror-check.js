@@ -1,7 +1,7 @@
 /* ホラー耐性チェック：一覧に出す情報と、ページの中身 */
 const T = require('../../play/horror-check/types.js');
 module.exports = {
-    slug: 'horror-check', released: '2026-12-19', updated: '2026-12-23', genre: 'horror', langs: ['ja', 'en'],
+    slug: 'horror-check', released: '2026-12-19', updated: '2026-12-24', genre: 'horror', langs: ['ja', 'en'],
     color: '#3A4466', app: 'dotgacha', schemaGenre: ['Horror', 'Maze'], webgl: true,
     ids: T.TYPES.map((t) => t.id), colors: Object.fromEntries(T.TYPES.map((t) => [t.id, t.color])),
     meta: {
@@ -62,11 +62,13 @@ module.exports = {
             <!-- タイトル -->
             <div class="overlay" id="scr-title">
                 <div class="card">
-                    <h1 class="kicker">${t.name}</h1>
-                    <p class="title">${t.headline}</p>
-                    <p class="lead">${t.lead}</p>
-                    <ul class="rules">${t.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
-                    <p class="note">${t.note}</p>
+                    <div class="card-text">
+                        <h1 class="kicker">${t.name}</h1>
+                        <p class="title">${t.headline}</p>
+                        <p class="lead">${t.lead}</p>
+                        <ul class="rules">${t.rules.map((r, i) => `<li${i ? '' : ' class="k-pc"'}>${r}</li>`).join('')}</ul>
+                        <p class="note">${t.note}</p>
+                    </div>
                     <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">${t.start}</button>
                 </div>
             </div>
