@@ -22,7 +22,7 @@
 <div id="todo" hidden><b></b><span></span></div>
 <button id="turn" class="turn" data-mode="turn"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="t" d="M24.5 20.5c1.6-1.2 2.5-2.7 2.5-4.3C27 11.7 22 8.5 16 8.5S5 11.7 5 16.2c0 4 3.9 6.9 9 7.5M10.8 19.6l4 4.2-4.3 3.9"/><path class="b" d="M26 16H7M15 8l-8 8 8 8"/><path class="s" d="M7 8l8 8-8 8M17 8l8 8-8 8"/></svg><b>ふりむく</b></button>
 <button id="mute" class="ico" aria-label="音のオンオフ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9c1.7 1.6 1.7 4.4 0 6M18 6.8c3 2.9 3 7.5 0 10.4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-<section id="fin" hidden><p>つぎの部屋へ、つづく</p><button class="plate" onclick="location.reload()">もういちど</button></section>
+<section id="fin" hidden aria-live="polite"><h2></h2><p class="one"></p><ol class="doors" aria-hidden="true"></ol><a class="plate" id="post" target="_blank" rel="noopener"></a><button class="plate sub" id="again"></button><p class="n"></p><p class="cr">原作　宮沢賢治『注文の多い料理店』</p></section>
 <div id="live" aria-live="polite"></div>
 <script src="game.js"></script>
 </body>

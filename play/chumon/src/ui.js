@@ -1,5 +1,5 @@
 /* 画面の文字とボタン */
-import { LINES, UI } from './text.js';
+import { LINES, UI, ENDS } from './text.js';
 import { audio } from './audio.js';
 const $ = (s) => document.querySelector(s);
 let capTimer = 0, capToken = 0;
@@ -28,6 +28,16 @@ export const ui = {
         const b = e.querySelector('b'); if (b.textContent !== UI[label]) { b.textContent = UI[label]; ui.read(UI[label]); } e.querySelector('span').replaceChildren(...Array.from({ length: of }, (_, i) => { const d = document.createElement('i'); if (i < n) d.className = 'd'; return d; }));
     },
     ripple(x, y) { const r = document.createElement('div'); r.className = 'rip'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.append(r); setTimeout(() => r.remove(), 500); },
+    /* 結果の紙。場面はうしろで動きつづける */
+    result(id, doors, again) {
+        const f = $('#fin'), [t, one] = ENDS[id]; let seen = [id]; try { seen = [...new Set([...JSON.parse(localStorage.getItem('chumon.ends') || '[]'), id])]; localStorage.setItem('chumon.ends', JSON.stringify(seen)); } catch (e) { /* 保存できない環境 */ }
+        f.querySelector('h2').textContent = t; f.querySelector('.one').textContent = one; f.querySelector('.n').textContent = `${UI.found} ${seen.filter((k) => ENDS[k]).length} / ${Object.keys(ENDS).length}`;
+        f.querySelector('.doors').replaceChildren(...Array.from({ length: 7 }, (_, i) => { const d = document.createElement('li'); if (i < doors) d.className = 'd'; return d; }));
+        const url = 'https://piktaf-studio.com/play/chumon/', a = $('#post'); a.textContent = UI.post; a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(`山奥の西洋料理店に入った。\n結果は「${t}」\n\n#注文の多い料理店`) + '&url=' + encodeURIComponent(url);
+        const b = $('#again'); b.textContent = UI.again; b.onclick = () => { f.classList.remove('on'); document.body.classList.remove('fin'); setTimeout(() => { f.hidden = true; }, 900); again(); };
+        f.hidden = false; void f.offsetWidth; f.classList.add('on'); document.body.classList.add('fin'); setTimeout(() => a.focus({ preventScroll: true }), 950);
+        window.gtag && window.gtag('event', 'game_result', { game: 'chumon', result: id });
+    },
     say(label) { ui.read(UI[label] || ''); },
     glow(v) { $('#turn').classList.toggle('glow', v); },
     show(id, v = true) { $(id).hidden = !v; },
