@@ -31,6 +31,9 @@
     // 音は、配り始めてから決着のあとの音が鳴り終わるまで。タブを離れている間は止める
     function setSound(on, wait) { clearTimeout(hush); hush = setTimeout(function () { sound = on; if (win) post({ type: 'audioSettings', active: sound && !document.hidden }); }, wait || 0); }
     document.addEventListener('visibilitychange', function () { if (win) post({ type: 'audioSettings', active: sound && !document.hidden }); });
+    // 対戦の画面の印（攻撃中など）は CSS に日本語で書かれていて、アプリの翻訳が届かないので、英語のページではここで言いかえる
+    var MARKS_EN = [['.app .unit.fx-attacking:after', 'Attack'], ['.app .unit.effect-target:after', 'Target'], ['.app .unit.effect-picked:after', 'Chosen'],
+        ['.leader-power-orb.power-pending::after', 'Resolving'], ['.leader-power-orb.power-choosing::after', 'Choosing']];
     function load() {
         if (loaded) return loaded;
         loaded = new Promise(function (ok, ng) {
@@ -53,7 +56,11 @@
             f.src = DIR + 'app/card_battle/index.html';
             $('match-frame').appendChild(f); win = f.contentWindow;
             // 決着の画面はこのページのものを出すので、中の結果の画面は見せない。「対戦をやり直す」はアプリの対戦（別のデッキ、ライフ30）を始めてしまうので出さない
-            f.addEventListener('load', function () { var s = f.contentDocument.createElement('style'); s.textContent = '#resultOverlay{visibility:hidden}#newBtn{display:none}'; f.contentDocument.head.appendChild(s); });
+            f.addEventListener('load', function () {
+                var s = f.contentDocument.createElement('style');
+                s.textContent = '#resultOverlay{visibility:hidden}#newBtn{display:none}' + (PK.lang === 'ja' ? '' : MARKS_EN.map(function (m) { return m[0] + "{content:'" + m[1] + "'!important}"; }).join(''));
+                f.contentDocument.head.appendChild(s);
+            });
             var left = 90, clock = setInterval(function () { if (!document.hidden && --left < 0) { clearInterval(clock); ng(); } }, 1000);   // 見ている間だけ数える（裏のタブでは画面の用意が進まない）
         });
         return loaded;

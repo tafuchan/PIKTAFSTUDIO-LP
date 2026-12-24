@@ -24,8 +24,8 @@ const CLIPS = {
         css: `.scr-title,.deal-head,.deal-foot{display:none!important}
             .scr-deal{padding:12px!important}.deal-grid{width:100%!important;gap:7px!important;padding-top:10px!important}`,
         async prepare(page) { await (await import(path.join(process.env.DOTGACHA_DIR || path.join(ROOT, '../dotgacha'), 'tools/card_battle/battle-screen.mjs'))).routeOutside(page); },
-        // 配られるデッキを決めておく（自分・相手・並びの順に3つずつ使う）
-        init: () => { const q = [0, 1, 1, 366, 1, 1, 264, 1, 1]; crypto.getRandomValues = (a) => { a[0] = q.length ? q.shift() : 1; return a; }; },
+        // 配られるデッキを決めておく（自分・相手・並びの順に3つずつ使う）。60 は菓子、64 は恐竜。decks.json を作り直したら選び直す
+        init: () => { const q = [0, 1, 1, 60, 1, 1, 64, 1, 1]; crypto.getRandomValues = (a) => { a[0] = q.length ? q.shift() : 1; return a; }; },
         async record(g) {
             await g.open('#frame', () => document.querySelector('#btn-start'));
             const opened = () => !document.querySelector('#btn-go').disabled && [...document.querySelectorAll('#deal-grid img')].every((i) => i.complete && i.naturalWidth);

@@ -3,7 +3,7 @@
    カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
    使い方: node tools/build-dot-battle-og.js [デッキの番号] */
 const fs = require('fs'), path = require('path'), http = require('http');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'play/dot-battle/og'), DECK = +process.argv[2] || 366;
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'play/dot-battle/og'), DECK = +process.argv[2] || 60; // 60 は菓子のデッキ。decks.json を作り直したら選び直す
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // 左に題名とひとこと、右に配られる20枚
 const CSS = `.topbar,.more,.about-game,.end,.match{display:none!important}
