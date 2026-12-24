@@ -96,8 +96,8 @@ app.melt = async ({ to = 'end', at = [0, 0], sec = 5, keep, onLevel } = {}) => {
 };
 /* 結末。もういちど = 野原を読み直し、今の場面が明るく溶けて野原に重なる */
 const DOORS = { kekko: 7, kamikuzu: 6, hikeba: 6, heiten: 6 };
-app.finish = (id) => { if (app.ended) return; app.ended = id; app.goal = null; ui.hand(null); ui.todo(''); ui.hush(); ui.result(id, DOORS[id], app.again); };
-app.again = async () => { app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; post.u.uLift.value = post.u.uSat.value = 1; me.roll = me.lean = 0; me.lock = false; app.handle = null; app.crossAt = undefined; app.shake = 0; const rs = await Promise.all([...held.values()]); app.room = app.next = app.prev = null; held.clear(); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
+app.finish = (id) => { if (app.ended) return; app.ended = id; app.goal = null; ui.hand(null); ui.todo(''); ui.hush(); ui.result(id, DOORS[id], app.again); after(2.5).then(() => app.load(ORDER[0])).catch(console.error); };
+app.again = async () => { if (app.redo || !app.ended) return; app.redo = true; const first = app.load(ORDER[0]); app.follow = null; app.flags = { mud: true }; app.purr = 0; await app.fade(1, 1.1, '#f6d9cf'); app.lens.off(); post.u.uSour.value = post.u.uBlur.value = 0; post.u.uLift.value = post.u.uSat.value = 1; me.roll = me.lean = 0; me.lock = false; app.handle = null; app.crossAt = undefined; app.shake = 0; await first; const rs = (await Promise.all([...held.values()])).filter((r) => r.id !== ORDER[0]); app.room = app.next = app.prev = null; held.clear(); held.set(ORDER[0], first); for (const r of rs) app.drop(r); await app.begin(ORDER[0]); app.ended = null; app.redo = false; locks = 0; app.passing = false; delete app.gent.walkTo; audio.waltz({ vol: .42 }); app.fade(0, 1.2); if (app.nextId) app.load(app.nextId); app.script.start && app.script.start(app, app.room); };
 app.fade = (to, sec, col) => { if (col) post.u.uFadeCol.value.set(col); const f = post.u.uFade; const from = f.value; return new Promise((r) => app.anim(sec, (k) => { f.value = from + (to - from) * k; }, r)); };
 const anims = new Set();
 app.anim = (sec, fn, done) => { const a = { t: 0, sec, fn, done }; anims.add(a); return a; };
@@ -147,7 +147,7 @@ app.hold = (h) => { app.handle = h; me.lock = true; app.quietFor = 0; };
 app.release = () => { const h = app.handle; app.handle = null; me.lock = false; h && h.exit && h.exit(); };
 let looking = 1;
 app.turn = () => {
-    if (!app.titled) return;
+    if (!app.titled || app.ended) return;
     if (app.demo && !app.handle) { app.ff = 5; return; } if (app.busy || !app.room) return; if (app.handle) return app.release(); audio.start(); ui.glow(false);
     const back = Math.cos(me.yaw) > 0; const e = { entry: entryOf(app.room) }; let z = me.z, x = me.x; if (back && me.z > -2.0) z = -2.0; if (!me.ok(x, z)) { x = me.x; z = me.z; }
     me.glide({ yaw: back ? Math.PI - Math.atan2(-x, 6) * .3 : e.entry.yaw * -Math.PI / 180, pitch: back ? .14 : e.entry.pitch * Math.PI / 180, x, z }, .6); audio.step(app.floor || 'tile', .6);

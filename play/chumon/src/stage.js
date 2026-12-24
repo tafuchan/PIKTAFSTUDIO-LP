@@ -88,6 +88,6 @@ export function put(app, o, { from = 'hand', sec = .75, arc = .12, turn = [.5, .
 /* その部屋に入るときの姿。途中の部屋から始めても、正しい姿になる */
 const ORD = ['field', 'hall', 'mirror', 'gun', 'safe', 'perfume', 'salt', 'plate'];
 export function arriveAs(app, id) {
-    const g = app.gent, f = app.flags, i = id === 'end' ? 9 : ORD.indexOf(id) < 0 ? 2 : ORD.indexOf(id), un = i > 3; g.hatOff = null; g.grip = null; g.wear({ hat: !un, coat: !un, boots: !un, socks: !un, belt: true, tie: i < 5, gun: !un });
+    const g = app.gent, f = app.flags, i = id === 'end' ? 9 : ORD.indexOf(id) < 0 ? 2 : ORD.indexOf(id), un = i > 3; g.hatOff = null; g.grip = null; g.wear({ hat: !un, coat: !un, boots: !un, socks: !un, belt: !un, tie: i < 5, gun: !un });
     f.bare = un; f.mud = i < 3; if (i !== 9) { g.cream(i > 4 ? 1 : 0); g.wet(i > 5 ? 1 : 0); g.salt(0); if (i > 4 && i < 7) app.lens.rim(); if (i > 5) app.post.u.uSour.value = Math.max(app.post.u.uSour.value, .12); if (i < 5) app.lens.off(); app.post.u.uBlur.value = Math.min(app.post.u.uBlur.value, i === 5 ? .06 : 0); }
 }

@@ -9,7 +9,7 @@ const R = (a, b, sec, fn) => new Promise((r) => app.anim(sec, (k) => fn(a + (b -
 const eh = () => EYE - (F.boots ? .03 : 0), cam = (x, y, tx, ty, th) => stand(x, y, V(tx, ty, th), eh());
 const VIEW = {
     text: () => cam(0, 2.25, 0, 0, 1.45), demo: () => tall() ? cam(-.62, 2.0, .42, 3.95, 1.02) : cam(-.55, 2.35, .45, 3.95, 1.0),
-    gun: () => tall() ? cam(-.80, 4.0, .9, 4.12, .98) : cam(-.30, 3.75, .9, 4.12, .92), rounds: () => cam(.05, 4.72, .86, 4.97, .70),
+    gun: () => tall() ? cam(-.66, 2.72, .84, 4.16, .92) : cam(-.30, 3.75, .9, 4.12, .92), rounds: () => cam(.05, 4.72, .86, 4.97, .70),
     note: () => tall() ? cam(.05, 2.75, -.60, 5.4, 1.22) : cam(.05, 2.9, -.45, 5.4, 1.25), hooks: () => tall() ? cam(-.75, 3.55, .80, 4.95, 1.22) : cam(-.55, 3.45, .75, 4.95, 1.25),
     whole: () => tall() ? cam(-.62, .95, .40, 3.0, .86) : cam(-.62, 1.15, .45, 2.95, .92), wear: () => tall() ? cam(-.62, 3.15, 1.2, 3.62, 1.42) : cam(-.74, 3.0, 1.2, 3.76, 1.36),
     boots: () => cam(-.12, 2.45, .86, 2.86, .12), out: () => tall() ? cam(-.25, 2.0, -.05, 5.2, 1.12) : cam(-.15, 2.4, -.05, 5.2, 1.15)
@@ -27,7 +27,9 @@ function mend(o, s, y0, y1) {
 }
 
 export default {
-    exitX: -.4, next: 'safe', floor: 'tile', mark: { x: .34, y: 3.45, yaw: 180 },
+    exitX: -.4, next: 'safe', floor: 'tile', mark: { x: .24, y: 3.85, yaw: 180 },
+    /* 入りながら窓のほうを回ってふり返り、うしろの扉の文字を見る。読んだあとは、ふつうの向き */
+    get entry() { return F && F.phase ? { pos: [0, 1.25], yaw: 0, pitch: -3 } : { pos: [0, 1.95], yaw: -178, pitch: -3 }; },
     probes: [[0, 1.4], [.2, 3], [.2, 4.6], [-.8, 4.6], [-.6, 2.6]], key: { x: -1.5, y: 3.4, h: 2.0, c: '#fff0dc', i: 2.4 },
     async setup(a, r) {
         app = a; room = r; N = r.node; F = { phase: 0, gun: 0, n: 0, hat: 0, coat: 0, boots: 0, demo: 0, open: false, jig: 0 }; r.windX.value = -1;
@@ -47,12 +49,13 @@ export default {
         add('wear', ['gun_hat_yours'], V(1.172, 3.40, 1.80), .24, () => F.phase !== 2 || F.hat, hangHat);
         add('wear', ['gun_coat_yours'], V(1.212, 3.85, 1.45), .42, () => F.phase !== 2 || F.coat, hangCoat);
         add('boots', ['gun_shoe_L', 'gun_shoe_R'], V(.86, 2.86, .05), .36, () => F.phase !== 2 || F.boots, offBoots);
+        { const near = T.front.stop; T.front.stop = () => app.me.z > -3.4 ? cam(-.30, 3.4, -.15, 5.6, 1.35) : near(); } // 扉に近づきすぎず、紳士が先に入るのを見る
         A.push(T.front, T.back);
         // 自分の帽子のつば: 画面の上のふちが、うっすら暗い
         const g = new THREE.PlaneGeometry(1, 1); brim = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }', fragmentShader: 'varying vec2 v; uniform float k; void main(){ float e = v.y + .10 * pow(abs(v.x - .5) * 2., 2.); gl_FragColor = vec4(.055, .025, .045, smoothstep(.80, 1.08, e) * .80 * k); }' }));
         brim.frustumCulled = false; brim.renderOrder = 60; brim.raycast = () => { }; brim.userData.pass = true;
     },
-    enter() { room.arrive(); app.camera.add(brim); R(0, 1, 1.6, (k) => { if (!F.hat) brim.material.uniforms.k.value = k; }); app.gent.emote({ smile: 1 }); app.gent.look = eye; }, shut: () => room.shut(),
+    enter() { room.arrive(); app.camera.add(brim); R(0, 1, 1.6, (k) => { if (!F.hat) brim.material.uniforms.k.value = k; }); app.gent.emote({ smile: 1 }); app.gent.look = eye; if (app.prev) app.wait(.9).then(read); }, shut: () => room.shut(),
     start() { if (!app.prev) N.door_prev.rotation.y = N.door_prev.userData.y0; demoGun(); },
     leave() { brim.removeFromParent(); brim.geometry.dispose(); brim.material.dispose(); },
     demo: () => !!F.demo, canTurn: () => F.open, greet() { if (F.demo || !F.phase) return; const g = app.gent; g.look = eye; g.faceTo(app.me.x, app.me.z); g.say(.6); app.audio.voice('C', 'ささ'); glad(app); },
@@ -65,6 +68,8 @@ export default {
     },
     update(a, r, dt, t) {
         room.dark(); const L = N.gun_lamp; L.rotation.z = Math.sin(t * .9) * .014; L.rotation.x = Math.sin(t * .7 + 1) * .011; r.lamp.value = 1 + Math.sin(t * 2.1) * .012;
+        // 連打で歩いてしまい、次の物がうしろにある時は、見える所へ連れもどす
+        const q = a.goal, m = a.me; if (q && q.t && F.phase < 3 && a.idle > 1.3 && !a.busy && !a.handle && !m.tw && (a.side === 'l' || a.side === 'r') && Math.cos(m.lookAt(q.at).yaw - m.yaw) < .4) go(['gun', 'rounds', 'wear', 'wear', 'boots'][r.targets.indexOf(q.t)], 1.1);
         if (F.held && !F.moving) { F.jig = app.damp(F.jig, 0, 7, dt); N.gun_belt.rotation.z = F.tilt + Math.sin(t * 26) * .05 * F.jig; }
     }
 };
@@ -76,48 +81,52 @@ const done = () => { praise(app); glad(app); navigator.vibrate && navigator.vibr
 /* ---------- 自分の番 ---------- */
 /* 手を出したら、紳士の「どうぞ」はそこまで。カメラもそちらへは流さない */
 const mine = () => { cancelInvite(app); app.follow = null; const g = app.gent, p = g.path, turn = () => { on() && !F.demo && g.faceTo(app.me.x, app.me.z); }; g.look = eye; g.emote({ smile: 1 }); if (p) { const r = p.r; p.r = () => { r(); turn(); }; } else turn(); };
+/* 貼り紙の前をあけて、窓のそばへよける */
+const aside = () => { const g = app.gent; g.speed = 1.1; g.walkTo(-.92, 4.92).then(() => { if (on() && !F.demo) { g.speed = .95; g.faceTo(app.me.x, app.me.z); } }); };
 async function putGun() {
-    if (F.gun || F.phase !== 1) return; F.gun = 1; mine(); app.grab(); app.audio.cloth(.7); await lay('gun_yours', { sec: .9, arc: .10, turn: [.55, -.5, .25], hand: tall() ? [.12, -.42, -.60] : [.34, -.36, -.60] }, () => app.audio.rifle()); app.shake = .12; done(); await w(.35); F.n < need && await go('rounds', .8); app.free(); check1();
+    if (F.gun || F.phase !== 1) return; F.gun = 1; mine(); aside(); app.grab(); app.audio.cloth(.7); await lay('gun_yours', { sec: .9, arc: .10, turn: [.55, -.5, .25], hand: tall() ? [.12, -.42, -.60] : [.34, -.36, -.60] }, () => app.audio.rifle()); app.shake = .12; done(); await w(.35); F.n < need && await go('rounds', .8); app.free(); check1();
 }
 /* 弾のベルトを手にとって、台の穴へ1つずつ立てる */
 function takeBelt() {
-    if (F.held || F.moving || F.n >= need || F.phase !== 1) return; const b = N.gun_belt, Q = b.userData.rest; F.held = F.moving = true; mine(); app.audio.cloth(.8); S.gun_belt.visible = false; app.camera.updateMatrixWorld(); const p0 = b.position.clone(), p1 = app.camera.localToWorld(new THREE.Vector3(0, tall() ? -.215 : -.165, -.60)), y1 = app.me.yaw + Math.PI / 2; F.tilt = -.25; b.rotation.order = 'YXZ';
+    if (F.held || F.moving || F.n >= need || F.phase !== 1) return; const b = N.gun_belt, Q = b.userData.rest; F.held = F.moving = true; mine(); aside(); app.audio.cloth(.8); S.gun_belt.visible = false; app.camera.updateMatrixWorld(); const p0 = b.position.clone(), p1 = app.camera.localToWorld(new THREE.Vector3(0, tall() ? -.215 : -.165, -.60)), y1 = app.me.yaw + Math.PI / 2; F.tilt = -.25; b.rotation.order = 'YXZ';
     app.anim(.5, (k) => { b.position.lerpVectors(p0, p1, k); b.position.y += Math.sin(k * Math.PI) * .12; b.rotation.set(0, y1 * k, F.tilt * k); }, () => { F.moving = false; });
     strokes(app, {
         need, from: F.n, dist: 105, after: .5, onMove: () => { F.jig = 1; },
         onStep(n) { const o = N['gun_round_' + n], q = N['gun_belt_round_' + (need + 1 - n)]; F.n = n; F.jig = 1.4; const p = q.getWorldPosition(new THREE.Vector3()); q.visible = false; app.audio.bit(); put(app, o, { from: p, sec: .42, arc: .16, turn: [.4, 0, 1.1] }).then(() => app.audio.round()); if (n % 3 === 0) glad(app); },
-        exit() { F.held = false; F.moving = true; app.grab(); const a = b.position.clone(), ry = b.rotation.y; app.anim(.55, (k) => { b.position.lerpVectors(a, Q.p, k); b.position.y += Math.sin(k * Math.PI) * .14; b.rotation.set(0, ry * (1 - k), F.tilt * (1 - k)); }, () => { b.quaternion.copy(Q.q); F.moving = false; shade('gun_belt'); app.audio.cloth(.5); app.free(); check1(); }); }, done: check1
+        exit() { F.held = false; F.moving = true; app.grab(); const a = b.position.clone(), ry = b.rotation.y; app.anim(.55, (k) => { b.position.lerpVectors(a, Q.p, k); b.position.y += Math.sin(k * Math.PI) * .14; b.rotation.set(0, ry * (1 - k), F.tilt * (1 - k)); }, () => { b.quaternion.copy(Q.q); F.moving = false; shade('gun_belt'); app.audio.cloth(.5); (F.gun ? Promise.resolve() : go('gun', .8)).then(() => { app.free(); check1(); }); }); }, done: check1
     });
 }
 function check1() { if (F.phase === 1 && F.gun && F.n >= need && !F.held) { F.phase = 1.5; demoCoat(); } }
+/* つぎの物のほうへ、先に向きなおる（手のマークが画面の端に張りつかないように） */
+const turnNext = async () => { const k = !F.hat || !F.coat ? 'wear' : !F.boots ? 'boots' : null, m = app.me; if (!k) return; const s = VIEW[k](); if (Math.hypot(s.x - m.x, s.z - m.z) > .12 || Math.abs(Math.sin((s.yaw - m.yaw) / 2)) > .04) await go(k, .8); };
 async function hangHat() {
     if (F.hat || F.phase !== 2) return; F.hat = 1; mine(); app.grab(); app.audio.cloth(.6); R(1, 0, .7, (k) => { brim.material.uniforms.k.value = k; }); app.anim(.6, (k) => { app.me.lean = Math.sin(k * Math.PI) * .035; });
-    await lay('gun_hat_yours', { sec: .7, arc: .06, turn: [1.0, .2, 0], hand: [.02, .30, -.55] }, () => { app.audio.wood(.5); hang('gun_hat_yours', .10); }); done(); app.free(); check2();
+    await lay('gun_hat_yours', { sec: .7, arc: .06, turn: [1.0, .2, 0], hand: [.05, .78, -1.15] }, () => { app.audio.wood(.5); hang('gun_hat_yours', .10); }); done(); await turnNext(); app.free(); check2();
 }
 async function hangCoat() {
     if (F.coat || F.phase !== 2) return; F.coat = 1; mine(); app.grab(); app.audio.cloth(1.2); app.anim(.7, (k) => { app.me.roll = Math.sin(k * Math.PI * 2) * .022; }, () => { app.me.roll = 0; });
-    await lay('gun_coat_yours', { sec: .8, arc: .10, turn: [.12, .5, .1], hand: [.10, -.10, -.75] }, () => { app.audio.cloth(.8); hang('gun_coat_yours', .06); }); done(); app.free(); check2();
+    await lay('gun_coat_yours', { sec: .8, arc: .10, turn: [.12, .5, .1], hand: [.10, -.10, -.75] }, () => { app.audio.cloth(.8); hang('gun_coat_yours', .06); }); done(); await turnNext(); app.free(); check2();
 }
 /* かけた物が、少しゆれて止まる */
 function hang(n, a) { const o = N[n], q = o.quaternion.clone(), e = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0); app.anim(1.3, (k, t) => { o.quaternion.copy(q).premultiply(e.setFromAxisAngle(X, Math.sin(t * 15) * a * (1 - t) ** 2)); }, () => o.quaternion.copy(q)); }
 async function offBoots() {
     if (F.boots || F.phase !== 2) return; F.boots = 1; mine(); app.grab(); const e0 = app.me.eye;
     app.anim(1.0, (k) => { app.me.eye = e0 - .03 * k; }); for (const [n, s] of [['gun_shoe_L', -1], ['gun_shoe_R', 1]]) { app.audio.cloth(.5); app.anim(.45, (k) => { app.me.roll = s * .022 * Math.sin(k * Math.PI); }); await lay(n, { sec: .45, arc: .10, turn: [.3, s * .5, -.2], hand: [s * .08, -.52, -.62] }, () => app.audio.boot()); }
-    app.me.roll = 0; app.flags.bare = true; app.audio.step('bare', .9); done(); await w(.3); app.free(); check2();
+    app.me.roll = 0; app.flags.bare = true; app.audio.step('bare', .9); done(); await w(.3); await turnNext(); app.free(); check2();
 }
 function check2() { if (F.phase === 2 && F.hat && F.coat && F.boots) { F.phase = 3; last(); } }
 
 /* ---------- 紳士の芝居（先にやって見せる） ---------- */
 /* 扉の裏を読む → 銃とベルトを台へ */
+function read() { if (F.read) return; F.read = true; app.gent.say(2); app.ui.line('gun.back_read'); }
 async function demoGun() {
-    const g = app.gent; F.demo = 1; app.follow = null; g.look = at(0, 0, 1.6); g.emote({ joy: 1 }); g.putHand('R', body(-.26, 1.22, .56), { down: -1 }); await w(.35); g.say(2); app.ui.line('gun.back_read'); await w(.35); go('text', 1.0);
-    await w(1.35); g.putHand('R', null); g.emote({ smile: 1 }); g.look = null; g.speed = 1.2; const there = g.walkTo(.20, 4.0, Math.PI / 2); await w(.75); go('demo', 1.0); app.follow = him(app, 1.05, .2); await there;
+    const g = app.gent, first = !F.read; F.demo = 1; app.follow = null; g.look = at(0, 0, 1.6); g.emote({ joy: 1 }); g.putHand('R', body(-.26, 1.22, .56), { down: -1 }); read(); go('text', .8); await w(first ? 1.7 : .7); g.putHand('R', null); g.emote({ smile: 1 }); g.look = null; g.speed = 1.2; const there = g.walkTo(.20, 4.0, Math.PI / 2); await w(.2); go('demo', 1.0); app.follow = him(app, 1.05, .2); await there;
     // 背中の銃をおろす
-    g.look = at(.95, 4.1, .9); g.putHand('R', body(-.20, 1.34, .02), { down: .2, out: 1.2 }); g.putHand('L', body(.12, 1.20, .30)); app.audio.cloth(.8); await w(.42); const G = N.gun_his; g.set({ spine: [.10, 0, 0], chest: [.12, 0, 0] }); const down = lay('gun_his', { from: body(-.10, 1.12, -.10)(), sec: .85, arc: .30, turn: [1.3, 0, .3] }, () => app.audio.rifle()); g.wear({ gun: false });
-    g.putHand('R', () => G.localToWorld(new THREE.Vector3(-.02, .02, .30)), { down: -.6 }); g.putHand('L', () => G.localToWorld(new THREE.Vector3(-.02, .02, -.22)), { down: -.6 }); await down; await w(.12);
+    g.look = at(.95, 4.1, .9); g.putHand('R', body(-.20, 1.34, .02), { down: .2, out: 1.2 }); g.putHand('L', body(.12, 1.20, .30)); app.audio.cloth(.8); await w(.36); const G = N.gun_his; g.set({ spine: [.10, 0, 0], chest: [.12, 0, 0] }); const down = lay('gun_his', { from: body(-.10, 1.12, -.10)(), sec: .72, arc: .30, turn: [1.3, 0, .3] }, () => app.audio.rifle()); g.wear({ gun: false });
+    g.putHand('R', () => G.localToWorld(new THREE.Vector3(-.02, .02, .30)), { down: -.6 }); g.putHand('L', () => G.localToWorld(new THREE.Vector3(-.02, .02, -.22)), { down: -.6 }); await down; await w(.05);
     // 弾のベルト
-    g.set({}); g.putHand('L', body(.13, .98, .30)); g.putHand('R', body(-.13, .98, .30)); await w(.38); g.wear({ belt: false }); app.audio.cloth(1); g.look = at(.875, 3.4, .85); const B = lay('gun_belt', { from: body(0, .98, .34)(), sec: .7, arc: .18, turn: [.2, .5, 0] }, () => { app.audio.clink(.7); app.audio.cloth(.6); }); g.putHand('L', null); g.putHand('R', () => N.gun_belt.position.clone().add(new THREE.Vector3(-.12, .04, 0)), { down: -.6 }); g.set({ chest: [.16, -.2, 0] }); await B;
-    g.set({}); g.putHand('R', null); g.speed = 1.1; F.phase = 1; w(.55).then(() => { F.demo = 0; }); glad(app); await invite(app, -.92, 4.92, { h: 1.1, side: 1, at: V(.85, 4.1, 1.0) }); g.speed = .95;
+    g.set({}); g.putHand('L', body(.13, .98, .30)); g.putHand('R', body(-.13, .98, .30)); await w(.30); g.wear({ belt: false }); app.audio.cloth(1); g.look = at(.875, 3.4, .85); const B = lay('gun_belt', { from: body(0, .98, .34)(), sec: .6, arc: .18, turn: [.2, .5, 0] }, () => { app.audio.clink(.7); app.audio.cloth(.6); }); g.putHand('L', null); g.putHand('R', () => N.gun_belt.position.clone().add(new THREE.Vector3(-.12, .04, 0)), { down: -.6 }); g.set({ chest: [.16, -.2, 0] }); await B;
+    g.set({}); g.putHand('R', null); g.speed = 1.1; F.phase = 1; w(.30).then(() => { F.demo = 0; }); glad(app); const see = V(.07, 4.0, 1.0), p = invite(app, -.38, 4.85, { side: 1, at: see }); app.follow = () => see; await p; g.speed = .95;
 }
 /* 黒い扉の貼り紙 → 帽子・外套・靴。はだしのシャツ姿は、ここではじめて全身が見える */
 async function demoCoat() {
@@ -128,12 +137,12 @@ async function demoCoat() {
     // シャツ姿で、こちらへ歩いてくる
     g.putHand('L', null); g.putHand('R', null); g.look = eye; g.emote({ joy: 1 }); go('whole', 1.5); app.follow = him(app, .85); g.speed = 1.8; await g.walkTo(.27, 3.02, -.40); g.speed = .95;
     for (const e of ['L', 'R']) { const s = e === 'L' ? 1 : -1; g.look = () => g.world('foot' + e); g.set({ ['thigh' + e]: [-.95, 0, 0], ['shin' + e]: [1.15, 0, 0], spine: [.22, 0, 0], ['arm' + (e === 'L' ? 'R' : 'L')]: [0, 0, -s * -.5] }); app.audio.cloth(.5); await w(.30); if (e === 'R') g.wear({ boots: false, socks: false }); lay('gun_shoe_his_' + e, { from: g.world('foot' + e), sec: .42, arc: .16, turn: [.4, .8, .3] }, () => app.audio.boot()); await w(.16); g.set({}); app.audio.step('bare', .6); await w(.10); }
-    g.look = eye; g.emote({ joy: 1 }); g.extra = (add, t) => { add('toeL', -.35 * Math.max(0, Math.sin(t * 11))); add('toeR', -.35 * Math.max(0, -Math.sin(t * 11))); add('head', 0, 0, Math.sin(t * 5.5) * .05); add('hips', 0, 0, Math.sin(t * 5.5) * .03); }; g.jump(.03); F.phase = 2; w(.75).then(() => { F.demo = 0; }); await w(1.1); g.extra = null; g.speed = 1.2;
-    if (F.hat || F.coat || F.boots) { g.look = eye; g.emote({ smile: 1 }); await g.walkTo(.36, 4.82); g.faceTo(app.me.x, app.me.z); } else await invite(app, .36, 4.82, { h: 1.0, at: V(1.1, 3.6, 1.45) }); g.speed = .95;
+    g.look = eye; g.emote({ joy: 1 }); g.extra = (add, t) => { add('toeL', -.35 * Math.max(0, Math.sin(t * 11))); add('toeR', -.35 * Math.max(0, -Math.sin(t * 11))); add('head', 0, 0, Math.sin(t * 5.5) * .05); add('hips', 0, 0, Math.sin(t * 5.5) * .03); }; g.jump(.03); F.phase = 2; w(.75).then(() => { F.demo = 0; }); await w(.7); g.extra = null; g.speed = 1.6;
+    if (F.hat || F.coat || F.boots) { g.look = eye; g.emote({ smile: 1 }); await g.walkTo(-.42, 4.9); g.faceTo(app.me.x, app.me.z); } else { const see = V(.30, 3.4, 1.2), p = invite(app, -.42, 4.9, { side: 1, at: see }); app.follow = () => see; await p; } g.speed = .95;
 }
 /* 台の下の古い靴に気づく。そのあいだに、黒い扉がひとりでに少し開く */
 async function last() {
-    const g = app.gent; cancelInvite(app); app.follow = him(app, .9, -.25); go('out', 1.0); g.emote({ smile: 1 }); g.look = at(.80, 4.35, .1); g.faceTo(.9, -4.3); g.putHand('R', at(.62, 4.45, .55), { down: -.6 }); g.set({ spine: [.22, 0, 0], chest: [.16, 0, 0] }); w(.45).then(() => { if (on()) { g.say(1.6); app.ui.line('gun.shoes_seen'); } });
-    await Promise.all([app.reveal(), w(1.5)]); if (!on()) return; app.audio.latch(); swing(app, N.door_next, .10, .6); F.open = true; g.set({}); g.putHand('R', null); g.look = null; await w(.5); if (!on()) return; g.emote({ joy: 1 }); app.follow = null;
-    await invite(app, .30, 4.85, { h: 1.1, side: 1, at: V(-.2, 5.5, 1.1) });
+    const g = app.gent; cancelInvite(app); app.follow = him(app, .9, -.25); go('out', 1.0); g.emote({ smile: 1 }); g.look = at(.80, 4.35, .1); g.speed = 1.6; w(.15).then(() => g.walkTo(.40, 4.84)).then(() => { if (!on() || F.open) return; g.faceTo(.9, -4.3); g.putHand('R', at(.62, 4.45, .55), { down: -.6 }); g.set({ spine: [.22, 0, 0], chest: [.16, 0, 0] }); }); w(.8).then(() => { if (on()) { g.say(1.6); app.ui.line('gun.shoes_seen'); } });
+    await Promise.all([app.reveal(), w(2.3)]); if (!on()) return; app.audio.latch(); swing(app, N.door_next, .10, .6); F.open = true; g.speed = .95; g.set({}); g.putHand('R', null); g.look = null; await w(.5); if (!on()) return; g.emote({ joy: 1 }); app.follow = null;
+    await invite(app, .42, 4.85, { h: 1.1, side: 1, at: V(-.2, 5.5, 1.1) });
 }

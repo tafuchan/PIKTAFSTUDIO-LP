@@ -10,34 +10,36 @@ const wide = () => app.w > app.h ? stand(-.08, 1.55, V(.14, 5.2, 1.22)) : stand(
 const mine = (m) => { m.onBeforeCompile = (s) => portal(s, room); m.customProgramCacheKey = () => 'salt_own' + (m.map ? 'm' : ''); return m; };   // 煙になるとき、部屋といっしょに消える材質
 
 export default {
-    exitX: 0, next: 'plate', floor: 'tile', mark: { x: .50, y: 1.45, yaw: 180 },
+    exitX: 0, next: 'plate', floor: 'tile', mark: { x: .88, y: .62, yaw: 180 },      // 入ってくるプレイヤーの前に立つと、道がつまる
     probes: [[0, 1.4], [0, 3], [0, 4.5], [-.6, 3.6], [.7, 2.4]], key: { x: -1.35, y: 2.78, h: 2.0, c: '#fff0e2', i: 2.8 },
     async setup(a, r) {
         app = a; room = r; N = r.node; G = { tok: 0 }; F = { salt: 0, wipe: 0, wait: 0, clat: 0, face: 0, lid: SHUT, dim: 1, blink: 2, hb: .4, said: 0 };
         // 目は、気づくまで隠しておく
         eyes = ['L', 'R'].map((s) => ({ o: N['salt_eye_' + s], lid: N['salt_lid_' + s], low: N['salt_lidlow_' + s] })); for (const e of eyes) { e.x0 = e.lid.rotation.x; e.p = e.o.position.clone(); e.o.scale.setScalar(.985); } showEyes(false);
         // 壁の皿と塩入れ（がたがた鳴る）
-        wares = []; for (let i = 1; i <= 18; i++) for (const [n, k] of [['salt_plate_', 0], ['salt_shaker_', 1]]) { const o = N[n + i]; if (o) wares.push({ o, k, q: o.quaternion.clone(), ph: i * 1.7 + k * .6, s: o.position.x > 0 ? 1 : -1 }); }
+        wares = []; for (let i = 1; i <= 18; i++) for (const [n, k] of [['salt_plate_', 0], ['salt_shaker_', 1]]) { const o = N[n + i]; if (o) wares.push({ o, k, q: o.quaternion.clone(), x: o.position.x, ph: i * 1.7 + k * .6, s: o.position.x > 0 ? 1 : -1 }); }
         F.lidAt = N.salt_jarlid.position.clone(); F.heapY = N.salt_heap.position.y; blobs = [blob(r, .84, 3.62, .95, .46, .46, { a: .5 })];
         const had = new Set(r.root.children);
-        T = doors(a, r, { front: [{ n: 'salt_door' }], back: [{ n: 'door_prev' }], note: 'salt_backtext2', backtext: 'salt_backtext', isOpen: () => false, locked: () => pushed(), onBack: async () => { if (!F.over && !F.salted) await (F.eyes ? pulled() : notice()); return true; } });
+        T = doors(a, r, { front: [{ n: 'salt_door' }], back: [{ n: 'door_prev' }], note: 'salt_backtext2', backtext: 'salt_backtext', isOpen: () => false, locked: () => pushed(), onBack: async () => { if (!F.over && !F.salted) await (F.eyes ? pulled() : F.began ? notice() : read()); return true; } });
         darks = r.root.children.filter((o) => !had.has(o)); darks.forEach((m) => { m.material = mine(new THREE.MeshBasicMaterial({ color: '#0d070c', side: THREE.DoubleSide })); });
-        T.front.off = () => F.over || F.salted; T.back.off = () => F.over || F.salted;
+        T.front.off = () => F.over || F.salted; T.front.stop = () => stand(-.10, 3.45, V(-.02, 5.2, 1.36)); T.back.off = () => F.over || F.salted;
         T.jar = { nodes: [N.salt_jar, N.salt_jarlid, N.salt_heap], near: V(.84, 3.62, 1.10), r: .34, off: () => F.over || F.salted, stop: () => stand(.24, 2.95, V(.85, 3.62, 1.12), 1.66), face: true, use: () => F.eyes ? salting() : notice() };
         T.lock = { nodes: [], stop: () => stand(.02, 4.12, V(.06, 5.22, 1.42)), face: true, off: () => F.over || F.salted, use: () => locked() };
+        T.sign = { nodes: [], stop: spot, face: true, off: () => F.began || F.eyes, use: () => read() };
         // 開いた戸口（何もない所）も、さわれるように
         const gate = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.5), new THREE.MeshBasicMaterial()); gate.visible = false; gate.position.copy(V(0, 5.18, 1.25)); const cast = gate.raycast; gate.raycast = function (...q) { if (F.open) cast.apply(this, q); }; r.root.add(gate);
         T.gate = { nodes: [gate], off: () => !F.open || F.gone, use: () => { if (F.gone) return; F.gone = true; leaveIn(); } };
         r.targets.push(T.jar, T.front, T.back, T.gate); makeSlab(); makePaws(); makeKey();
     },
     enter() { room.arrive(); app.gent.emote({ smile: 1 }); app.purr = 0; app.audio.musicVol(0, .5); app.audio.set('wind', .008, 240); }, shut: () => room.shut(),
-    start() { if (!app.prev && N.door_prev.rotation.y > .5) room.shut(); app.load('end').catch(console.error); read(); },
+    start() { if (!app.prev && N.door_prev.rotation.y > .5) room.shut(); app.load('end').catch(console.error); arrived(); },
     demo: () => !!F.demo, canTurn: () => !F.over && !F.salted,
-    greet() { if (F.demo || F.over || F.salted) return; const g = app.gent; g.look = eye; g.faceTo(app.me.x, app.me.z); app.audio.voice('C', F.eyes ? 'うううう' : 'ささ'); if (F.eyes) { F.wait += 3; g.wipe(1.4, { hand: 'LR' }); } },
+    greet() { if (F.demo || F.over || F.salted) return; if (!F.began && !F.eyes) return read(); const g = app.gent; g.look = eye; g.faceTo(app.me.x, app.me.z); app.audio.voice('C', F.eyes ? 'うううう' : 'ささ'); if (F.eyes) { F.wait += 3; g.wipe(1.4, { hand: 'LR' }); } },
     goal() {
         if (F.wiping) return { label: 'do_wipe', m: 'side', n: F.wipe, of: 3 }; if (F.rub) return { label: 'do_salt', m: 'side', n: F.salt, of: 3 };
         if (F.over || F.gone) return null; if (F.open) return { label: 'go_in', at: V(.08, 5.2, 1.15), t: T.gate }; if (F.salted) return null;
-        if (!F.eyes) return F.read && F.seen ? { label: 'door', at: V(.40, 5.2, 1.08), t: T.front } : null;
+        if (!F.eyes && !F.began) return F.here ? { label: 'see', at: V(.12, .05, 1.50), t: T.sign } : null;
+        if (!F.eyes) return F.read && F.seen ? { label: 'door', at: V(-.30, 5.2, 1.08), t: T.front } : null;
         if (away()) return { label: 'pull', at: V(.34, .1, 1.04), t: T.back };
         if (app.flags.key && -app.me.z > 3.4) return { label: 'lock', at: HOLE, t: T.lock };
         return { label: 'salt', at: V(.84, 3.62, 1.16), t: T.jar };
@@ -45,7 +47,7 @@ export default {
     update(a, r, dt, t) {
         r.dark(); if (F.melting) darks.forEach((m) => { m.visible = true; }); const q = Math.min(1, F.wait / WAIT);
         // 皿と塩入れ
-        F.clat = Math.max(0, F.clat - dt * .55); if (F.clat > 0 || F.faceWas !== F.face) { F.faceWas = F.face; for (const w of wares) { const k = F.clat * (w.k ? .30 : .085); Q1.setFromAxisAngle(AX, Math.sin(t * (w.k ? 23 : 34) + w.ph) * k); if (!w.k && F.face) Q1.premultiply(Q2.setFromAxisAngle(AY, w.s * .62 * F.face)); w.o.quaternion.multiplyQuaternions(Q1, w.q); } }
+        F.clat = Math.max(0, F.clat - dt * .55); if (F.clat > 0 || F.faceWas !== F.face) { F.faceWas = F.face; for (const w of wares) { const k = F.clat * (w.k ? .30 : .085); Q1.setFromAxisAngle(AX, Math.sin(t * (w.k ? 23 : 34) + w.ph) * k); if (!w.k && F.face) { Q1.premultiply(Q2.setFromAxisAngle(AY, w.s * .62 * F.face)); w.o.position.x = w.x - w.s * .09 * F.face; } w.o.quaternion.multiplyQuaternions(Q1, w.q); } }
         // 灯がほそり、心臓が鳴る
         F.dimv = a.damp(F.dimv ?? 1, F.dim, 2.2, dt); const fl = F.dim < 1 ? (Math.sin(t * 13) * Math.sin(t * 7.1) > .72 ? -.12 : 0) + Math.sin(t * 2.3) * .03 : 0; const L = Math.max(.1, F.dimv + fl); r.lamp.value = L; r.sun.value = .45 + .55 * F.dimv; for (const n of ['shade', 'bulb']) { const m = r.mats[n]; if (m) m.emissiveIntensity = m.userData.glow * L; }
         if (F.heart && (F.hb -= dt) < 0) { a.audio.heart(F.heart); F.hb = 1.05 - .4 * q; }
@@ -68,42 +70,46 @@ const away = () => Math.cos(app.me.yaw) < -.35;
 const showEyes = (v) => { for (const e of eyes) e.o.visible = e.lid.visible = e.low.visible = v; };
 const crumpled = { crumple: 1, cry: 1, fear: .4 };
 
+/* 入ってきた。紳士はもう、扉の裏の文字を読んでいる。手のマークがそちらを指す（ほうっておいても、読みはじめる） */
+const spot = () => stand(...(app.w > app.h ? [-.55, 2.75] : [-.78, 3.05]), V(.17, .30, 1.36));
+function arrived() {
+    const g = app.gent; F.here = true; g.emote({ smile: 1 }); g.walkTo(.44, 1.12, 0); g.look = () => V(-.05 + .16 * Math.sin(app.t * 2.6), .05, 1.75 - Math.min(.5, (app.t % 9) * .06)); g.say(1.2); app.audio.voice('C', 'むむむむ'); app.wait(6).then(() => { if (!F.began && !F.eyes) read(); });
+}
 /* 紳士が扉の裏の長い文字を読む。笑顔が消えて、さいごの扉へ走る */
 async function read() {
-    const g = app.gent, my = ++G.tok, on = () => my === G.tok && !F.eyes; F.demo = 1; app.me.glide(stand(...(app.w > app.h ? [-.55, 2.75] : [-.78, 3.05]), V(.17, .30, 1.36)), 1.6); g.emote({ smile: 1 }); g.look = V(0, .05, 1.62);
-    g.walkTo(.44, 1.12, 0); await wait(1.0); g.look = () => V(-.05 + .16 * Math.sin(app.t * 2.6), .05, 1.75 - Math.min(.5, (app.t % 9) * .06)); g.say(1.2); app.audio.voice('C', 'むむむむ'); await wait(1.0); if (!on()) return;
+    if (F.began || F.eyes || F.over) return; const g = app.gent, my = ++G.tok, on = () => my === G.tok && !F.eyes; F.began = true; F.demo = 1; app.me.glide(spot(), 1.1); g.say(.8); app.audio.voice('C', 'むむむむ'); await wait(.8); if (!on()) return;
     // ふり返ると、もう笑っていない
-    g.emote({ smile: .25, worry: .5 }); await wait(.45); g.look = eye; g.faceTo(app.me.x + .1, app.me.z); await wait(.55); if (!on()) return; app.follow = him(app, 1.42, -.05); g.emote({ worry: 1 }); g.say(1.0); app.ui.line('salt.read'); await wait(1.7); if (!on()) return;
+    g.emote({ smile: .25, worry: .5 }); await wait(.3); g.look = eye; g.faceTo(app.me.x + .1, app.me.z); await wait(.4); if (!on()) return; app.follow = him(app, 1.42, -.05); g.emote({ worry: 1 }); g.say(1.0); app.ui.line('salt.read'); await wait(1.45); if (!on()) return;
     // 自分の手のクリームを見る
-    app.ui.line('salt.read2'); g.look = () => g.world('handL').add(g.world('handR')).multiplyScalar(.5); for (const [e, s] of [['L', 1], ['R', -1]]) g.putHand(e, () => g.root.localToWorld(new THREE.Vector3(s * .13, 1.20, .36)), { out: 1, twist: [0, s * 1.2, 0] }); await wait(1.9); if (!on()) return;
-    g.look = eye; g.emote({ fear: .8, worry: .6 }); g.tremble(.5); g.say(2.4); app.ui.line('salt.realise'); await wait(2.7); if (!on()) return; F.read = true; F.demo = 0; app.wait(1.1).then(() => { F.seen = true; }); g.putHand('L', null); g.putHand('R', null); push(my);
+    app.ui.line('salt.read2'); g.look = () => g.world('handL').add(g.world('handR')).multiplyScalar(.5); for (const [e, s] of [['L', 1], ['R', -1]]) g.putHand(e, () => g.root.localToWorld(new THREE.Vector3(s * .13, 1.20, .36)), { out: 1, twist: [0, s * 1.2, 0] }); await wait(1.6); if (!on()) return;
+    g.look = eye; g.emote({ fear: .8, worry: .6 }); g.tremble(.5); g.say(2.4); app.ui.line('salt.realise'); await wait(2.0); if (!on()) return; F.read = true; F.demo = 0; app.wait(.6).then(() => { F.seen = true; }); g.putHand('L', null); g.putHand('R', null); push(my);
 }
 /* 「遁げ……。」 さいごの扉をがたがた押す。手のマークも扉を指すので、いっしょに押す */
 async function push(my) {
-    const g = app.gent, on = () => my === G.tok && !F.eyes && !F.over; app.follow = null; app.ui.line('salt.push'); app.me.glide(app.w > app.h ? stand(-.05, 2.35, V(-.05, 5.2, 1.25)) : stand(-.15, 2.0, V(-.02, 5.2, 1.18)), 1.5); g.look = null; g.emote({ fear: 1 }); g.tremble(.6);
-    await upTo(g.runTo(.20, 2.9), 2); if (!on()) return; await upTo(g.runTo(-.34, 4.55, YAW_IN), 2.5); if (!on()) return; g.putHand('L', V(-.48, 5.19, 1.30)); g.putHand('R', V(-.16, 5.19, 1.22)); await wait(.3);
+    const g = app.gent, on = () => my === G.tok && !F.eyes && !F.over; app.follow = null; wait(1.1).then(() => on() && app.ui.line('salt.push')); app.me.glide(stand(-.70, 2.50, V(app.w > app.h ? -.05 : .02, 5.2, 1.22)), 1.3); g.look = null; g.emote({ fear: 1 }); g.tremble(.6);
+    await upTo(g.runTo(.42, 2.9), 2); if (!on()) return; await upTo(g.runTo(.32, 4.60, YAW_IN), 2.5); if (!on()) return; g.putHand('L', V(.18, 5.19, 1.30)); g.putHand('R', V(.46, 5.19, 1.22)); await wait(.3);
     while (on()) { app.audio.rattle(); F.shove = .55; g.extra = (add, t) => add('spine', .10 + Math.sin(t * 34) * .03); F.clat = Math.max(F.clat, .18); await wait(.7); if (!on()) return; g.extra = null; await wait(1.0); }
 }
 /* 扉を押した。気づく前なら目が開く。そのあとは、にらまれるだけ */
-function pushed() { if (!F.eyes) return notice(); F.wait += 4; F.clat = .6; app.audio.plates(.6); F.blink = 0; app.audio.voice('N1', 'ふふふ'); }
+function pushed() { if (!F.eyes) return notice(); F.wait += 4; F.clat = .6; app.audio.plates(.6); F.blink = 0; app.audio.voice('N1', 'ふふふ'); if (!F.over && !F.salted) sob(); }
 
 /* かぎ穴の奥で、青い目が2つひらく */
 async function notice() {
     if (F.eyes || F.over) return; const g = app.gent; G.tok++; F.eyes = true; F.read = true; F.demo = 2; F.lid = SHUT; app.grab(); app.follow = null; app.ff = 1; g.path = null; g.extra = null; g.putHand('L', null); g.putHand('R', null);
     // しいんとして、皿がひとりでに鳴り、灯がほそる
-    F.dim = .58; F.heart = .9; F.clat = 1; app.audio.plates(1); app.audio.set('wind', 0); g.emote({ fear: 1 }); g.look = V(0, 5.3, 1.46); upTo(g.walkTo(-.80, 4.05), 2).then(() => F.demo === 2 && !F.crum && g.faceTo(0, -5.3));
-    app.me.glide(stand(.03, app.w > app.h ? 4.05 : 3.95, V(0, 5.3, 1.44), 1.50), 1.1); showEyes(true); await wait(1.25);
-    app.audio.eyeOpen(); F.lidk = 5; F.lid = 0; F.gaze = V(-.9, 3.6, 1.2); await wait(.65); F.gaze = V(.9, 3.6, 1.2); await wait(.4); F.gaze = null; F.lidk = 0; app.ui.line('salt.v1'); await wait(1.9);
+    F.dim = .58; F.heart = .9; F.clat = 1; app.audio.plates(1); app.audio.set('wind', 0); g.emote({ fear: 1 }); g.look = V(0, 5.3, 1.46); g.speed = 1.3; upTo(g.walkTo(1.02, 4.32), 2).then(() => F.demo === 2 && !F.crum && g.faceTo(0, -5.3));
+    app.me.glide(stand(.03, app.w > app.h ? 3.95 : 3.72, V(0, 5.3, app.w > app.h ? 1.27 : 1.44), 1.50), .9); showEyes(true); await wait(.95);
+    app.audio.eyeOpen(); F.lidk = 5; F.lid = 0; F.gaze = V(-.9, 3.6, 1.2); await wait(.5); F.gaze = V(.9, 3.6, 1.2); await wait(.35); F.gaze = null; F.lidk = 0; app.ui.line('salt.v1'); await wait(1.45);
     // 紳士の顔が、くしゃくしゃの紙くずになる
-    F.crum = true; g.walkTo(-.42, 3.72, 0); app.me.glide(app.w > app.h ? stand(-.02, 2.98, V(-.22, 3.72, 1.42), 1.47) : stand(-.16, 2.90, V(-.36, 3.72, 1.42), 1.47), .85); g.look = eye; await wait(.75); app.audio.paper(); app.ui.line('salt.v2');
-    g.emote({ crumple: .45, fear: 1 }); for (const [e, s] of [['L', 1], ['R', -1]]) g.putHand(e, () => g.root.localToWorld(new THREE.Vector3(s * .17, 1.12, .34)), { out: 1, down: -.8 }); await wait(.55); app.audio.paper(); g.emote(crumpled); g.tremble(1); await wait(2.2);
+    F.crum = true; g.walkTo(.17, 4.0, 0); app.me.glide(app.w > app.h ? stand(-.12, 2.85, V(.04, 4.0, 1.24), 1.47) : stand(-.10, 2.75, V(.12, 4.0, 1.30), 1.47), .8); g.look = eye; await wait(.65); app.audio.paper(); app.ui.line('salt.v2');
+    g.emote({ crumple: .45, fear: 1 }); for (const [e, s] of [['L', 1], ['R', -1]]) g.putHand(e, () => g.root.localToWorld(new THREE.Vector3(s * .17, 1.12, .34)), { out: 1, down: -.8 }); await wait(.45); app.audio.paper(); g.emote(crumpled); g.tremble(1); await wait(1.5);
     // 見わたせる所へもどり、手のマークが塩の壺を指す
-    g.putHand('L', null); g.putHand('R', null); g.tremble(.5); const back = app.me.glide(wide(), 1.2); await wait(.6); F.demo = 0; await back; app.free(); sob();
+    g.putHand('L', null); g.putHand('R', null); g.tremble(.5); app.me.glide(wide(), 1.2); await wait(.45); F.demo = 0; app.free(); sob();
 }
 /* 泣きながら、うろうろする */
 async function sob() {
-    const g = app.gent, my = ++G.tok, on = () => my === G.tok && !F.over && !F.salted; g.emote(crumpled); g.speed = .8; g.look = V(0, 5.3, 1.4);
-    while (on()) { await upTo(g.walkTo(-.50, 3.35), 3); if (!on()) return; g.look = eye; upTo(g.faceTo(app.me.x, app.me.z), 1); await wait(1.0); if (!on()) return; await upTo(g.wipe(2.0, { hand: 'LR', rate: 7 }), 2.4); if (!on()) return; await wait(1.4); if (!on()) return; g.look = V(0, 5.3, 1.4); await upTo(g.walkTo(-.66, 3.95), 3); if (!on()) return; await wait(1.2); }
+    const g = app.gent, my = ++G.tok, on = () => my === G.tok && !F.over && !F.salted; g.emote(crumpled); g.speed = .8; g.look = V(0, 5.3, 1.4); const front = () => -app.me.z > 3.1;        // かぎ穴の前にいるあいだは、うしろへよける
+    while (on()) { await upTo(g.walkTo(...(front() ? [-.88, 2.65] : [-.50, 3.35])), 3); if (!on()) return; g.look = eye; upTo(g.faceTo(app.me.x, app.me.z), 1); await wait(1.0); if (!on()) return; await upTo(g.wipe(2.0, { hand: 'LR', rate: 7 }), 2.4); if (!on()) return; await wait(1.4); if (!on()) return; g.look = V(0, 5.3, 1.4); await upTo(g.walkTo(...(front() ? [-.80, 2.95] : [-.66, 3.95])), 3); if (!on()) return; await wait(1.2); }
 }
 
 /* ---------- 1. kekko: 塩をもみこむ ---------- */
@@ -120,12 +126,17 @@ function salting() {
         done: () => served(), exit: (ok) => { F.rub = false; if (!ok) { app.me.glide(wide(), .9); if (F.eyes && !F.over && !F.salted) sob(); } }
     });
 }
-/* 塩が肌にしみこんで、つぶがうすれる（ふちには残る） */
-const soak = () => { let was = 0; app.anim(3, (k, t) => { app.lens.stroke(app.w * .25, app.h * .5, app.w * .75, app.h * .5, 'wipe', { rad: .44, amt: Math.min(.6, (t - was) * 2.8) }); was = t; }); };
+/* 塩が肌にしみこみ、残ったつぶは上から順に、ぱらぱら落ちる（ふちにだけ少し残る） */
+function soak() {
+    app.anim(1.9, (k, t) => { const y = app.h * (-.05 + 1.1 * t); for (const d of [0, .06]) app.lens.stroke(app.w * .20, y - app.h * d, app.w * .80, y - app.h * d, 'wipe', { rad: .10, amt: .85 }); });
+    const n = 90, P = new Float32Array(n * 3), S = [], h = Math.tan(app.camera.fov * Math.PI / 360) * .5, w = h * app.camera.aspect; for (let i = 0; i < n; i++) S.push({ x: (Math.random() * 1.5 - .75) * w, y: (1 - 2 * i / n) * h, z: -.5 + Math.random() * .06, d: i / n * .62, v: (Math.random() - .5) * .04 });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const m = new THREE.PointsMaterial({ color: '#ffffff', size: .0052 }), o = new THREE.Points(g, m); o.frustumCulled = false; o.raycast = () => { }; app.camera.add(o);
+    app.anim(2.6, (k, t) => { S.forEach((s, i) => { const q = Math.max(0, t - s.d) * 2.6; P[i * 3] = s.x + s.v * q; P[i * 3 + 1] = q ? s.y - .55 * q * q : 9; P[i * 3 + 2] = s.z; }); g.attributes.position.needsUpdate = true; }, () => { o.removeFromParent(); g.dispose(); m.dispose(); });
+}
 /* さいごの扉が、ひとりでに開く */
 async function served() {
-    if (F.salted || F.over) return; F.salted = true; app.grab(); G.tok++; const g = app.gent; g.path = null; g.tremble(0); g.emote({ smile: .8, tear: 1 }); F.heart = 0; F.gaze = null; F.lid = .42; g.look = V(0, 5.3, 1.4); g.walkTo(-.62, 3.35, null).then(() => g.faceTo(0, -5.3));
-    soak(); const go = app.me.glide(app.w > app.h ? stand(.06, 2.55, V(0, 5.3, 1.32)) : stand(.10, 2.45, V(-.02, 5.3, 1.25)), 1.3); await app.reveal(); await go; await wait(.35); F.lidk = 6; F.lid = SHUT; await wait(.5); showEyes(false); N.salt_backtext2.visible = true;
+    if (F.salted || F.over) return; F.salted = true; app.grab(); G.tok++; const g = app.gent; g.path = null; g.tremble(0); g.emote({ smile: .8, tear: 1 }); F.heart = 0; F.gaze = null; F.lid = .42; g.look = V(0, 5.3, 1.4); g.walkTo(-.50, 4.10, null).then(() => g.faceTo(app.me.x, app.me.z));
+    soak(); const go = app.me.glide(app.w > app.h ? stand(.16, 2.25, V(-.04, 5.3, 1.28)) : stand(.26, 1.95, V(-.24, 5.3, 1.20)), 1.3); await app.reveal(); await go; await wait(.35); F.lidk = 6; F.lid = SHUT; await wait(.5); showEyes(false); N.salt_backtext2.visible = true;
     app.anim(2.2, (k) => { app.post.u.uLift.value = 1 - .85 * k; }); room.open(2.4, 2.2); F.dim = .42; await wait(1.5); F.open = true; app.free(); g.look = eye; g.emote({ smile: 1 });
 }
 async function leaveIn() { await app.pass(); const e = await app.load('end'); if (app.room !== e) app.drop(e); }
@@ -144,19 +155,19 @@ async function tears() {
 }
 /* うしろの扉をつき破って、犬が2ひき。見えるのは足あとだけ */
 async function dogs() {
-    if (F.over || F.salted) return; F.over = true; app.grab(); G.tok++; const g = app.gent, bd = N.door_prev; app.lens.rise = 0; F.heart = 0; F.lid = 0; F.gaze = V(.2, 0, 1.0); g.look = V(0, 0, 1.2); g.emote({ crumple: 1, shock: 1, tear: 1 }); g.runTo(.82, 2.72, null).then(() => g.faceTo(0, 0));
-    app.audio.dogs(5, .6); app.ui.line('salt.dogs'); const spot = app.w > app.h ? [-.95, 2.60] : [-.92, 2.72]; F.slab.visible = true; app.me.glide(stand(...spot, V(.10, .2, .95)), 1.0); await wait(.9);
-    for (let i = 0; i < 2; i++) { app.audio.shut(1.3); app.shake = .5; F.clat = .6; await tween(.26, (k, t) => { bd.rotation.x = -.045 * Math.sin(t * Math.PI); }); await wait(.16); }
+    if (F.over || F.salted) return; F.over = true; F.demo = 3; app.grab(); G.tok++; const g = app.gent, bd = N.door_prev; app.lens.rise = 0; F.heart = 0; F.lid = 0; F.gaze = V(.2, 0, 1.0); g.look = V(0, 0, 1.2); g.emote({ crumple: 1, shock: 1, tear: 1 }); g.runTo(.82, 2.72, null).then(() => g.faceTo(0, 0));
+    app.audio.dogs(5, .6); app.ui.line('salt.dogs'); const spot = app.w > app.h ? [-.95, 2.60] : [-.92, 2.72]; F.slab.visible = true; app.me.glide(stand(...spot, V(.10, .2, .95)), .9); await wait(.65);
+    for (let i = 0; i < 2; i++) { app.audio.shut(1.3); app.shake = .5; F.clat = .6; await tween(.26, (k, t) => { bd.rotation.x = -.045 * Math.sin(t * Math.PI); }); await wait(.10); }
     // 破れて、たおれる
     app.audio.burst(); app.shake = 1.2; F.clat = 1; smoke(app, room, V(0, .5, .3), { n: 22, r: .6, up: .5, size: .34, sec: 1.8, col: '#d9b9a6' }); app.audio.dogs(5, 1); tween(.42, (k, t) => { bd.rotation.x = -1.545 * Math.min(1, t * t * 1.12); bd.position.y = .02 * t; }).then(() => { app.audio.shut(1.6); app.shake = .9; }); await wait(.30);
     paws.t = 0; paws.run = true; paws.o.visible = true; await wait(.22); app.me.glide(stand(spot[0] + .02, spot[1] - .25, V(.02, 5.2, .98)), .95); g.fall(4.5); await wait(.72);
     // さいごの扉へ飛びこむ
-    app.audio.burst(); app.shake = 1.3; showEyes(false); F.clat = 1; F.dim = .22; tween(.7, (k, t) => { N.salt_door.rotation.y = N.salt_door.userData.y0 + 1.5 * Math.min(1, t * 4) - (t > .25 ? .30 * Math.sin((t - .25) * 9) * (1 - t) : 0); }); await wait(.35); app.audio.yowl(1); app.audio.plates(1); app.ui.line('salt.dogs2'); await wait(.7); app.audio.dogs(4, .7); app.shake = .7; F.clat = 1; await wait(.8); g.look = eye; app.me.glide(app.w > app.h ? stand(-.62, 1.45, V(.55, 3.0, 1.05)) : stand(-.66, 1.40, V(.74, 2.85, 1.0)), 1.2); await wait(.5);
+    app.audio.burst(); app.shake = 1.3; showEyes(false); F.clat = 1; F.dim = .22; tween(.7, (k, t) => { N.salt_door.rotation.y = N.salt_door.userData.y0 + 1.5 * Math.min(1, t * 4) - (t > .25 ? .30 * Math.sin((t - .25) * 9) * (1 - t) : 0); }); await wait(.25); app.audio.yowl(1); app.audio.plates(1); app.ui.line('salt.dogs2'); await wait(.55); app.audio.dogs(4, .7); app.shake = .7; F.clat = 1; await wait(.5); g.look = eye; app.me.glide(app.w > app.h ? stand(-.62, 1.45, V(.55, 3.0, 1.05)) : stand(-.66, 1.40, V(.74, 2.85, 1.0)), 1.2); await wait(.3);
     vanish('kamikuzu');
 }
 /* 部屋が煙になって、野原があらわれる */
 async function vanish(how, o = {}) {
-    F.melting = how === 'kamikuzu'; app.flags.how = how; F.dim = 1; app.audio.fade(5); app.follow = null; app.ui.glow(false); blobs.forEach((b) => app.anim(1.6, (k) => { b.material.opacity = .5 * (1 - k); })); app.free(); await app.melt({ to: 'end', at: [.35, 9.0], sec: 5, ...o }); unload(); app.script.start && app.script.start(app, app.room);
+    F.melting = how === 'kamikuzu'; app.flags.how = how; F.dim = 1; app.audio.fade(4); app.follow = null; app.ui.glow(false); blobs.forEach((b) => app.anim(1.6, (k) => { b.material.opacity = .5 * (1 - k); })); app.free(); await app.melt({ to: 'end', at: [.35, 9.0], sec: 3.3, ...o }); unload(); app.script.start && app.script.start(app, app.room);
 }
 /* 使わなくなった皿の間を片づける */
 function unload() { app.load('plate').then((r) => app.drop(r)).catch(() => { }); }
@@ -177,11 +188,11 @@ function runPaws(dt) { paws.t += dt; const y = .2 + paws.t * 4.6; let n = paws.o
 
 /* ---------- 3. hikeba: うしろの扉は、引けば開く ---------- */
 async function pulled() {
-    if (F.over || F.salted || app.passing) return; F.over = true; app.grab(); G.tok++; app.follow = null; app.ui.glow(false); const g = app.gent, bd = N.door_prev; g.look = V(0, 0, 1.1); g.emote({ crumple: .8, worry: 1 }); g.path = null; blobs.forEach((b) => { b.visible = false; }); const near = upTo(g.runTo(.66, 1.72, 0), 2.2); F.lid = 0;
-    const [there] = await Promise.all([app.me.glide(stand(-.12, 1.72, V(.10, 0, 1.12)), 1.0), app.load('end'), near]);
+    if (F.over || F.salted || app.passing) return; F.over = true; F.demo = 3; app.grab(); G.tok++; app.follow = null; app.ui.glow(false); const g = app.gent, bd = N.door_prev; g.look = V(0, 0, 1.1); g.emote({ crumple: .8, worry: 1 }); g.path = null; blobs.forEach((b) => { b.visible = false; }); const near = upTo((-g.z > 2.8 ? upTo(g.runTo(.40, 2.7), 1).then(() => g.runTo(.42, .95, null)) : g.runTo(.42, .95, null)).then(() => g.faceTo(0, 0)), 1.4); F.lid = 0;
+    const [there] = await Promise.all([app.me.glide(stand(-.45, 2.5, V(.36, 0, 1.12)), 1.0), app.load('end'), near]);
     // 扉のむこうは、もう野原。見た目を変えずに半回転して、先に置いておく
-    g.look = null; g.wantYaw = null; app.flags.how = 'hikeba'; app.flip(); await app.reveal('end'); g.look = eye; app.audio.latch(); app.audio.creak(1.1); app.audio.set('wind', .10, 420); await swing(app, bd, .26, .9); app.ui.line('salt.pulled'); g.emote({ crumple: .5, shock: .8 }); g.jump(.05); F.lid = 0; await wait(1.1);
-    F.heart = 0; app.free(); app.pass({ to: 'end', open: () => { app.audio.creak(.7); g.emote({ joy: 1 }); return swing(app, bd, 1.62, .75); } }).then(unload);
+    g.look = null; g.wantYaw = null; app.flags.how = 'hikeba'; app.flip(); await app.reveal('end'); g.look = eye; app.audio.latch(); app.audio.creak(1.1); app.audio.set('wind', .10, 420); await swing(app, bd, .26, .75); app.ui.line('salt.pulled'); g.emote({ crumple: .5, shock: .8 }); g.jump(.05); F.lid = 0; await wait(.65);
+    F.heart = 0; F.demo = 0; app.free(); app.pass({ to: 'end', open: () => { app.audio.creak(.7); g.emote({ joy: 1 }); return swing(app, bd, 1.62, .75); } }).then(unload);
 }
 
 /* ---------- 4. heiten: 金庫の鍵で、外からしめる ---------- */
@@ -190,11 +201,11 @@ function makeKey() {
     add(new THREE.TorusGeometry(.026, .0065, 10, 24), 0, 0, .092); add(new THREE.CylinderGeometry(.0065, .0065, .10, 12), 0, 0, .016, Math.PI / 2); add(new THREE.BoxGeometry(.007, .030, .010), 0, -.016, -.022); add(new THREE.BoxGeometry(.007, .022, .010), 0, -.013, -.004); key.children[0].rotation.y = Math.PI / 2; key.visible = false; room.root.add(key);
 }
 async function locked() {
-    if (F.over || F.salted) return; F.over = true; app.grab(); G.tok++; app.follow = null; app.ui.glow(false); const g = app.gent, hole = HOLE.clone().add(new THREE.Vector3(0, -.01, .03)); g.path = null; g.look = () => HOLE; g.faceTo(0, -5.3); g.emote({ crumple: .7, worry: 1 }); app.me.glide(stand(.05, 4.12, V(.08, 5.22, 1.42), 1.52), .6);
+    if (F.over || F.salted) return; F.over = true; F.demo = 3; app.grab(); G.tok++; app.follow = null; app.ui.glow(false); const g = app.gent, hole = HOLE.clone().add(new THREE.Vector3(0, -.01, .03)); g.look = () => HOLE; upTo(g.walkTo(-.92, 3.95), 2).then(() => g.faceTo(0, -5.3)); g.emote({ crumple: .7, worry: 1 }); app.me.glide(stand(.05, 4.12, V(.08, 5.22, app.w > app.h ? 1.28 : 1.42), 1.52), .6);
     // 手もとの鍵が、かぎ穴へ
-    app.camera.updateMatrixWorld(true); F.gaze = hole; await wait(.35); const from = app.camera.localToWorld(new THREE.Vector3(.12, -.26, -.42)); key.visible = true; app.audio.coin(); await tween(.95, (k) => { key.position.lerpVectors(from, hole, k); key.position.y += Math.sin(k * Math.PI) * .05; key.rotation.set(.5 * (1 - k), -.7 * (1 - k), .5 * (1 - k)); F.gaze = key.position; }); app.audio.knob(); F.blink = 0; await wait(.35);
-    await tween(.32, (k) => { key.rotation.z = -1.5 * k; }); app.audio.lockUp(); app.shake = .3; F.heart = 0; await wait(.35);
+    app.camera.updateMatrixWorld(true); F.gaze = hole; await wait(.3); const from = app.camera.localToWorld(new THREE.Vector3(.12, -.26, -.42)); key.visible = true; app.audio.coin(); await tween(.8, (k) => { key.position.lerpVectors(from, hole, k); key.position.y += Math.sin(k * Math.PI) * .05; key.rotation.set(.5 * (1 - k), -.7 * (1 - k), .5 * (1 - k)); F.gaze = key.position; }); app.audio.knob(); F.blink = 0; await wait(.25);
+    await tween(.32, (k) => { key.rotation.z = -1.5 * k; }); app.audio.lockUp(); app.shake = .3; F.heart = 0; await wait(.25);
     // 目が、しぶしぶ閉じる
-    F.gaze = V(-.6, 4.0, 1.0); g.emote({ crumple: .4, shock: .6 }); await wait(.45); app.ui.line('salt.locked'); F.lidk = 4; F.lid = SHUT; await wait(1.5); showEyes(false); for (let i = 0; i < 2; i++) { app.audio.rattle(); F.shove = .5; app.shake = .2; await wait(.65); }
+    F.gaze = V(-.6, 4.0, 1.0); g.emote({ crumple: .4, shock: .6 }); await wait(.3); app.ui.line('salt.locked'); F.lidk = 4; F.lid = SHUT; await wait(1.1); showEyes(false); app.audio.rattle(); F.shove = .5; app.shake = .2; await wait(.2);
     room.root.updateMatrixWorld(true); N.salt_door.attach(key); vanish('heiten', { keep: KEEP });
 }

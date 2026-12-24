@@ -9,12 +9,12 @@ const V3 = THREE.Vector3, Qn = THREE.Quaternion, C01 = (x) => Math.max(0, Math.m
 const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), wrap = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
 const light = { uSH: { value: Array.from({ length: 9 }, () => new V3()) }, uKeyD: { value: new V3(0, 1, 0) }, uKeyC: { value: new THREE.Color(0, 0, 0) } };
 /* 顔や服のようす: uCr = 紙くずのようなしわ, uSt = (クリーム, 酢, 塩)。どれも 0..1 */
-const state = { uCr: { value: 0 }, uSt: { value: new V3() } };
+const state = { uCr: { value: 0 }, uSt: { value: new V3() }, uEar: { value: new THREE.Vector2() } };
 const KA = 4.0, KB = 4.4; {
     let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, planes = (n, K, tilt, off, sg) => Array.from({ length: n }, (_, i) => {
         const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + rnd() * .5, r = Math.sqrt(1 - y * y), c = new V3(Math.cos(a) * r, y, Math.sin(a) * r + .45).normalize().multiply(new V3(.135, .135, .130)); c.x += (rnd() - .5) * .02; c.y += (rnd() - .5) * .02;
         const g = new V3(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(tilt * (.5 + .5 * rnd())), o = (rnd() - .5) * off; return new THREE.Vector4(g.x - sg * 2 * K * c.x, g.y - sg * 2 * K * c.y, g.z - sg * 2 * K * c.z, o - g.dot(c) + sg * K * c.lengthSq()); });
-    state.uFa = { value: planes(44, KA, .40, .010, 1) }; state.uFb = { value: planes(60, KB, .34, .006, -1) };
+    state.uFa = { value: planes(30, KA, .46, .010, 1) }; state.uFb = { value: planes(38, KB, .40, .006, -1) };
 }
 const FX = `
 #define KA ${KA.toFixed(1)}
@@ -27,22 +27,28 @@ vec4 nz(vec3 x){ vec3 i = floor(x), f = x-i, u = f*f*f*(f*(f*6.-15.)+10.), du = 
   float k1=b-a, k2=c-a, k3=e-a, k4=a-b-c+d, k5=a-c-e+g, k6=a-b-e+f1, k7=-a+b+c-d+e-f1-g+h;
   return vec4(du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z, k2+k5*u.z+k4*u.x+k7*u.z*u.x, k3+k6*u.x+k5*u.y+k7*u.x*u.y), a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z); }
 /* 折り目: たくさんの平らな面のうち、いちばん内側の面（山の折り目）といちばん外側の面（谷の折り目）を足す */
-uniform vec4 uFa[44], uFb[60];
+uniform vec4 uFa[30], uFb[38];
 vec4 crum(vec3 p0, out float v){ vec3 p = p0 - vec3(0.,1.50,.005); float a = 9., a2 = 9., b = -9., b2 = -9.; vec3 ga = vec3(0.), gb = vec3(0.), ga2 = vec3(0.), gb2 = vec3(0.);
-  for (int i = 0; i < 44; i++) { float q = dot(p, uFa[i].xyz) + uFa[i].w; if (q < a) { a2 = a; ga2 = ga; a = q; ga = uFa[i].xyz; } else if (q < a2) { a2 = q; ga2 = uFa[i].xyz; } }
-  for (int i = 0; i < 60; i++) { float q = dot(p, uFb[i].xyz) + uFb[i].w; if (q > b) { b2 = b; gb2 = gb; b = q; gb = uFb[i].xyz; } else if (q > b2) { b2 = q; gb2 = uFb[i].xyz; } }
-  float da = (a2-a)/max(length(ga2-ga), .01), db = (b-b2)/max(length(gb-gb2), .01); v = exp(-db*db*2.2e5) - .7*exp(-da*da*3.5e5);
+  for (int i = 0; i < 30; i++) { float q = dot(p, uFa[i].xyz) + uFa[i].w; if (q < a) { a2 = a; ga2 = ga; a = q; ga = uFa[i].xyz; } else if (q < a2) { a2 = q; ga2 = uFa[i].xyz; } }
+  for (int i = 0; i < 38; i++) { float q = dot(p, uFb[i].xyz) + uFb[i].w; if (q > b) { b2 = b; gb2 = gb; b = q; gb = uFb[i].xyz; } else if (q > b2) { b2 = q; gb2 = uFb[i].xyz; } }
+  float da = (a2-a)/max(length(ga2-ga), .01), db = (b-b2)/max(length(gb-gb2), .01); v = exp(-db*db*3.0e5) - exp(-da*da*3.0e5);
   return vec4(ga + gb + p*2.*(KA-KB), a + b + dot(p,p)*(KA-KB)); }
-vec4 el(vec2 p, vec2 c, vec2 r){ vec2 q = (p-c)/r; float d = max(length(q), 1e-3); return vec4(q/r/d, 0., d); }
-/* クリームの厚み(m)と傾き。目・まゆ・口のまわりはぬぐってある */
-vec4 creamF(vec3 p, float k, out float cov){
-  vec3 A = vec3(15.,33.,15.); vec3 q = p*A; q.y += p.x*16.; vec4 a = nz(q); a.xyz *= A; a.x += a.y/33.*16.; vec4 b = nz(p*61.+9.); b.xyz *= 61.; vec4 F = a*.68 + b*.32; float ax = abs(p.x), sx = sign(p.x);
-  if (p.y > 1.3) { if (p.z > .02) { vec2 m = vec2(ax, p.y); vec4 e;
-      e = el(m, vec2(.057,1.523), vec2(.035,.024)); if (e.w < 1.5) F += vec4(e.x*sx, e.yz, e.w-1.5)*.9; e = el(m, vec2(.058,1.562), vec2(.046,.015)); if (e.w < 1.4) F += vec4(e.x*sx, e.yz, e.w-1.4)*.6;
-      e = el(p.xy, vec2(0.,1.441), vec2(.050,.027)); if (e.w < 1.4) F += vec4(e.xyz, e.w-1.4)*1.; } F.w -= .5*smoothstep(1.41,1.36,p.y); }
-  else if (p.y > .7) F.w -= .7*smoothstep(.53,.45,ax); else F.w -= .6*smoothstep(.13,.24,p.y);
-  float t = mix(.98,.16,pow(k,.8)), u = clamp((F.w-t)/.11, 0., 1.); cov = u*u*(3.-2.*u); vec3 S = vec3(26.,95.,26.); vec3 w = p*S; w.y += p.x*40. + a.w*3.; vec4 c = nz(w); c.xyz *= S; c.x += c.y/95.*40.;
-  float th = .0026 + .0036*c.w; return vec4(F.xyz*(6.*u*(1.-u)/.11)*th + c.xyz*.0036*cov*.75, cov*th); }
+/* 生クリーム: ひげそりの泡のように、顔・手・足をなめらかにおおう。目・口・鼻の穴だけあけて、鼻先・ほお・あご・おでこに小さな角（つの）。
+   戻り値 = 厚み(m)、d = ふちからの距離(m。0 より内側がクリーム)。uSt.x が増えると、ほお（手がまるくなでる所）から外へ広がる */
+uniform vec2 uEar;
+float el(vec2 q, vec2 r){ return (length(q/r) - 1.)*min(r.x, r.y); }
+float horn(vec2 q, float R, float h){ float s = max(0., 1. - length(q)/R); return h*s*s*(1.6 - .6*s); }
+float creamH(vec3 p, float k, out float d){
+  float ax = abs(p.x), T, H = 0.;
+  if (p.y > 1.3) { float e = el(vec2(p.z+.018, p.y-1.495), vec2(.034,.046)); if (ax > .118 && e < .012) { d = min(mix(-.03, .050, p.x > 0. ? uEar.x : uEar.y) - length(vec2(p.z+.018, p.y-1.495)), .012); T = .0045; if (d < -.002) d = max(d, min(min(-e, 0.), d)); }
+    else { d = min(p.z + .030 + .005*sin(p.y*85.+1.), p.y - 1.376 + .32*max(0., .06-p.z) + .0055*sin(p.x*95.+.6) + .004*sin(p.x*170.)); float r = length(vec2(ax-.070, p.y-1.455)), bl; { vec2 w = vec2(p.x*78. + p.z*50.*sign(p.x) + 1.1*sin(p.y*52.+1.), p.y*74. + 1.2*sin(p.x*47.+p.z*30.+.5)); w = sin(w + vec2(.9, 0.)); w = sqrt(w*w + .10); bl = min(1., w.x*w.y*1.05); bl = mix(bl, .7, max(.9*(1.-smoothstep(.034,.062,r)), (1.-smoothstep(.020,.045,ax))*smoothstep(1.425,1.45,p.y))); } d += .0060*(bl-.6); T = (.0056 + .0046*bl)*(1. - .92*smoothstep(1.475, 1.495, p.y)*(1.-smoothstep(.005, .030, p.z))) + .0010*sin(r*380. + atan(p.y-1.455, ax-.070))*(1. - smoothstep(.030, .058, r));
+      if (p.z > .02) { d = min(d, min(el(vec2(ax-.0555, p.y-1.5235), vec2(.0235,.0140)), el(vec2(p.x, p.y-1.4405 - 5.*p.x*p.x), vec2(.041,.0115)))); T *= (1. - .85*smoothstep(1.590, 1.618, p.y + .28*max(0., abs(p.x-.04)-.03))) * mix(.10, 1., smoothstep(.75, 1.7, length(vec2(ax-.058, p.y-1.563)/vec2(.038,.012))));
+        H = horn(vec2(p.x, p.y-1.493), .026, .020) + horn(vec2(ax-.082, p.y-1.462), .034, .016) + horn(vec2(p.x-.004, p.y-1.408), .030, .017) + horn(vec2(p.x+.004, p.y-1.590), .026, .010); }
+      d = min(d, mix(-.03, .235, k) - r + .007*sin(p.x*110.+p.y*60.)*(1.-k)); } }
+  else if (p.y > .7) { float s = dot(vec2(ax-.565, p.y-.915), vec2(.7526,-.6585)); d = min(s + .050 + .005*sin(p.z*170. + p.y*60.), s - mix(.18, -.08, min(1., k*2.5))); T = .0026 + .0055*exp(-(s+.028)*(s+.028)*3200.)*(1. + .15*sin(s*420.)); }
+  else { d = min(.158 - p.y + .006*sin(p.x*120. + p.z*70.), p.z + mix(-.24, .16, clamp(k*1.6-.6, 0., 1.))); T = .0040 + .0055*exp(-(p.y-.132)*(p.y-.132)*3200.) + .0006*sin(p.y*300.); }
+  float u = clamp(d/.011, 0., 1.); u *= 2.-u; return u*(T + H*u); }
+vec4 creamF(vec3 p, float k, out float d){ float q; const float e = .0011; float h = creamH(p, k, d); return vec4((vec3(creamH(p+vec3(e,0,0), k, q), creamH(p+vec3(0,e,0), k, q), creamH(p+vec3(0,0,e), k, q)) - h)/e, h); }
 /* つぶ（しずく・塩）: マス目に1つずつ */
 vec4 grains(vec3 p, float cell, float dens, float r0, float r1, vec3 sq, out float id){ vec3 q = p/cell, b = floor(q-.5); vec4 o = vec4(0.); id = 0.;
   for (int i = 0; i < 8; i++) { vec3 c = b + vec3(i&1, (i>>1)&1, (i>>2)&1), h = h3(c); if (h.x*.999 > dens) continue; vec3 d = (q - c - .5 - (h.yzx-.5)*.6)*sq; float r = mix(r0, r1, fract(h.z*7.7)), l = dot(d,d)/(r*r); if (l < 1.) { float hh = r*sqrt(1.-l); if (hh > o.w) { o = vec4(-d*sq/max(hh, r*.35), hh); id = fract(h.y*13.1+h.z); } } } return o; }
@@ -54,20 +60,20 @@ async function material(name, d) {
     const skin = /skin/.test(name), hair = /hair/.test(name), head = HEAD.test(name), fx = FXM.test(name), face = head && !skin && !hair;
     m.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, light, state, { tM: { value: map }, uMS: { value: 1 / (d.size || 1) } });
-        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP, vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRP = position; vRN = normal;');
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP, vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRP = position; vRN = normal;').replace('#include <color_vertex>', `#include <color_vertex>\n${/shirt|tweed/.test(name) ? '{ float ax = abs(position.x), m = smoothstep(.10,.16,ax)*(1.-smoothstep(.42,.50,ax))*smoothstep(.93,.99,position.y); vColor.rgb = mix(vColor.rgb, vec3(1.) - (vec3(1.)-vColor.rgb)*.16, m); }' : ''}`);
         if (head) s.vertexShader = s.vertexShader.replace('varying vec3 vRP, vRN;', 'varying vec3 vRP, vRN;' + FX).replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
           { float hw = uCr*smoothstep(1.350,1.405,position.y), v; if (hw > .001) { vec3 dd = normalize(transformed-vec3(0.,1.50,.005)); transformed += dd*hw*(crum(transformed, v).w - .009 ${face ? '+ .0052' : hair ? '+ .0015' : ''}); }
-          ${skin ? 'if (uSt.x > .001) { float cv; transformed += normal*creamF(position, uSt.x, cv).w; }' : ''} }`);
+          ${skin ? 'if (uSt.x > .001) { float d, h = creamH(position, uSt.x, d); transformed += normal*h + vec3(.12,.55,0.)*max(h-.012, 0.); }' : ''} }`);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP, vRN; uniform vec3 uSH[9]; uniform vec3 uKeyD, uKeyC; uniform sampler2D tM; uniform float uMS;' + (fx ? FX : ''))
             .replace('#include <map_fragment>', map ? `vec3 tw = pow(abs(normalize(vRN)), vec3(5.)); tw /= tw.x+tw.y+tw.z; vec3 rp = vRP*uMS;
               diffuseColor.rgb *= texture2D(tM, rp.zy).rgb*tw.x + texture2D(tM, rp.xz).rgb*tw.y + texture2D(tM, rp.xy).rgb*tw.z;` : '')
             .replace('#include <color_fragment>', `#include <color_fragment>
-              ${fx ? `vec3 fG = vec3(0.); float fR = -1., fK = 0.; vec2 fS = vec2(0., 20.); vec3 fp = vRP;
-              ${skin || hair ? `if (uCr > .001) { float hw = uCr*smoothstep(1.350,1.405,fp.y), v; if (hw > .001) { vec4 c = crum(fp, v); fG += c.xyz*hw*${skin ? '1.' : '.7'}; ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.45,.4,.15)))*vec3(1.12,1.,.86), hw*.28) * 1.06; diffuseColor.rgb *= 1. - hw*(clamp(v,-1.,1.3)*vec3(.13,.19,.20) + clamp(-c.w*20.,-.2,.4)*vec3(.16,.26,.27));' : ''} } }` : ''}
+              ${fx ? `vec3 fG = vec3(0.); float fR = -1., fK = 0., pap = 0., cre = 0.; vec2 fS = vec2(0., 20.); vec3 fp = vRP;
+              ${skin || hair ? `if (uCr > .001) { float hw = uCr*smoothstep(1.350,1.405,fp.y), v; if (hw > .001) { vec4 c = crum(fp, v); fG += c.xyz*hw*${skin ? '1.' : '.7'}; ${skin ? 'pap = hw; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(1.,.93,.82), diffuseColor.rgb*1.15, .20), hw*.88); cre = -v*hw;' : ''} } }` : ''}
               float aw = length(fwidth(fp)), far = smoothstep(.0012, .0045, aw), cv = 0.;
-              ${skin ? `vec3 bare = diffuseColor.rgb; if (uSt.x > .001) { vec4 c = creamF(fp, uSt.x, cv); fG = mix(fG, fG*.55, cv) + c.xyz; vec3 cr = mix(vec3(.90,.80,.62), vec3(1.,.965,.87), smoothstep(.0005,.0035,c.w)) * mix(1., vColor.g, .45); diffuseColor.rgb = mix(bare*mix(vec3(1.), vec3(1.02,.97,.93), uSt.x), cr, smoothstep(0.,.75,cv)); fR = mix(${d.rough.toFixed(2)}, .30, cv); fS = vec2(.42*cv, 26.); }` : ''}
+              ${skin ? `vec3 bare = diffuseColor.rgb; if (uSt.x > .001) { float d; vec4 c = creamF(fp, uSt.x, d); cv = smoothstep(-aw*.5, aw*.8 + .0006, d); pap = max(pap, .75*smoothstep(-.016, -.002, d)); fG = fG*mix(1.,.8,cv) + c.xyz*cv; bare *= mix(vec3(1.), vec3(.90,.84,.84), smoothstep(-.012, 0., d)); diffuseColor.rgb = mix(bare, vec3(1.,.985,.945)*mix(1., vColor.g, .35), cv); fR = mix(${d.rough.toFixed(2)}, .36, cv); fS = vec2(.26*cv, 24.); } diffuseColor.rgb *= 1. + cre*mix(.16, .10, cv);` : ''}
               if (uSt.y > .001) { float w = uSt.y;
-                ${hair ? 'diffuseColor.rgb *= mix(1., .50, w); fR = mix(.32, .15, w); fS = vec2(.10*w, 22.);' : skin ? 'diffuseColor.rgb *= mix(vec3(1.), vec3(.93,.88,.82), w*(1.-cv)); fR = mix(fR < 0. ? .62 : fR, .30, w*.8); if (cv < .5) fS = vec2(.14*w, 18.);' : 'float n = nz(fp*vec3(13.,8.,13.)+3.).w + .30*smoothstep(1.0,1.32,fp.y); float ww = smoothstep(1.05-.55*w, 1.15-.55*w, n); diffuseColor.rgb *= mix(vec3(1.), vec3(.74,.67,.56), ww); fR = mix(.9, .42, ww);'}
+                ${hair ? 'diffuseColor.rgb *= mix(1., .50, w); fR = mix(.32, .15, w); fS = vec2(.10*w, 22.);' : skin ? 'diffuseColor.rgb *= mix(vec3(1.), vec3(.93,.88,.82), w*(1.-cv)); fR = mix(fR < 0. ? .62 : fR, .30, w*.8); if (cv < .5) fS = vec2(.14*w, 18.);' : 'float n = nz(fp*vec3(13.,8.,13.)+3.).w + .30*smoothstep(1.0,1.32,fp.y); float ww = smoothstep(1.05-.55*w, 1.15-.55*w, n); diffuseColor.rgb *= mix(vec3(1.), vec3(.93,.91,.80), ww); fR = mix(.9, .50, ww);'}
                 ${skin || hair ? `float s1, s2; vec4 a = grains(fp, .0190, w*.34, .16, .30, vec3(1.,.60,1.), s1), b = grains(fp+3.1, .0090, w*.26, .16, .30, vec3(1.,.8,1.), s2); if (b.w*.009 > a.w*.019) a = b; float dr = smoothstep(0.,.10,a.w); if (dr > 0.) { fG = mix(fG, a.xyz*.75, dr); diffuseColor.rgb *= mix(1., 1.08 - .30*clamp(a.y,-.6,.6), dr); fS = mix(fS, vec2(1.6, 70.), dr); ${hair ? 'diffuseColor.rgb += .05*dr;' : 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*.80 + vec3(.24,.21,.15), dr);'} fR = mix(fR, .045, dr); }` : ''} }
               if (uSt.z > .001) { float cl = smoothstep(.30,.72, nz(fp*26.+5.).w) * ${skin ? 'mix(.55,1.,cv)' : '(.10+.75*smoothstep(-.1,.75,normalize(vRN).y))'}; float dn = uSt.z*cl, s1, s2; vec4 a = grains(fp, .0062, dn*.95, .24, .40, vec3(1.), s1), b = grains(fp+1.7, .0110, dn*.42, .20, .34, vec3(1.,.8,1.1), s2); if (b.w*1.77 > a.w) { a = b; s1 = s2; }
                 float g = step(.02, a.w)*(1.-far); vec3 rn = normalize(h3(vec3(s1*91.,s1*37.,3.))-.5); fG = mix(fG, a.xyz*.25 + rn*.85, g); vec3 sc = mix(vec3(.80,.82,.86), vec3(1.), fract(s1*5.3)) ; diffuseColor.rgb = mix(diffuseColor.rgb, sc, max(g, far*dn*${hair ? '.10' : '.40'})); fR = mix(fR < 0. ? ${d.rough.toFixed(2)} : fR, .16, g); fK = g*step(.62, fract(s1*9.1));  }` : ''}`)
@@ -77,15 +83,17 @@ async function material(name, d) {
               vec3 wN = transformDirectionByInverseViewMatrix(geometryNormal, viewMatrix); vec3 sh = max(shGetIrradianceAt(wN, uSH), vec3(0.)); float kd = dot(wN, uKeyD);
               irradiance += sh * 1.45 + uKeyC * (max(kd, 0.) * .75 + ${/skin/.test(name) ? '.35 * pow(max(kd*.5+.5, 0.), 2.)' : '0.'});
               ${/skin/.test(name) ? 'irradiance += vec3(.16,.05,.03) * dot(sh, vec3(.33)) * (1. - abs(dot(geometryNormal, geometryViewDir)));' : ''}
+              irradiance += vec3(.22,.15,.19)*(1. - smoothstep(0., .8, dot(sh, vec3(.33))));
+              ${skin ? 'float wh = max(cv, pap*.55); if (wh > .001) { float Y = dot(irradiance, vec3(.42,.36,.22)); irradiance = mix(irradiance, mix(vec3(Y)*vec3(1.08,1.,.91), irradiance, .14)*1.22 + vec3(.62,.56,.50), wh); }' : ''}
               ${fx ? 'if (fS.x > .001) reflectedLight.indirectSpecular += (dot(sh, vec3(.33))*.9 + dot(uKeyC, vec3(.2))) * fS.x * vColor.r * pow(max(dot(reflect(-geometryViewDir, geometryNormal), vec3(-.42,.66,.62)), 0.), fS.y);' : ''}
               #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
                 radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness) * vColor.r${fx ? ' * (1. + 2.5*fK)' : ''};
               #endif`);
     };
-    m.customProgramCacheKey = () => 'gent' + (map ? 't' : '') + (skin ? 's' : hair ? 'h' : fx ? 'c' : face ? 'f' : ''); return m;
+    m.customProgramCacheKey = () => 'gent' + (map ? 't' : '') + (skin ? 's' : hair ? 'h' : fx ? 'c' : /tweed/.test(name) ? 'w' : face ? 'f' : ''); return m;
 }
 
-const REST = {};
+const REST = {}, EAR = new V3();
 export class Gent {
     static async load() {
         const g = new Gent(); const [f, info] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('a/gent/room.glb'), fetch('a/gent/room.json').then((r) => r.json())]);
@@ -110,7 +118,9 @@ export class Gent {
     /* 0..1。sec を書くと、その秒数でなめらかに変わる（終わると resolve） */
     ramp(name, k, sec, get, set) { const old = this.ramps[name]; delete this.ramps[name]; old && old.r(); if (!sec) { set(k); return Promise.resolve(); } return new Promise((r) => { this.ramps[name] = { a: get(), b: k, t: 0, sec, set, r }; }); }
     cream(k, sec = 0) { const v = state.uSt.value; return this.ramp('cream', k, sec, () => v.x, (q) => { v.x = q; }); }
-    wet(k, sec = 0) { const v = state.uSt.value; return this.ramp('wet', k, sec, () => v.y, (q) => { v.y = q; }); }
+    /* 耳のクリーム（香水の部屋で塗り忘れに気づく所）。書かなくても、手が耳をこすると自分で塗れる */
+    ears(k, sec = 0) { const v = state.uEar.value; return this.ramp('ears', k, sec, () => Math.min(v.x, v.y), (q) => { v.set(q, q); }); }
+    wet(k, sec = 0) { const v = state.uSt.value; return this.ramp('wet', k, sec, () => v.y, (q) => { v.y = q; const e = state.uEar.value; if (q > .01) e.set(1, 1); else if (!sec) e.set(0, 0); }); }
     salt(k, sec = 0) { const v = state.uSt.value; return this.ramp('salt', k, sec, () => v.z, (q) => { v.z = q; }); }
     /* ふるえ。sec を書くと、だんだんおさまる */
     tremble(k = 1, sec = 0) { this.ramp('shiver', k, 0, null, (q) => { this.shiver = q; }); return sec ? this.ramp('shiver', 0, sec, () => k * 1.3, (q) => { this.shiver = Math.min(k, q); }) : Promise.resolve(); }
@@ -185,6 +195,8 @@ export class Gent {
         const fy = Math.min(this.world('footL').y, this.world('footR').y) - bob; this.body.position.y = .095 - fy; if (this.sit > .001) this.body.position.y = Math.max(.070 - fy, THREE.MathUtils.lerp(.095 - fy, -.655, this.sit)); this.root.updateMatrixWorld(true);
         if (this.after) this.after();
         for (const e of ['L', 'R']) this.reach(e, dt);
+        // 手で耳をこすると、耳にもクリーム
+        this.rubP ||= {}; for (const [e, sg, c] of [['L', 1, 'x'], ['R', -1, 'y']]) { const E = state.uEar.value; if (state.uSt.value.x < .9 || E[c] >= 1 || this.ikw[e] < .6) { this.rubP[e] = null; continue; } const p = this.bone.head.worldToLocal(this.ikp[e].clone()), o = this.rubP[e]; if (p.distanceTo(EAR.set(sg * .172, .055, -.01)) < .075) { if (o) E[c] = C01(E[c] + p.distanceTo(o) * 3.2); this.rubP[e] = p; } else this.rubP[e] = null; }
         // 帽子: 頭の上か、手の中か
         this.hatK = damp(this.hatK || 0, this.hatOff ? 1 : 0, 7, dt); if (this.hatK > .004) { const h = this.bone.hat, hand = this.bone[this.hatOff || this.hatWas]; if (this.hatOff) this.hatWas = this.hatOff; const k = this.hatK, hm = this.bone.head.matrixWorld.clone().invert().multiply(hand.matrixWorld); const p = new V3(.10, -.09, .02).applyMatrix4(hm), q = new Qn().setFromRotationMatrix(hm.extractRotation(hm)).multiply(new Qn().setFromEuler(new THREE.Euler(.15, 0, 1.35))); h.position.lerpVectors(REST.hat, p, k); h.position.y += Math.sin(k * Math.PI) * .10; h.quaternion.slerp(q, k); h.updateMatrixWorld(true); }
         this.fs.forEach((m, i) => { const p = this.root.worldToLocal(this.world(i ? 'footR' : 'footL')); m.position.set(p.x, .007, p.z + .04); m.material.opacity = C01(1.15 - (p.y - .09) * 7); });
