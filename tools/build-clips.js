@@ -21,9 +21,7 @@ const CLIPS = {
     // 20枚が配られて、めくれる（デッキ名とリーダースキルも出る）→ 別の20枚。カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
     'dot-battle': {
         langs: ['ja', 'en'], view: [360, 480], scale: 1.5,
-        css: `.scr-title,.deal-kicker,.deal-foot{display:none!important}
-            .scr-deal{padding:10px!important;gap:8px!important;justify-content:center}.deal-head{margin:0!important}.deal-name{font-size:19px!important}
-            .deal-grid{width:288px!important;gap:6px!important;grid-template-columns:repeat(5,1fr)!important}`,
+        css: '.scr-title,.deal-status,.deal-foot{display:none!important}',
         async prepare(page) { await (await import(path.join(process.env.DOTGACHA_DIR || path.join(ROOT, '../dotgacha'), 'tools/card_battle/battle-screen.mjs'))).routeOutside(page); },
         // 見せるデッキ（組み方と、?m= の終わりの数字）。1k7 はサイボーグとライオンとエビ、18 はドラゴン。deal.json の版が変わったら選び直す
         decks: [['r', '1k7'], ['t', '18']],
@@ -36,7 +34,7 @@ const CLIPS = {
             for (const deck of CLIPS['dot-battle'].decks) {
                 await g.page.evaluate(([kind, seed]) => {
                     crypto.getRandomValues = (a) => a.fill(parseInt(seed, 36));
-                    document.querySelector(`#kinds-again input[value="${kind}"]`).click(); document.querySelector('#btn-again').click();
+                    document.querySelector(`#kinds input[value="${kind}"]`).click(); document.querySelector('#btn-again').click();
                 }, deck);
                 await g.rollUntil(opened); await g.roll(26);
             }

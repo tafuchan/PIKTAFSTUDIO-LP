@@ -7,12 +7,13 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'play/dot-battle/
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // 左に題名とひとこと、右に配られる20枚
 const CSS = `.topbar,.more,.about-game,.end,.match{display:none!important}
-.game-frame{position:fixed!important;inset:0;width:1200px!important;height:630px!important;border-radius:0!important;z-index:999;background-position:center 12%!important}
-.scr-title{display:block!important;padding:0!important}.scr-deal{display:block!important;background:none!important}
-.deal-head,.power,.deal-foot,.panel>:not(.headline){display:none!important}
-.dcb-logo{position:absolute!important;left:52px;top:92px;width:500px!important;margin:0!important}.trial{font-size:26px!important;padding:12px 24px!important}
-.panel{position:absolute;left:52px;bottom:62px;width:500px!important;padding:20px 24px!important}.headline{font-size:33px!important}
-.deal-grid{position:absolute;right:40px;top:24px;width:498px!important;gap:10px!important;grid-template-columns:repeat(5,1fr)!important}
+.game-frame{position:fixed!important;inset:0;width:1200px!important;height:630px!important;margin:0!important;z-index:999}
+.scr-title{display:block!important}.scr-deal{display:block!important;background:none!important}
+.deal-name,.power,.deal-status,.deal-foot,.note,.menu .bt,.menu .box>:not(.headline){display:none!important}
+.dcb-logo{position:absolute!important;left:44px;top:70px;width:500px!important;margin:0!important}.trial{font-size:26px!important;padding:8px 22px!important}
+.menu{position:absolute;left:44px;bottom:62px;width:500px!important}.menu .box{padding:20px 12px!important}.headline{font-size:32px!important}
+.deal{--g:8px!important;--h:570px!important;position:absolute;right:24px;top:14px;display:block!important;padding:8px!important}
+.deal-cards{width:calc((var(--h) - 3 * var(--g)) / 1.2 + 4 * var(--g))}
 .dc,.dc *{animation:none!important;transition:none!important}`;
 (async () => {
     const { chromium } = require('playwright');

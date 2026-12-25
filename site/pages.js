@@ -58,7 +58,7 @@ function game(games, g, lang) {
         { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: ui.navGames, item: abs(lang, '/') }, { '@type': 'ListItem', position: 2, name: m.title }] }] }];
     return page({
         lang, path: dir, langs: g.langs, page: g.slug, cover: g.cover, title: m.seoTitle, desc: m.seoDesc, ogTitle: m.ogTitle, ogDesc: m.ogDesc, ogImage: og(g, lang, 'main'),
-        css: [...(g.names ? ['/css/fonts-names.css'] : []), '/css/play.css', dir + 'style.css'], ld,
+        css: [...(g.names ? ['/css/fonts-names.css'] : []), '/css/play.css', dir + 'style.css'], head: g.head, ld,
         body: `    <main id="main">
     <div class="wrap play-wrap"><noscript><p class="need-js">${ui.needJs}</p></noscript>${g.frame(t, esc, lang)}
     </div>

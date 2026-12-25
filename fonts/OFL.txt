@@ -1,5 +1,9 @@
+mplus-rounded-1c-*.woff2:
 Copyright 2016 The Rounded M+ Project Authors.
 Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+
+dotgothic16-ui.woff2:
+Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* フォント「M PLUS Rounded 1c」を、サイトで使う字だけの小さなファイルに切り分ける（fonts/ と css/fonts.css、css/fonts-names.css を書き出す）
+   ドットカードバトル体験版の枠は、アプリと同じドット文字「DotGothic16」で描く。その決まった文言の字だけのファイルも作る（fonts/dotgothic16-ui.woff2。読むのは play/dot-battle/style.css）
    css の中身が変わるとページに書く版（?v=）も変わるので、最後に build-site.js も動かす
    使い方: 文言やゲームを足したら、build-site.js のあとに  node tools/build-fonts.js（初回だけ tools で npm install）
            node tools/build-fonts.js --check   足りない字がないかだけ調べる（npm install はいらない） */
@@ -8,7 +9,9 @@ const ROOT = path.join(__dirname, '..'), C = require('../site/config.js');
 const BASE = '基本の字';
 const FAMILY = 'M PLUS Rounded 1c', FILE = 'mplus-rounded-1c', CSS = 'css/fonts.css', NAME_CSS = 'css/fonts-names.css', GLYPHS = 'fonts/glyphs.txt';
 const WEIGHTS = { 400: '400Regular', 700: '700Bold', 800: '800ExtraBold', 900: '900Black' };
-const NAME_WEIGHT = 800;        // どんな字が来るか分からない名前（運勢診断で入力された名前、体験版のカードとデッキの名前）を描く太さ。この太さだけ、残りの漢字も用意する（NAME_CSS。site/games の names が true のページだけが読む）
+const NAME_WEIGHT = 800;        // 運勢診断で入力された名前を描く太さ。この太さだけ、残りの漢字も用意する（NAME_CSS。site/games の names が true のページだけが読む）
+const BATTLE = 'play/dot-battle/app'; // 書き出したバトルの画面。サイトの文言としては数えない
+const DOT = 'fonts/dotgothic16-ui.woff2', DOT_TTF = BATTLE + '/card_battle/DotGothic16-Regular.ttf'; // 元のファイル（約2MB）は対戦の画面が読む。カードの名前など、DOT に無い字はそれで出る
 const at = (f) => path.join(ROOT, f), read = (f) => fs.readFileSync(at(f), 'utf8');
 
 /* ---------- サイトで使っている字を集める ---------- */
@@ -24,16 +27,14 @@ const noComment = (s) => s.replace(/('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?
 const jsText = (s) => noComment(s).replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})/gi, (m, a, b) => code(a || b));
 const cssText = (s) => (noComment(s).match(/content:[^;}]+/g) || []).join('').replace(/\\([0-9a-f]{4,6})\s?/gi, (m, h) => code(h));
 const strings = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
-const BATTLE = 'play/dot-battle/app'; // 書き出したバトルの画面は、自分のドット文字のフォントで描く
-const cardNames = () => (fs.existsSync(at(BATTLE)) ? JSON.parse(read(BATTLE + '/card_battle/catalog.json')).items.map((c) => c.n + c.en).join('') : '');
 const walk = (d, re) => (d !== BATTLE && fs.existsSync(at(d)) ? fs.readdirSync(at(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`, re) : re.test(e.name) ? [`${d}/${e.name}`] : [])) : []);
 
 const top = (l) => l.prefix.slice(1) + (l.prefix && '/') + 'index.html';
 const sitePages = () => C.locales.map((l) => ({ lang: l.code, files: [top(l), ...walk((l.prefix + '/play').slice(1), /\.html$/)].filter((f) => fs.existsSync(at(f))) }));
 
-/* { latin, core, text, deck } をそれぞれ「字 → 最初に見つけたファイル」の表で返す。同じ字は先の組にだけ入る */
+/* { latin, core, text } をそれぞれ「字 → 最初に見つけたファイル」の表で返す。同じ字は先の組にだけ入る */
 function collect() {
-    const set = { latin: new Map(), core: new Map(), text: new Map(), deck: new Map() }, done = new Set();
+    const set = { latin: new Map(), core: new Map(), text: new Map() }, done = new Set();
     const add = (to, chars, from) => { for (const c of chars) if (c >= ' ' && c !== '\x7f' && !done.has(c)) { done.add(c); set[to].set(c, from); } };
     const main = C.defaultLang, pages = sitePages();
     // ページが読み込む js と css の文字列も画面に出る
@@ -59,9 +60,16 @@ function collect() {
     // 3. text：ほかのページとゲームの中の字
     pages.forEach((p) => parts(p.files).map(load).forEach(([f, s]) => add('text', s, f)));
     walk('play', /\.js$/).filter((f) => /\/i18n\/[\w-]+\.js$|\/results\.js$/.test(f)).forEach((f) => add('text', jsText(read(f)), f));
+    return set;
+}
 
-    // 4. deck：体験版のデッキの名前に入る種族と組み方、リーダースキル（NAME_WEIGHT だけ）。text に入れると、ほかのページの読み込みまで重くなる。カードの名前の残りの字は NAME_CSS から読む
-    walk('play', /^deal\.json$/).forEach((f) => { const d = JSON.parse(read(f)); add('deck', JSON.stringify([d.tribes, d.themes, d.powers]), f); });
+/* 体験版の枠に出る、決まった文言の字（DOT に入れる）。「字 → 最初に見つけたファイル」の表 */
+function collectDot() {
+    const g = require('../site/games/dot-battle.js'), dir = `play/${g.slug}`, set = new Map();
+    const add = (chars, from) => { for (const c of chars) if (c >= ' ' && c !== '\x7f' && !set.has(c)) set.set(c, from); };
+    add(span(0x20, 0x7e), BASE);
+    g.langs.forEach((l) => add(htmlText(g.frame(require(`../${dir}/i18n/${l}.js`), String, l)), `site/games/${g.slug}.js`));
+    walk(dir, /\.(js|css)$/).forEach((f) => add((f.endsWith('.css') ? cssText : jsText)(read(f)), f));
     return set;
 }
 
@@ -73,6 +81,9 @@ function toRange(chars) {
 }
 const fromRange = (s) => new Set([...s.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].flatMap((m) => span(parseInt(m[1], 16), parseInt(m[2] || m[1], 16))));
 
+/* GLYPHS に書いてある字。順に、M PLUS が持っている字、DotGothic16 が持っている字、DOT に入れた字 */
+const glyphLists = () => read(GLYPHS).split('\n').filter((l) => l.startsWith('U+')).map(fromRange);
+
 /* css に書いてある切り分けを読む */
 const faces = () => [...(read(CSS) + read(NAME_CSS)).matchAll(/@font-face\s*\{([^}]+)\}/g)].map(([, b]) => ({
     weight: +b.match(/font-weight:\s*(\d+)/)[1], url: b.match(/url\(([^)]+)\)/)[1], chars: fromRange(b.match(/unicode-range:([^;}]+)/)[1])
@@ -83,8 +94,8 @@ const url = (slice, weight) => { const f = faces().find((x) => x.url.includes(`-
 /* ---------- 点検 ---------- */
 function check() {
     const errors = [], notes = [], again = '→ node tools/build-fonts.js で作り直す';
-    if ([CSS, NAME_CSS, GLYPHS].some((f) => !fs.existsSync(at(f)))) return { errors: [`${CSS}、${NAME_CSS}、${GLYPHS} のどれかがない ${again}`], notes };
-    const list = faces(), has = fromRange(read(GLYPHS)), use = collect();
+    if ([CSS, NAME_CSS, GLYPHS, DOT].some((f) => !fs.existsSync(at(f)))) return { errors: [`${CSS}、${NAME_CSS}、${GLYPHS}、${DOT} のどれかがない ${again}`], notes };
+    const list = faces(), [has, dotHas, dotIn] = glyphLists(), use = collect(), dot = [...collectDot()];
     list.forEach((f) => { if (!fs.existsSync(at(f.url.slice(1).split('?')[0]))) errors.push(`${CSS}: ファイルがない ${f.url}`); });
     // preload は css と同じURLでないと2回読み込んでしまう
     sitePages().flatMap((p) => p.files).forEach((p) => { for (const [, u] of read(p).matchAll(/href="(\/fonts\/[^"]+\.woff2[^"]*)"/g)) if (!list.some((f) => f.url === u)) errors.push(`${p}: preload のURLが ${CSS} と違う ${u} → node tools/build-site.js で書き出し直す`); });
@@ -93,12 +104,12 @@ function check() {
         const cover = new Set(list.filter((f) => f.weight === +w).flatMap((f) => [...f.chars]));
         used.forEach(([c, from]) => { if (has.has(c) && !cover.has(c)) (miss[c] = miss[c] || { from, w: [] }).w.push(w); });
     }
-    const bold = new Set(list.filter((f) => f.weight === NAME_WEIGHT).flatMap((f) => [...f.chars]));
-    [...use.deck, ...[...cardNames()].map((c) => [c, 'カードの名前'])].forEach(([c, from]) => { if (has.has(c) && !bold.has(c)) miss[c] = { from, w: [NAME_WEIGHT] }; });
-    const m = Object.entries(miss);
-    if (m.length) errors.push(`フォントに入れていない字が ${m.length} 字ある ${again}\n` + m.slice(0, 60).map(([c, x]) => `    ${c} U+${c.codePointAt(0).toString(16)}  太さ ${x.w.join('・')}  ${x.from}`).join('\n'));
-    const none = [...used, ...use.deck].filter(([c, from]) => from !== BASE && !has.has(c) && !/[\p{C}\p{Z}\p{M}]/u.test(c)).map(([c]) => c);
-    if (none.length) notes.push('このフォントに無い字（端末のフォントで出る）: ' + none.join(' '));
+    const lack = (name, rows) => { if (rows.length) errors.push(`${name}に入れていない字が ${rows.length} 字ある ${again}\n` + rows.slice(0, 60).map(([c, x]) => `    ${c} U+${c.codePointAt(0).toString(16)}  ${x}`).join('\n')); };
+    const none = (name, rows, h) => { const c = rows.filter(([c, from]) => from !== BASE && !h.has(c) && !/[\p{C}\p{Z}\p{M}]/u.test(c)).map(([c]) => c); if (c.length) notes.push(`${name}に無い字（端末のフォントで出る）: ` + c.join(' ')); };
+    lack(FAMILY, Object.entries(miss).map(([c, x]) => [c, `太さ ${x.w.join('・')}  ${x.from}`]));
+    lack(DOT, dot.filter(([c]) => dotHas.has(c) && !dotIn.has(c)));
+    none(FAMILY, used, has);
+    none('DotGothic16', dot, dotHas);
     const late = list.filter((f) => f.url.includes('-text.')).flatMap((f) => [...f.chars]).filter((c) => use.core.has(c));
     if (late.length) notes.push(`トップページの字が text に入っている（作り直すと軽くなる）: ${[...new Set(late)].join('')}`);
     return { errors, notes };
@@ -135,18 +146,20 @@ function glyphs(ttf) { // フォントが持っている字（cmap の format 12
 }
 async function build() {
     let subset, dir;
+    if (!fs.existsSync(at(DOT_TTF))) { console.error(`${DOT_TTF} がない。先に  node tools/build-dot-battle.mjs  を実行してください`); process.exit(1); }
     try { subset = require('subset-font'); dir = path.dirname(require.resolve('@expo-google-fonts/m-plus-rounded-1c/package.json')); } catch (e) { console.error('先に  cd tools && npm install  を実行してください\n' + e.message); process.exit(1); }
     const ttf = Object.fromEntries(Object.entries(WEIGHTS).map(([w, n]) => [w, fs.readFileSync(path.join(dir, n, `MPLUSRounded1c_${n}.ttf`))]));
     const all = Object.values(ttf).map(glyphs), has = new Set([...all[0]].filter((c) => all.every((s) => s.has(c))));
     const use = collect(), base = Object.fromEntries(Object.entries(use).map(([k, m]) => [k, [...m.keys()].filter((c) => has.has(c))]));
     const names = nameSlices(has, Object.values(base).flat());
     fs.mkdirSync(at('fonts'), { recursive: true });
-    const css = { [CSS]: [], [NAME_CSS]: [] }, keep = new Set();
+    const css = { [CSS]: [], [NAME_CSS]: [] }, keep = new Set([path.basename(DOT)]);
+    const cut = (font, chars) => subset(font, chars.join(''), { targetFormat: 'woff2', keepFeatures: ['ccmp', 'liga', 'kern', 'mark', 'mkmk'], dropTables: ['vhea', 'vmtx'] });
     for (const w of Object.keys(WEIGHTS)) {
         let sum = 0;
-        for (const [slice, chars] of Object.entries({ ...base, ...names })) {
-            if (!chars.length || (+w !== NAME_WEIGHT && (slice === 'deck' || slice in names))) continue;
-            const data = await subset(ttf[w], chars.join(''), { targetFormat: 'woff2', keepFeatures: ['ccmp', 'liga', 'kern', 'mark', 'mkmk'], dropTables: ['vhea', 'vmtx'] });
+        for (const [slice, chars] of Object.entries(+w === NAME_WEIGHT ? { ...base, ...names } : base)) {
+            if (!chars.length) continue;
+            const data = await cut(ttf[w], chars);
             const name = `${FILE}-${w}-${slice}.woff2`, v = require('crypto').createHash('sha256').update(data).digest('hex').slice(0, 8);
             fs.writeFileSync(at('fonts/' + name), data); keep.add(name); sum += data.length;
             css[slice in names ? NAME_CSS : CSS].push(`@font-face{font-family:'${FAMILY}';font-style:normal;font-weight:${w};font-display:swap;src:url(/fonts/${name}?v=${v}) format('woff2');unicode-range:${toRange(chars)}}`);
@@ -154,9 +167,12 @@ async function build() {
         }
         console.log(`  太さ ${w} の合計 ${(sum / 1024).toFixed(0)}KB`);
     }
+    const dotTtf = fs.readFileSync(at(DOT_TTF)), dotHas = glyphs(dotTtf), dotIn = [...collectDot().keys()].filter((c) => dotHas.has(c)), dotData = await cut(dotTtf, dotIn);
+    fs.writeFileSync(at(DOT), dotData);
+    console.log(`${path.basename(DOT)}  ${dotIn.length}字  ${(dotData.length / 1024).toFixed(1)}KB`);
     fs.readdirSync(at('fonts')).filter((f) => f.endsWith('.woff2') && !keep.has(f)).forEach((f) => fs.unlinkSync(at('fonts/' + f)));
     for (const [f, rules] of Object.entries(css)) fs.writeFileSync(at(f), `/* node tools/build-fonts.js が書き出したもの（直接編集しない）。フォントのライセンスは /fonts/OFL.txt */\n${rules.join('\n')}\n`);
-    fs.writeFileSync(at(GLYPHS), `# このフォントが持っている字の一覧（build-fonts.js --check が使う。ページからは読まない）\n${toRange(has)}\n`);
+    fs.writeFileSync(at(GLYPHS), ['# build-fonts.js --check が使う字の一覧。ページからは読まない', `# ${FAMILY} が持っている字`, toRange(has), '# DotGothic16 が持っている字', toRange(dotHas), `# そのうち ${path.basename(DOT)} に入れた字`, toRange(dotIn), ''].join('\n'));
     require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-site.js')], { stdio: 'inherit' });
 }
 

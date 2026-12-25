@@ -65,7 +65,7 @@
             var cover = deck.slice().sort(function (a, b) { return RARE[b.rarity] - RARE[a.rarity] || b.cost - a.cost || a.id - b.id; })[Math.floor(random() * 3)];
             var pal = shuffle(deck.slice(), random).find(function (c) { return c !== cover && c.name !== cover.name && (cover.name + c.name).length <= 16 && (cover.en + c.en).length <= 32; });
             return { ids: deck.sort(function (a, b) { return a.cost - b.cost || a.id - b.id; }).map(function (c) { return c.id; }), cover: cover.id,
-                ja: cover.name + (pal ? 'と' + pal.name + 'と18枚' : 'と19枚'), en: cover.en + (pal ? ', ' + pal.en + ' + 18' : ' + 19') };
+                ja: cover.name + (pal ? 'と' + pal.name + 'と18枚' : 'と19枚'), en: cover.en + (pal ? ', ' + pal.en + ' and 18 more' : ' and 19 more') };
         }
 
         // 種族でまとめる。アプリの「自動で編成」に組んでもらう。渡すのは、くじで選んだ一部のカード（種族は30枚ほど、ほかは20枚に1枚）で、うち5枚は必ず入れてもらう。いつも同じカードばかりにならないように

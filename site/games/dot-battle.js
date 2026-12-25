@@ -14,12 +14,10 @@
 const SERVER = '';
 const FOE_POWER = require('../../play/dot-battle/deal.json').foePower === 'own';   // コンピューターもリーダースキルを使うか
 const APP = require('../apps.js').find((a) => a.id === 'dotgacha');
-// デッキの組み方を選ぶ欄。はじめの画面と、決着のあとに出す（どちらで選んでも同じ）
-const kinds = (t, at) => `<fieldset class="kinds" id="${at}"><legend class="sr-only">${t.kinds}</legend>${['r', 't'].map((k) => `<label><input type="radio" name="${at}" value="${k}" autocomplete="off"${k === 'r' ? ' checked' : ''}><span><b>${t['kind_' + k]}</b><small>${t['kindSub_' + k]}</small></span></label>`).join('')}</fieldset>`;
 module.exports = {
+    head: [['home', 'portrait'], ['home-wide', 'landscape']].map(([f, way]) => `<link rel="preload" as="image" href="/play/dot-battle/img/${f}.webp" media="(orientation: ${way})">`),   // うしろの風景。CSS を待たずに読み始める
     slug: 'dot-battle', released: '2026-12-25', updated: '2026-12-25', genre: 'card', langs: ['ja', 'en'],
     color: '#1E6F86', app: 'dotgacha', schemaGenre: ['Card game', 'Strategy'], online: !!SERVER, ids: [], colors: {},
-    names: true, // デッキの名前に、どのカードの名前も入る
     scripts: [...(SERVER ? ['online.js'] : []), 'deal.js', 'game.js'],
     meta: {
         ja: {
@@ -45,7 +43,7 @@ module.exports = {
             faq: [
                 ['無料ですか？ 登録はいりますか？', '無料です。登録もインストールもいりません。'],
                 ['どんなデッキが配られますか？', '8,000種類以上のカードから、始めるたびにその場で組みます。「ごちゃまぜ」は、マナの量とカードの種類がかたよりすぎないようにするだけで、あとはランダムです。リーダースキルに決まったカードが要るときは、そのカードも何枚か入ります。「種族でまとめる」は、アプリの自動編成と同じルールで、同じ種族を中心に組みます。どちらも強さはそろえないので、勝つのが難しいデッキが来ることもあります。'],
-                ['配られたデッキはアプリでも使えますか？', 'デッキコードをコピーして、アプリのデッキ編成で読み込めます。ただし対戦に使えるのは、アプリで集めたカードだけです。'],
+                ['配られたデッキはアプリでも使えますか？', '対戦のあとに「使ったデッキ」を開くと、デッキコードをコピーできます。アプリのデッキ編成で読み込めますが、対戦に使えるのは、アプリで集めたカードだけです。'],
                 ['アプリの対戦と同じルールですか？', `同じルールです。体験版は早く決着するように、ライフを30ではなく20にしています。コンピューターとの対戦では、いつもあなたが先攻${FOE_POWER ? 'です。リーダースキルは、おたがいのデッキに1つずつ付きます。コンピューターは、多くのスキルをあなたより少ないマナで使います。' : 'で、相手はリーダースキルを使いません。'}`]
             ]
         },
@@ -72,7 +70,7 @@ module.exports = {
             faq: [
                 ['Is it free? Do I need an account?', 'It is free, with no account and nothing to install.'],
                 ['What decks can I get?', 'Every deck is built on the spot from more than 8,000 cards. “Anything goes” only keeps the mana costs and card types in balance. The rest is random, plus a few matching cards if your leader skill needs them. “Themed deck” follows the rules of the app’s auto-builder and builds around one tribe. Neither is balanced for strength, so you may get a deck that is hard to win with.'],
-                ['Can I use my deck in the app?', 'You can copy the deck code and load it in the app’s deck builder. In battles you can only use cards you have collected in the app.'],
+                ['Can I use my deck in the app?', 'Yes. After a battle, open “My deck” and copy the deck code, then load it in the app’s deck builder. In battles you can only use cards you have collected in the app.'],
                 ['Are the rules the same as in the app?', `Yes. Both sides start with 20 life instead of 30, so a game is shorter. Against the computer you always go first${FOE_POWER ? '. Each deck comes with one leader skill, and the computer pays less mana than you for most of them.' : ', and the computer has no leader skill.'}`]
             ]
         }
@@ -85,67 +83,69 @@ module.exports = {
             <!-- はじめの画面 -->
             <div class="scr scr-title" id="scr-title">
                 <h1 class="dcb-logo"><img src="/play/dot-battle/img/logo${lang === 'ja' ? '' : '-' + lang}.webp" alt="${esc(t.name)}" width="720" height="${lang === 'ja' ? 373 : 329}" fetchpriority="high"><span class="trial" aria-hidden="true">${t.trial}</span></h1>
-                <div class="panel">
-                    <p class="headline">${t.headline}</p>
-                    <ul class="rules">${t.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
-                    <p class="same" id="same" hidden></p>
-                    ${kinds(t, 'kinds')}
-                    <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">${t.start}</button>
-                    <p class="note">${t.note}</p>
+                <div class="menu">
+                    <div class="box">
+                        <p class="headline">${t.headline}</p>
+                        <p class="same" id="same" hidden></p>
+                        <fieldset class="kinds" id="kinds"><legend class="sr-only">${t.kinds}</legend>${['r', 't'].map((k) => `<label><input type="radio" name="kind" value="${k}" autocomplete="off"${k === 'r' ? ' checked' : ''}><span><b>${t['kind_' + k]}</b><small>${t['kindSub_' + k]}</small></span></label>`).join('')}</fieldset>
+                    </div>
+                    <button class="bt bt-gold" id="btn-start" type="button">${t.start}</button>
                 </div>
+                <p class="note">${t.note}</p>
             </div>
 
-            <!-- 20枚を配る画面 -->
+            <!-- 20枚を配る画面。決着のあとに「使ったデッキ」を見る画面も兼ねる -->
             <div class="scr scr-deal" id="scr-deal" hidden>
-                <div class="deal-head"><p class="deal-kicker" id="deal-kicker"></p><h2 class="deal-name" id="deal-name"></h2></div>
-                <div class="power off" id="power"><p class="power-head"><span class="power-label">${t.power}</span><b id="power-name"></b><span class="power-cost" id="power-cost"></span></p><p id="power-text"></p></div>
-                <ul class="deal-grid" id="deal-grid"></ul>
-                <div class="deal-foot">
+                <div class="box deal">
+                    <h2 class="deal-name" id="deal-name"></h2>
+                    <div class="power off" id="power"><span class="power-art" id="power-art" aria-hidden="true"></span><p class="power-head"><small>${t.power}</small><b id="power-name"></b><span id="power-cost"></span></p><p class="power-text" id="power-text"></p></div>
+                    <div class="deal-cards"><ul class="deal-grid" id="deal-grid"></ul></div>
                     <p class="deal-status" id="deal-status" role="status"></p>
-                    <button class="btn btn-pink btn-big btn-block" id="btn-go" type="button">${t.go}</button>
-                    <button class="btn btn-ghost" id="btn-redraw" type="button"></button>
+                    <div class="deal-foot">
+                        <button class="bt bt-gold" id="btn-go" type="button">${t.go}</button>
+                        <button class="bt" id="btn-redraw" type="button"></button>
+                        <button class="bt" id="btn-code" type="button" hidden>${t.code}</button>
+                        <button class="bt" id="btn-back" type="button" hidden>${t.back}</button>
+                    </div>
                 </div>
             </div>
 
             <!-- 決着のあと -->
             <div class="scr scr-over" id="scr-over" hidden>
-                <div class="over">
-                    <h2 class="over-head" id="o-head" tabindex="-1"></h2>
-                    <p class="over-sub"><span id="o-rounds"></span><span id="o-left"></span></p>
-                    <div><p class="over-tap">${t.overDeck}</p><ul class="over-deck" id="o-deck"></ul></div>
+                <div class="box over">
+                    <div class="over-head"><h2 id="o-head" tabindex="-1"></h2><p id="o-rounds"></p></div>
+                    <button class="bt bt-gold" id="btn-again" type="button">${t.again}</button>
                     <div class="app-box">
-                        <img src="${APP.icon}" alt="" width="64" height="64" loading="lazy">
-                        <div><h3>${t.appTitle}</h3><p>${t.appText}</p></div>
-                        <div class="stores" id="stores">
-                            <a class="btn" href="${ios}" target="_blank" rel="noopener" data-track="store:dotgacha-iphone">iPhone</a>
-                            <a class="btn" href="${android}" target="_blank" rel="noopener" data-track="store:dotgacha-android">Android</a>
+                        <img src="${APP.icon}" alt="" width="48" height="48" loading="lazy">
+                        <h3>${t.appTitle}</h3>
+                        <div class="stores">
+                            <a class="bt" id="store-ios" href="${ios}" target="_blank" rel="noopener" data-track="store:dotgacha-iphone">App Store</a>
+                            <a class="bt" id="store-android" href="${android}" target="_blank" rel="noopener" data-track="store:dotgacha-android">Google Play</a>
                         </div>
                     </div>
-                    ${kinds(t, 'kinds-again')}
-                    <button class="btn btn-pink btn-big btn-block" id="btn-again" type="button">${t.again}</button>
                     <div class="over-row">
-                        <button class="btn btn-ghost" id="btn-invite" type="button">${t.invite}</button>
-                        <button class="btn btn-x" id="btn-share" type="button">𝕏 ${t.share}</button>
+                        <button class="bt" id="btn-deck" type="button">${t.usedDeck}</button>
+                        <button class="bt" id="btn-invite" type="button">${t.invite}</button>
+                        <button class="bt" id="btn-share" type="button">𝕏 ${t.share}</button>
                     </div>
-                    <p class="code-row"><button class="link" id="btn-code" type="button">${t.code}</button><span>${t.codeNote}</span></p>
+                    <button class="bt bt-text" id="btn-title" type="button">${t.toTitle}</button>
                 </div>
             </div>
         </div>
 
         <!-- カードの詳細 -->
         <dialog class="cd" id="card" aria-labelledby="card-name">
-            <div class="cd-box">
-                <button class="cd-close" id="card-close" type="button" aria-label="${esc(t.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+            <div class="box cd-box">
                 <div class="cd-body" id="card-body" aria-live="polite"></div>
-                <div class="cd-nav"><button class="btn btn-ghost" id="card-prev" type="button">${t.prev}</button><span id="card-at"></span><button class="btn btn-ghost" id="card-next" type="button">${t.next}</button></div>
+                <div class="cd-nav"><button class="bt" id="card-prev" type="button">${t.prev}</button><button class="bt" id="card-close" type="button" autofocus>${t.close}</button><button class="bt" id="card-next" type="button">${t.next}</button></div>
             </div>
         </dialog>
 
         <!-- 対戦の画面。最初に押されたときに読み込み、対戦の間だけ全面に出す -->
         <div class="match" id="match" inert aria-hidden="true">
             <div class="match-frame" id="match-frame" data-title="${esc(t.frameTitle)}"></div>
-            <div class="hint" id="hint" role="status" hidden><p class="hint-main" id="hint-main"></p><p class="hint-sub" id="hint-sub"></p><button class="hint-ok" id="hint-ok" type="button">${t.hintOk}</button></div>
-            <div class="quit" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-h" hidden><div class="quit-box"><h2 id="quit-h">${t.quitTitle}</h2><button class="btn btn-pink btn-block" id="quit-no" type="button">${t.quitNo}</button><button class="btn btn-ghost btn-block" id="quit-yes" type="button">${t.quitYes}</button></div></div>
+            <div class="box hint" id="hint" role="status" hidden><p class="hint-main" id="hint-main"></p><p class="hint-sub" id="hint-sub"></p><button class="bt" id="hint-ok" type="button">${t.hintOk}</button></div>
+            <div class="quit" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-h" hidden><div class="box quit-box"><h2 id="quit-h">${t.quitTitle}</h2><button class="bt bt-gold" id="quit-no" type="button">${t.quitNo}</button><button class="bt" id="quit-yes" type="button">${t.quitYes}</button></div></div>
         </div>`;
     },
     result: () => null

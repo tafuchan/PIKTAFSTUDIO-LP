@@ -27,12 +27,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
-    <link rel="stylesheet" href="/css/fonts.css?v=6d296e7a">
-    <link rel="stylesheet" href="/css/fonts-names.css?v=2778cefb">
+    <link rel="stylesheet" href="/css/fonts.css?v=b1d6e7ad">
     <link rel="stylesheet" href="/css/play.css?v=1e071a94">
-    <link rel="stylesheet" href="/play/dot-battle/style.css?v=19b4b1f8">
+    <link rel="stylesheet" href="/play/dot-battle/style.css?v=156203e0">
     <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
     <script src="/js/analytics.js?v=360930c5"></script>
+    <link rel="preload" as="image" href="/play/dot-battle/img/home.webp" media="(orientation: portrait)">
+    <link rel="preload" as="image" href="/play/dot-battle/img/home-wide.webp" media="(orientation: landscape)">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"ドットカードバトル 体験版","url":"https://piktaf-studio.com/play/dot-battle/","description":"8,000種類以上のカードから、その場でランダムに組まれる20枚のデッキで、すぐに1戦できる無料カードゲーム。登録もインストールもなし、スマホでもPCでもブラウザで遊べます。アプリ「ドットガチャ」の対戦の体験版です。","image":"https://piktaf-studio.com/play/dot-battle/og/main.jpg","inLanguage":"ja","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","genre":["Card game","Strategy"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"datePublished":"2026-12-25","publisher":{"@type":"Organization","name":"PIKTAF STUDIO","url":"https://piktaf-studio.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ゲーム","item":"https://piktaf-studio.com/"},{"@type":"ListItem","position":2,"name":"ドットカードバトル 体験版"}]}]}</script>
 </head>
 <body>
@@ -59,67 +60,69 @@
             <!-- はじめの画面 -->
             <div class="scr scr-title" id="scr-title">
                 <h1 class="dcb-logo"><img src="/play/dot-battle/img/logo.webp" alt="ドットカードバトル 体験版" width="720" height="373" fetchpriority="high"><span class="trial" aria-hidden="true">体験版</span></h1>
-                <div class="panel">
-                    <p class="headline">ランダムに配られる20枚で、<br>1回勝負。</p>
-                    <ul class="rules"><li>カードを上へドラッグして出し、相手へドラッグして攻撃</li><li>相手のライフ20を先に0にしたら勝ち</li></ul>
-                    <p class="same" id="same" hidden></p>
-                    <fieldset class="kinds" id="kinds"><legend class="sr-only">デッキの組み方</legend><label><input type="radio" name="kinds" value="r" autocomplete="off" checked><span><b>ごちゃまぜ</b><small>8,000種類以上からランダム</small></span></label><label><input type="radio" name="kinds" value="t" autocomplete="off"><span><b>種族でまとめる</b><small>同じ種族を中心に組む</small></span></label></fieldset>
-                    <button class="btn btn-pink btn-big btn-block" id="btn-start" type="button">20枚もらって対戦する</button>
-                    <p class="note">登録なし・無料。音が出ます。最初の読み込みは約5MBです。</p>
+                <div class="menu">
+                    <div class="box">
+                        <p class="headline">ランダムな20枚で1回勝負</p>
+                        <p class="same" id="same" hidden></p>
+                        <fieldset class="kinds" id="kinds"><legend class="sr-only">デッキの組み方</legend><label><input type="radio" name="kind" value="r" autocomplete="off" checked><span><b>ごちゃまぜ</b><small>8,000種類以上から</small></span></label><label><input type="radio" name="kind" value="t" autocomplete="off"><span><b>種族でまとめる</b><small>同じ種族を中心に</small></span></label></fieldset>
+                    </div>
+                    <button class="bt bt-gold" id="btn-start" type="button">はじめる</button>
                 </div>
+                <p class="note">登録なし・無料 ／ 音が出ます ／ 読み込み約5MB</p>
             </div>
 
-            <!-- 20枚を配る画面 -->
+            <!-- 20枚を配る画面。決着のあとに「使ったデッキ」を見る画面も兼ねる -->
             <div class="scr scr-deal" id="scr-deal" hidden>
-                <div class="deal-head"><p class="deal-kicker" id="deal-kicker"></p><h2 class="deal-name" id="deal-name"></h2></div>
-                <div class="power off" id="power"><p class="power-head"><span class="power-label">リーダースキル</span><b id="power-name"></b><span class="power-cost" id="power-cost"></span></p><p id="power-text"></p></div>
-                <ul class="deal-grid" id="deal-grid"></ul>
-                <div class="deal-foot">
+                <div class="box deal">
+                    <h2 class="deal-name" id="deal-name"></h2>
+                    <div class="power off" id="power"><span class="power-art" id="power-art" aria-hidden="true"></span><p class="power-head"><small>リーダースキル</small><b id="power-name"></b><span id="power-cost"></span></p><p class="power-text" id="power-text"></p></div>
+                    <div class="deal-cards"><ul class="deal-grid" id="deal-grid"></ul></div>
                     <p class="deal-status" id="deal-status" role="status"></p>
-                    <button class="btn btn-pink btn-big btn-block" id="btn-go" type="button">対戦をはじめる</button>
-                    <button class="btn btn-ghost" id="btn-redraw" type="button"></button>
+                    <div class="deal-foot">
+                        <button class="bt bt-gold" id="btn-go" type="button">対戦開始</button>
+                        <button class="bt" id="btn-redraw" type="button"></button>
+                        <button class="bt" id="btn-code" type="button" hidden>デッキコードをコピー</button>
+                        <button class="bt" id="btn-back" type="button" hidden>戻る</button>
+                    </div>
                 </div>
             </div>
 
             <!-- 決着のあと -->
             <div class="scr scr-over" id="scr-over" hidden>
-                <div class="over">
-                    <h2 class="over-head" id="o-head" tabindex="-1"></h2>
-                    <p class="over-sub"><span id="o-rounds"></span><span id="o-left"></span></p>
-                    <div><p class="over-tap">使った20枚（タップで効果が読めます）</p><ul class="over-deck" id="o-deck"></ul></div>
+                <div class="box over">
+                    <div class="over-head"><h2 id="o-head" tabindex="-1"></h2><p id="o-rounds"></p></div>
+                    <button class="bt bt-gold" id="btn-again" type="button">もう一度</button>
                     <div class="app-box">
-                        <img src="/dotgacha/assets/icon-256.webp" alt="" width="64" height="64" loading="lazy">
-                        <div><h3>つづきはアプリで</h3><p>8,192種類のカードを集めて、自分だけのデッキで対戦。</p></div>
-                        <div class="stores" id="stores">
-                            <a class="btn" href="https://apps.apple.com/jp/app/id6791782195" target="_blank" rel="noopener" data-track="store:dotgacha-iphone">iPhone</a>
-                            <a class="btn" href="https://play.google.com/store/apps/details?id=com.piktaf.dotgacha&amp;referrer=utm_source%3Dpiktaf%26utm_medium%3Dweb%26utm_campaign%3Ddot-battle" target="_blank" rel="noopener" data-track="store:dotgacha-android">Android</a>
+                        <img src="/dotgacha/assets/icon-256.webp" alt="" width="48" height="48" loading="lazy">
+                        <h3>つづきはアプリ<br>「ドットガチャ」で</h3>
+                        <div class="stores">
+                            <a class="bt" id="store-ios" href="https://apps.apple.com/jp/app/id6791782195" target="_blank" rel="noopener" data-track="store:dotgacha-iphone">App Store</a>
+                            <a class="bt" id="store-android" href="https://play.google.com/store/apps/details?id=com.piktaf.dotgacha&amp;referrer=utm_source%3Dpiktaf%26utm_medium%3Dweb%26utm_campaign%3Ddot-battle" target="_blank" rel="noopener" data-track="store:dotgacha-android">Google Play</a>
                         </div>
                     </div>
-                    <fieldset class="kinds" id="kinds-again"><legend class="sr-only">デッキの組み方</legend><label><input type="radio" name="kinds-again" value="r" autocomplete="off" checked><span><b>ごちゃまぜ</b><small>8,000種類以上からランダム</small></span></label><label><input type="radio" name="kinds-again" value="t" autocomplete="off"><span><b>種族でまとめる</b><small>同じ種族を中心に組む</small></span></label></fieldset>
-                    <button class="btn btn-pink btn-big btn-block" id="btn-again" type="button">別の20枚でもう1回</button>
                     <div class="over-row">
-                        <button class="btn btn-ghost" id="btn-invite" type="button">友だちに送る</button>
-                        <button class="btn btn-x" id="btn-share" type="button">𝕏 結果をポスト</button>
+                        <button class="bt" id="btn-deck" type="button">使った​デッキ</button>
+                        <button class="bt" id="btn-invite" type="button">友だちに​送る</button>
+                        <button class="bt" id="btn-share" type="button">𝕏 ポスト</button>
                     </div>
-                    <p class="code-row"><button class="link" id="btn-code" type="button">デッキコードをコピー</button><span>アプリのデッキ編成で読み込めます。使えるのは、アプリで集めたカードだけです。</span></p>
+                    <button class="bt bt-text" id="btn-title" type="button">デッキの組み方を選び直す</button>
                 </div>
             </div>
         </div>
 
         <!-- カードの詳細 -->
         <dialog class="cd" id="card" aria-labelledby="card-name">
-            <div class="cd-box">
-                <button class="cd-close" id="card-close" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+            <div class="box cd-box">
                 <div class="cd-body" id="card-body" aria-live="polite"></div>
-                <div class="cd-nav"><button class="btn btn-ghost" id="card-prev" type="button">前へ</button><span id="card-at"></span><button class="btn btn-ghost" id="card-next" type="button">次へ</button></div>
+                <div class="cd-nav"><button class="bt" id="card-prev" type="button">前へ</button><button class="bt" id="card-close" type="button" autofocus>閉じる</button><button class="bt" id="card-next" type="button">次へ</button></div>
             </div>
         </dialog>
 
         <!-- 対戦の画面。最初に押されたときに読み込み、対戦の間だけ全面に出す -->
         <div class="match" id="match" inert aria-hidden="true">
             <div class="match-frame" id="match-frame" data-title="ドットカードバトルの対戦画面"></div>
-            <div class="hint" id="hint" role="status" hidden><p class="hint-main" id="hint-main"></p><p class="hint-sub" id="hint-sub"></p><button class="hint-ok" id="hint-ok" type="button">わかった</button></div>
-            <div class="quit" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-h" hidden><div class="quit-box"><h2 id="quit-h">対戦をやめますか？</h2><button class="btn btn-pink btn-block" id="quit-no" type="button">対戦にもどる</button><button class="btn btn-ghost btn-block" id="quit-yes" type="button">やめる</button></div></div>
+            <div class="box hint" id="hint" role="status" hidden><p class="hint-main" id="hint-main"></p><p class="hint-sub" id="hint-sub"></p><button class="bt" id="hint-ok" type="button">わかった</button></div>
+            <div class="quit" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-h" hidden><div class="box quit-box"><h2 id="quit-h">対戦をやめますか？</h2><button class="bt bt-gold" id="quit-no" type="button">対戦にもどる</button><button class="bt" id="quit-yes" type="button">やめる</button></div></div>
         </div>
     </div>
     <section class="wrap more" aria-labelledby="more-h">
@@ -150,7 +153,7 @@
             <section><h2>どんなゲーム？</h2><p>スマホアプリ「ドットガチャ」の対戦モード「ドットカードバトル」を、ブラウザで1戦から遊べる体験版です。カードを集めていなくても大丈夫。始めるたびに、8,000種類以上のカードから20枚のデッキをその場で組みます。</p><p>カードはどれもドット絵。「ごちゃまぜ」では、動物、食べ物、道具、神話の生き物が1つのデッキにならびます。強さはそろえていないので、とんでもなく弱いデッキが来ることも。「種族でまとめる」を選ぶと、鳥や料理など、同じ種族を中心にしたデッキになります。</p><p>遊んだ対戦は、同じ20枚・同じ相手のまま友だちに送れます。自分が負けたデッキで、友だちは勝てるでしょうか。</p></section>
             <section><h2>遊び方</h2><ul><li>自分の番に、手札のカードを上へドラッグすると出せます。左上の数字が、使うマナの量です</li><li>場のユニットを、相手のユニットかリーダーへドラッグすると攻撃します。出したばかりのユニットは、基本は次のターンから動けます</li><li>配られた20枚も、対戦中のカードも、タップすると効果が読めます。気に入らない20枚は、対戦の前に2回まで引き直せます</li><li>デッキには、リーダースキルが1つ付きます。自分の欄の右にある丸いボタンから、マナを払って1ターンに1回使えます。だれに効くかが自動で決まるスキルもあります</li><li>「ターン終了」で相手の番へ。先に相手のライフを0にしたら勝ちです</li><li>コンピューターとの対戦では、「AUTO」を押すと自動で戦ってくれます</li></ul></section>
 
-            <section><h2>よくある質問</h2><dl><dt>無料ですか？ 登録はいりますか？</dt><dd>無料です。登録もインストールもいりません。</dd><dt>どんなデッキが配られますか？</dt><dd>8,000種類以上のカードから、始めるたびにその場で組みます。「ごちゃまぜ」は、マナの量とカードの種類がかたよりすぎないようにするだけで、あとはランダムです。リーダースキルに決まったカードが要るときは、そのカードも何枚か入ります。「種族でまとめる」は、アプリの自動編成と同じルールで、同じ種族を中心に組みます。どちらも強さはそろえないので、勝つのが難しいデッキが来ることもあります。</dd><dt>配られたデッキはアプリでも使えますか？</dt><dd>デッキコードをコピーして、アプリのデッキ編成で読み込めます。ただし対戦に使えるのは、アプリで集めたカードだけです。</dd><dt>アプリの対戦と同じルールですか？</dt><dd>同じルールです。体験版は早く決着するように、ライフを30ではなく20にしています。コンピューターとの対戦では、いつもあなたが先攻です。リーダースキルは、おたがいのデッキに1つずつ付きます。コンピューターは、多くのスキルをあなたより少ないマナで使います。</dd></dl></section>
+            <section><h2>よくある質問</h2><dl><dt>無料ですか？ 登録はいりますか？</dt><dd>無料です。登録もインストールもいりません。</dd><dt>どんなデッキが配られますか？</dt><dd>8,000種類以上のカードから、始めるたびにその場で組みます。「ごちゃまぜ」は、マナの量とカードの種類がかたよりすぎないようにするだけで、あとはランダムです。リーダースキルに決まったカードが要るときは、そのカードも何枚か入ります。「種族でまとめる」は、アプリの自動編成と同じルールで、同じ種族を中心に組みます。どちらも強さはそろえないので、勝つのが難しいデッキが来ることもあります。</dd><dt>配られたデッキはアプリでも使えますか？</dt><dd>対戦のあとに「使ったデッキ」を開くと、デッキコードをコピーできます。アプリのデッキ編成で読み込めますが、対戦に使えるのは、アプリで集めたカードだけです。</dd><dt>アプリの対戦と同じルールですか？</dt><dd>同じルールです。体験版は早く決着するように、ライフを30ではなく20にしています。コンピューターとの対戦では、いつもあなたが先攻です。リーダースキルは、おたがいのデッキに1つずつ付きます。コンピューターは、多くのスキルをあなたより少ないマナで使います。</dd></dl></section>
 
         </div>
     </div>
@@ -163,9 +166,9 @@
             <small>&copy; 2026 PIKTAF STUDIO</small>
         </footer>
     </div>
-    <script src="/play/dot-battle/i18n/ja.js?v=bb67bbaa"></script>
+    <script src="/play/dot-battle/i18n/ja.js?v=d3e47983"></script>
     <script src="/play/kit/kit.js?v=a17abdee"></script>
-    <script src="/play/dot-battle/deal.js?v=1d1aa34d"></script>
-    <script src="/play/dot-battle/game.js?v=b71a8681"></script>
+    <script src="/play/dot-battle/deal.js?v=a2cfa266"></script>
+    <script src="/play/dot-battle/game.js?v=af4a4feb"></script>
 </body>
 </html>

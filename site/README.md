@@ -26,8 +26,15 @@
 3. `site/games/<slug>.js`（`horror-check.js` を写して直す）。英語がまだなら `langs: ['ja']` にすれば日本語だけ出る
 4. `site/config.js` の `games` の先頭に slug を足す
 5. 共有画像を `play/<slug>/og/main.jpg` と `og/<結果id>.jpg`、英語は `og/en/` に（1200x630）
-6. `node tools/build-site.js` → `node tools/build-fonts.js`（新しい漢字をフォントに足す。初回だけ `cd tools && npm install`。入力された名前やカードの名前を画面に出すゲームは、定義に `names: true` を書くと名前用の漢字も読む） → `node tools/build-og-top.js`（トップの共有画像） → `node tools/check-site.js`
+6. `node tools/build-site.js` → `node tools/build-fonts.js`（新しい漢字をフォントに足す。初回だけ `cd tools && npm install`。入力された名前を画面に出すゲームは、定義に `names: true` を書くと名前用の漢字も読む） → `node tools/build-og-top.js`（トップの共有画像） → `node tools/check-site.js`
 
 URLの決まり：日本語は `/play/<slug>/`、ほかの言語は前に付けるだけ（`/en/play/<slug>/`）。slug と結果の id は訳さない。
 css と js は、ページに書くときに中身から作った版（`?v=…`）が付く。css・js を直したら `node tools/build-site.js` で書き出し直す（忘れると check-site.js が知らせる）。
 画像・音・モデルは言語が違っても `/play/<slug>/…` の1か所だけに置くので、ゲームの中では必ず `/play/<slug>/` から始まる絶対パスで読む。
+
+## ドットカードバトル体験版の材料
+- 見た目はアプリの対戦モードに合わせる。板とボタンの枠は `play/dot-battle/app/battle_ui/` の `panel.webp`・`secondary.webp`・`primary.webp`、リーダースキルの絵はアプリの関数（`__battleLogHost.powerArt`）が作るものを、そのまま使う。金のボタンは1画面に1つ。枠の角は、せまい板では 16 fill / 8px、640px より広い画面では 30 fill / 15px（角の飾りを、途中で切らないため）
+- はじめ・デッキ・決着のどの画面も、送らずに1画面に収める（320x568 から 1920x1080 まで、日本語と英語）。デッキはいつも横5枚、縦4段。決着のあとの「使ったデッキ」は、デッキの画面を見るだけにして開く
+- 見た目を変えたら `node tools/build-dot-battle-og.js`（共有画像）と `node tools/build-clips.js dot-battle`（一覧の動画）も作り直す
+- 文字は、アプリと同じ DotGothic16。いちばん小さい字でも13px。決まった文言の字は `fonts/dotgothic16-ui.woff2`（`node tools/build-fonts.js` が作る。文言を直したら作り直す）、カードの名前など残りの字は `play/dot-battle/app/` にある元のファイルで出す
+- 背景の `img/home.webp`（縦長）と `img/home-wide.webp`（横長）は、アプリのホームの絵（ドットガチャの `tools/card_battle/runtime/castle-home.webp`）の右側だけを、描き足さずに切り出したもの。左から206pxまでにいる男の子と白い猫は入れない。作り方は `ffmpeg -i castle-home.webp -vf crop=770:1536:254:0 -pix_fmt bgra -c:v libwebp -compression_level 6 -quality 38 home.webp`、横長は `crop=770:578:254:0` と `-quality 80`
