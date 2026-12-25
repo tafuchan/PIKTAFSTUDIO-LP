@@ -26,7 +26,7 @@
 3. `site/games/<slug>.js`（`horror-check.js` を写して直す）。英語がまだなら `langs: ['ja']` にすれば日本語だけ出る
 4. `site/config.js` の `games` の先頭に slug を足す
 5. 共有画像を `play/<slug>/og/main.jpg` と `og/<結果id>.jpg`、英語は `og/en/` に（1200x630）
-6. `node tools/build-site.js` → `node tools/build-fonts.js`（新しい漢字をフォントに足す。初回だけ `cd tools && npm install`。入力された名前を画面に出すゲームは、定義に `typesName: true` を書くと名前用の漢字も読む） → `node tools/build-og-top.js`（トップの共有画像） → `node tools/check-site.js`
+6. `node tools/build-site.js` → `node tools/build-fonts.js`（新しい漢字をフォントに足す。初回だけ `cd tools && npm install`。入力された名前やカードの名前を画面に出すゲームは、定義に `names: true` を書くと名前用の漢字も読む） → `node tools/build-og-top.js`（トップの共有画像） → `node tools/check-site.js`
 
 URLの決まり：日本語は `/play/<slug>/`、ほかの言語は前に付けるだけ（`/en/play/<slug>/`）。slug と結果の id は訳さない。
 css と js は、ページに書くときに中身から作った版（`?v=…`）が付く。css・js を直したら `node tools/build-site.js` で書き出し直す（忘れると check-site.js が知らせる）。

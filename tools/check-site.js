@@ -69,7 +69,7 @@ try { require('child_process').execFileSync(process.execPath, [path.join(__dirna
 catch (e) { bad('css/fonts.css', '字が足りない。node tools/build-fonts.js を実行する\n' + String(e.stdout || '') + String(e.stderr || '')); }
 
 // 7. ドットカードバトル体験版の、書き出したバトルの画面と配るデッキ
-for (const [f, tool] of [[BATTLE, 'build-dot-battle.mjs'], ['play/dot-battle/decks.json', 'build-dot-battle-decks.mjs']]) {
+for (const [f, tool] of [[BATTLE, 'build-dot-battle.mjs'], ['play/dot-battle/deal.json', 'build-dot-battle-decks.mjs']]) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, tool), '--check'], { stdio: 'pipe' }); }
     catch (e) { bad(f, String(e.stderr || e).trim()); }

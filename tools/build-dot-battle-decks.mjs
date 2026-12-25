@@ -1,33 +1,44 @@
 #!/usr/bin/env node
-/* ドットカードバトル体験版で配るデッキ（play/dot-battle/decks.json）を作る
+/* ドットカードバトル体験版の、デッキの材料を作って試す。作るものは2つ
+   play/dot-battle/deal.json  体験版がその場でデッキを組むとき（play/dot-battle/deal.js）に読む言葉とリーダースキルの表。app/ か deal.js を変えたら --deal で作り直す（すぐ終わる）
+                              作り直すと版が変わり、前に送った友だちへのリンクは「新しい20枚を配ります」になる。動画と共有の絵のデッキ（build-clips.js・build-dot-battle-og.js の数字）も選び直す
+   play/dot-battle/decks.json 人との対戦のサーバーが番号で配る、作り置きのデッキ。コンピューターとの対戦では使わない
+
+   deal.json の使い方: node tools/build-dot-battle-decks.mjs --deal    作る
+           node tools/build-dot-battle-decks.mjs --try=200 [--jobs=2] [--kind=r|t] [--foe=own|none] [--seed=1] [--report=<ファイル>]
+                                                    体験版と同じ組み方で1つの種類につき200戦し、止まった対戦・勝率・ラウンド数を出す（半分は AUTO、半分ははじめての人に似せた動き。--jobs=3 で1分に約200戦）
+
+   decks.json の作り方
    デッキの組み方はアプリの「自動で編成」（battle_deck_ui.js の __battleDeckDraft）そのまま。2段で作る
    1段目は、8,192枚から --decks の数だけ自由に組む。2段目は、そこに出てこなかったカードを固定して組んだデッキを後ろに足し、全部のカードがどれかのデッキに入るようにする（入れると対戦が止まるカードは STOPS）
    能力に要る仲間がほとんど無いカードは、最後の手段として1つのデッキに1枚だけ、仲間が足りないまま入れる（結果の「仲間が足りないまま入れたカード」）
-   切り抜きの動画と共有の絵はデッキを番号で指しているので、ふだんは --extend で後ろに足す。全部を作り直したら、番号で指しているものも作り直す
+   ふだんは --extend で後ろに足す（番号と中身の組が変わらない。STOPS のカードを増やしたときは、それが入ったデッキを外してから足す）
    作ったデッキは全部、体験版と同じ対戦の処理で何度も戦わせ、止まる・必ず勝つ・必ず負けるデッキは作り直す
    材料は書き出し済みの play/dot-battle/app/ だけ（先に node tools/build-dot-battle.mjs）
-   使い方: node tools/build-dot-battle-decks.mjs [--decks=500] [--jobs=2] [--seed=20261223] [--report=<ファイル>]   2段とも作って試す（--jobs=3 で約55分）
-           node tools/build-dot-battle-decks.mjs --extend [--jobs=2] [--report=<ファイル>]   2段目だけ。今の decks.json のデッキは並びもそのままで、後ろに足す
+   decks.json の使い方: node tools/build-dot-battle-decks.mjs [--decks=500] [--jobs=2] [--seed=20261223] [--report=<ファイル>]   2段とも作って試す（--jobs=3 で約55分）
+           node tools/build-dot-battle-decks.mjs --extend [--jobs=2] [--report=<ファイル>]   2段目だけ。今の decks.json のデッキは並びもそのままで（STOPS のカードが入ったものは外す）、後ろに足す
            node tools/build-dot-battle-decks.mjs --names    英語の名前だけを付け直す（カードは変えない。すぐ終わる）
-           node tools/build-dot-battle-decks.mjs --check    decks.json が今の app/ と合っているか調べる */
+           node tools/build-dot-battle-decks.mjs --check    deal.json と decks.json が今の app/ と合っているか調べる */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { encodeDeck, decodeDeck } from './dot-battle-code.mjs';
 
-const DIR = path.resolve(import.meta.dirname, '../play/dot-battle'), APP = path.join(DIR, 'app'), FILE = path.join(DIR, 'decks.json');
+const DIR = path.resolve(import.meta.dirname, '../play/dot-battle'), APP = path.join(DIR, 'app'), FILE = path.join(DIR, 'decks.json'), DEAL = path.join(DIR, 'deal.json');
+const DotDeal = createRequire(import.meta.url)(path.join(DIR, 'deal.js'));
 const args = process.argv.slice(2), num = (name, fallback) => +(args.find((a) => a.startsWith(name + '=')) || '').split('=')[1] || fallback;
 const read = (f) => fs.readFileSync(path.join(APP, f), 'utf8'), json = (f) => JSON.parse(read(f));
 const HP = 20, GAMES = 6, ROUND_LIMIT = 60; // 体験版の体力、1つの役（先攻の客・相手のコンピューター）で戦う回数、これを過ぎたら決着しないとみなすラウンド
 // 入れると対戦が止まるカード（アプリ側の不具合）。コインは「にんにく」を元に作られていて野菜として数えられるので、後攻がコインを使ったあと、
 // 墓地の野菜「カード」を戻す効果がコインを選ぶと V05_MISSING_DINOSAUR_CORPSE で相手の番が進まなくなる。アプリを直して書き出し直したら、ここから消す
-// この4枚は、ほかのカードの「ランダムな料理カードを手札に加える」などで対戦中に手に入ることもある。それで止まるのは約2,000試合に1回で、デッキを選んでも防げない
-const STOPS = new Map([[3100364, 'ビゴス'], [3100425, 'ぶり大根鍋'], [3100632, 'パンツァネッラ'], [3100656, 'バブルアンドスクイーク']]);
+// この4枚（ビゴスからバブルアンドスクイークまで）は、「ランダムな料理カードを手札に加える」カードや、スキル「魔法の帽子」で対戦中に手に入ることもある。それで止まるのは約1,000試合に1回で、デッキを選んでも防げない
+// ツキノワグマは、敵リーダーへのダメージの数が決まらないまま処理される。ふだんは0ダメージになり、相手に装甲があると INVALID_AMOUNT で止まる
+const STOPS = new Map([[300129, 'ツキノワグマ'], [3100364, 'ビゴス'], [3100425, 'ぶり大根鍋'], [3100632, 'パンツァネッラ'], [3100656, 'バブルアンドスクイーク']]);
 const versionOf = (rules, decks) => createHash('sha256').update(rules + JSON.stringify(decks)).digest('hex').slice(0, 10);
-const randomFrom = (seed) => () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
+const { randomFrom, costOf } = DotDeal;
 
 /* ---------- 対戦の処理 ---------- */
 // ページの中のCPU戦（index.html の buildLocalEngineFactory）と同じ組み立て方。違いは、試すのに使う関数を expose で受け取ることだけ
@@ -49,11 +60,11 @@ const location=undefined,parent=undefined,top=undefined,fetch=()=>Promise.reject
 }
 
 // AUTO が、攻撃できないユニットに攻撃を命じることがある（「攻撃できない」と書かれたカードなど）。体験版では AUTO の印が消えるだけで対戦は続くので、refused に印を付けて次の手へ進む
-// 1試合。客（player）が先攻、相手（cpu）はリーダースキルなしで、体力はどちらも20。simple は「はじめての人」に似せた単純な動き
-async function playGame(make, { a, b, seed, simple }) {
+// 1試合。客（player）が先攻で、体力はどちらも20。simple は「はじめての人」に似せた単純な動き。foe は相手（cpu）のリーダースキル
+async function playGame(make, { a, b, seed, simple, foe = 'none' }) {
     const { engine, host, inside } = make(seed), choose = host.testBattle.chooseTargets;
     host.testBattle.chooseTargets = (req) => (req.who === 'player' ? Promise.resolve(inside.best(req.options, req.selector)) : choose(req)); // 客の対象選びも、AUTO と同じ点数で決める
-    engine.initialize([a.ids, b.ids], 'player', [a.powerId, 'none'], [HP, HP]);
+    engine.initialize([a.ids, b.ids], 'player', [a.powerId, foe], [HP, HP]);
     const heavy = (who) => engine.state[who].hand.flatMap((c, i) => (c.cost >= 4 ? [i] : []));
     const tired = new Set();
     let steps = 0, turn = 0, refused = false;
@@ -87,33 +98,64 @@ function simpleMove(state, inside, tired) {
     return { kind: 'end' };
 }
 
-/* ---------- デッキを作る ---------- */
-const STYLES = ['fast', 'balanced', 'heavy'];
+/* ---------- 配る材料（deal.json） ---------- */
+const planner = () => { const ui = read('battle_deck_ui.js'), at = ui.indexOf('// Owned-card deck planner.'); if (at < 0) throw Error('「自動で編成」が見つからない（app/ の作りが変わった）'); return ui.slice(at); };
 // 英語のデッキ名は、日本語の名前「種族・組み方」から決める（Bird Rush など）。種族はアプリの英語表示の言葉
 // 組み方はカードの文の言葉（Last Call・Trigger）か、カードゲームでふつうに使う短い言葉。アプリの言葉をつなぐと Dog Death Synergy のように読みにくい
 const THEME_EN = { 横展開: 'Swarm', 破壊時連携: 'Last Call', 登場時連携: 'Triggers', マジック連携: 'Magic', 大型展開: 'Giants', 回復連携: 'Healing', 種族連携: 'Tribe',
     速攻連携: 'Rush', スキル連携: 'Skills', 除去コントロール: 'Control', 守り: 'Defense', 墓地連携: 'Graveyard', バランス: 'Mix' };
 const TRIBE_EN = { 混成: 'Mixed', トップス: 'Tops', 靴: 'Shoe', ズボン: 'Trouser', コスメ: 'Cosmetics', 菓子: 'Sweets', 焼き菓子: 'Baked Sweets', チョコレート菓子: 'Chocolate' }; // 名前の先頭に置くと別の意味に読める言葉だけ
-function englishName(ja) {
-    const [tribe, theme] = ja.split('・'), t = TRIBE_EN[tribe] || (tribesEn ||= json('assets/assets/l10n/battle_text_en.json').tribes)[tribe], w = THEME_EN[theme];
-    if (!t || !w) throw Error(`英語の名前が決まらない ${ja}`);
-    return `${t} ${w}`;
-}
-let tribesEn = null;
+// 決まったカードが無いと働かないリーダースキルと、デッキに要る枚数
+const POWER_NEEDS = { cpu2: { tribe: '果物', n: 4 }, cpu4: { type: 'ACTION', n: 5 }, cpu10: { tribe: '動物', type: 'UNIT', n: 5 }, cpu12: { tribe: '魚', type: 'UNIT', n: 4 }, cpu23: { type: 'ACTION', n: 5 }, cpu34: { type: 'UNIT', maxCost: 2, n: 3 } };
+const SLOW_POWERS = ['cpu33', 'cpu40']; // 最大マナを増やすスキル。軽いカードを並べるデッキには付けない（「自動で編成」と同じ）
+// 相手（コンピューター）も、自分のデッキのリーダースキルを使うか（own か none）。ごちゃまぜの客の勝率は、own（1,000戦）が AUTO 52%・はじめての人に似せた動き 36%、none（800戦）が 61%・43%
+const FOE_POWER = 'own';
+const nameWords = () => ({ tribes: json('assets/assets/l10n/battle_text_en.json').tribes, names: TRIBE_EN, themes: THEME_EN }); // deal.js の english が読む。tribes はカードの詳細にも出す
 
+// deal.json の中身。リーダースキルの言葉は、対戦の画面に出るものと同じ（日本語は index.html、英語は battle_language.js の表）
+function dealData(POWERS) {
+    const page = read('card_battle/index.html'), layer = read('battle_language.js'), cut = (s, from, to) => { const a = s.indexOf(from), b = s.indexOf(to, a); if (a < 0 || b < 0) throw Error('app/ の作りが変わった ' + from); return s.slice(a + from.length, b); };
+    const words = new Map(vm.runInNewContext(`[${cut(layer, 'const WORDS = [', '\n  ];')}]`).map((r) => [r[0], r[1]])), basic = vm.runInNewContext(`(${cut(page, 'const LEADER_POWER_TEXT=', ';')})`);
+    const en = (ja) => { if (!words.get(ja)) throw Error('英語が無い ' + ja); return words.get(ja); };
+    // はじめから使えるものと、ストーリーで手に入るもの、62種類すべて
+    const powers = Object.values(POWERS).filter((p) => p.selectable && !p.hidden).map((p) => {
+        const text = p.description || basic[p.id].split('：')[1];
+        return { id: p.id, cost: p.cost, ja: { name: p.name, text }, en: { name: en(p.name), text: en(text) }, ...(POWER_NEEDS[p.id] && { need: POWER_NEEDS[p.id] }), ...(SLOW_POWERS.includes(p.id) && { slow: true }) };
+    });
+    const data = { foePower: FOE_POWER, stops: [...STOPS.keys()], ...nameWords(), powers };
+    // 版は、同じ seed から同じ対戦になるかどうかを決めるもの全部から作る（ルール、カード、「自動で編成」、deal.js、この中身）
+    const version = createHash('sha256').update([json('SOURCE.json').rulesVersion, ...['card_battle/catalog.json', 'card_battle/dg3-card-designs.json'].map(read), planner(), fs.readFileSync(path.join(DIR, 'deal.js'), 'utf8'), JSON.stringify(data)].join('\n')).digest('hex').slice(0, 8);
+    return { version, ...data };
+}
+function writeDeal(POWERS) {
+    const { powers, ...rest } = dealData(POWERS), line = (o) => JSON.stringify(o).slice(1, -1);
+    fs.writeFileSync(DEAL, `{${line(rest)},"powers":[\n${powers.map((p) => JSON.stringify(p)).join(',\n')}\n]}\n`);
+    console.log(`play/dot-battle/deal.json に、リーダースキル ${powers.length}種類（${(fs.statSync(DEAL).size / 1024).toFixed(0)}KB、版 ${rest.version}）`);
+}
+
+/* ---------- デッキを作る ---------- */
+// アプリの全カードと、リーダースキルの表と、「自動で編成」
+function appParts(make) {
+    const { engine, inside } = make(1), context = vm.createContext({});
+    vm.runInContext(planner(), context);
+    return { catalog: [...engine.cards.values()], POWERS: inside.POWERS, draft: context.__battleDeckDraft };
+}
+// ページと同じ配り手。data は deal.json
+function dealer(make, data = JSON.parse(fs.readFileSync(DEAL, 'utf8'))) {
+    const { catalog, draft } = appParts(make);
+    return DotDeal.create({ propose: draft.propose, cards: catalog, data });
+}
+const STYLES = ['fast', 'balanced', 'heavy'];
 // 2段目で1つのデッキに固定する枚数と、そのうちの種類ごとの上限。残りの7枚ほどは「自動で編成」が、足りない重さと役割を見て選ぶ
 const LOCK = 13, LOCK_MAX = { UNIT: 13, ACTION: 5, PERMANENT: 3, WEAPON: 1 };
 const CURVE = { fast: [3, 6, 5, 4, 2, 0], balanced: [2, 4, 5, 5, 3, 1], heavy: [1, 4, 4, 5, 3, 3] }; // 「自動で編成」の重さの目安（1以下・2・3・4・5と6・7以上）
 const CURVE_MEAN = CURVE.fast.map((n, i) => (n + CURVE.balanced[i] + CURVE.heavy[i]) / 3);
-const kindOf = (c) => (['AMULET', 'STADIUM'].includes(c.type) ? 'PERMANENT' : c.type), costOf = (c) => (c.cost <= 1 ? 0 : c.cost <= 4 ? c.cost - 1 : c.cost <= 6 ? 4 : 5);
+const kindOf = (c) => (['AMULET', 'STADIUM'].includes(c.type) ? 'PERMANENT' : c.type);
 
 function drafter(make, seed, skip) {
-    const { engine, inside } = make(1), catalog = [...engine.cards.values()], pool = catalog.filter((c) => !skip.has(c.id));
-    const ui = read('battle_deck_ui.js'), context = vm.createContext({});
-    vm.runInContext(ui.slice(ui.indexOf('// Owned-card deck planner.')), context);
-    const { propose, features, matches } = context.__battleDeckDraft;
+    const { catalog, POWERS, draft: { propose, features, matches } } = appParts(make), pool = catalog.filter((c) => !skip.has(c.id)), words = nameWords();
     // はじめから使えるリーダースキル（ストーリーを進めて増えるものは入れない）
-    const powers = Object.values(inside.POWERS).filter((p) => p.selectable && !p.hidden && !p.storyStage);
+    const powers = Object.values(POWERS).filter((p) => p.selectable && !p.hidden && !p.storyStage);
     propose(pool, [], 'balanced', '', { seed, powers, catalog }); // カードの文から仲間を読むための種族の言葉は propose が全カードから覚える。features を使う前に1回組んでおく
     // 種族ごとのデッキの数は、カードの多い種族ほど多く（枚数の平方根）。12枚に満たない種族は主役にしない
     const size = new Map(), random = randomFrom(seed), used = new Map(), names = new Map(), themes = new Map(), troubles = new Map();
@@ -176,7 +218,7 @@ function drafter(make, seed, skip) {
                 const n = serial++, style = STYLES[n % 3], { tribe, kept, allow } = choose(style, tries);
                 // 前のデッキで使ったカードほど、材料に入りにくくする（配るデッキ全体で、いろいろなカードに出会えるように）
                 const cards = pool.filter((c) => { const u = used.get(c.id) || 0; return !u || kept.includes(c.id) || random() < [0, .5, .25, .1][Math.min(u, 3)]; });
-                const p = propose(cards, kept, style, tribe, { seed: seed + n * 7, powers, catalog }), en = englishName(p.name);
+                const p = propose(cards, kept, style, tribe, { seed: seed + n * 7, powers, catalog }), en = DotDeal.english(p.name, words);
                 // 組み方の偏りと同じ名前の重なりを抑える
                 if (p.warnings.length) kept.filter((id) => id !== allow && p.diagnostics.unsupported.some((r) => r.id === id)).forEach((id) => this.trouble(id, '仲間になるカードが足りない', tribe));
                 const lonely = p.warnings.length === 1 && p.diagnostics.unsupported.length > 0 && p.diagnostics.unsupported.every((r) => r.id === allow);
@@ -264,6 +306,28 @@ function tester(decks, workers, seed) {
     };
 }
 
+// その場で配るデッキを、体験版と同じ配り方で組んで戦わせる。強さをそろえるためではなく、止まる対戦と、終わらない対戦を見つけるため
+async function tryDeals() {
+    const count = num('--try', 200), text = (name, fallback) => (args.find((a) => a.startsWith(name + '=')) || '').split('=')[1] || fallback, data = JSON.parse(fs.readFileSync(DEAL, 'utf8'));
+    const kinds = text('--kind', 'rt').split(''), own = text('--foe', data.foePower) === 'own', deal = dealer(engineFactory(), data), random = randomFrom(num('--seed', 1)), report = [];
+    const workers = pool(num('--jobs', 2));
+    for (const kind of kinds) {
+        const games = Array.from({ length: count }, (_, i) => {
+            const seed = Math.floor(random() * 4294967296), { me, foe, seed: battle } = deal.match(seed, kind);
+            return { a: me, b: foe, seed: battle, simple: i % 2 === 1, foe: own ? foe.powerId : 'none', link: `?m=${data.version}.${kind}.${seed.toString(36)}` };
+        });
+        const results = await workers.run(games, `${kind} の試合`);
+        for (const simple of [false, true]) {
+            const list = games.map((g, i) => ({ ...g, ...results[i] })).filter((g) => g.simple === simple), done = list.filter((g) => !g.error);
+            const row = { 組み方: kind, 相手のスキル: own ? 'own' : 'none', 動き: simple ? 'はじめての人' : 'AUTO', 数: list.length, 客の勝率: rate(done), ラウンド: spread(done.map((g) => g.round)), AUTOが止まった: list.filter((g) => g.refused).length, 止まった: list.filter((g) => g.error).map((g) => `${g.link} ${g.error}（${g.round}ラウンド）`) };
+            console.log(JSON.stringify(row)); report.push({ ...row, 一覧: list.map((g) => ({ link: g.link, me: g.a.code, foe: g.b.code, win: g.win, round: g.round, error: g.error, refused: g.refused })) });
+        }
+    }
+    workers.close();
+    const file = text('--report');
+    if (file) fs.writeFileSync(file, JSON.stringify(report, null, 1));
+}
+
 // 1段目。8,192枚から自由に組む。同じ組み方がデッキの9%を超えそうなら組み直し、出やすい守りや除去ばかりにせず、めったに出ない破壊時連携やスキル連携も混ぜる
 async function buildFirst(decks, test, make, seed) {
     const count = num('--decks', 500), draft = drafter(make, seed, STOPS), limits = { share: .09, patience: 30 }, from = Date.now();
@@ -293,7 +357,7 @@ async function buildRest(decks, test, make, seed) {
 async function build() {
     const seed = num('--seed', 20261223), make = engineFactory(), extend = args.includes('--extend'), from = Date.now();
     if (extend && current().stale) throw Error('decks.json の版が app/ と合わない。前からあるデッキも試し直すので、--extend を付けずに作り直す');
-    const source = json('SOURCE.json'), decks = extend ? current().decks : [], known = decks.length, workers = pool(num('--jobs', 2)), test = tester(decks, workers, seed);
+    const source = json('SOURCE.json'), decks = extend ? current().decks.filter((d) => !d.ids.some((id) => STOPS.has(id))) : [], known = decks.length, workers = pool(num('--jobs', 2)), test = tester(decks, workers, seed);
     if (!extend) await buildFirst(decks, test, make, seed);
     const { added, unplaced, lonely } = await buildRest(decks, test, make, seed);
 
@@ -317,36 +381,50 @@ async function build() {
     const file = args.find((a) => a.startsWith('--report='));
     if (file) fs.writeFileSync(file.slice(9), JSON.stringify({ ...result, 一覧: made.map((i, n) => ({ ...decks[i], visitor: rate(each[n].visitor), cpu: rate(each[n].cpu), games: each[n].visitor.length + each[n].cpu.length })) }, null, 1));
 }
+// デッキコードを読む（アプリの __battleDeckCode.decode と同じ形。作る方は deal.js の encode）
+function decode(code) {
+    const [, powerId, body] = code.split('.'), ids = [];
+    let id = 0, d = 0, scale = 1;
+    for (const b of Buffer.from(body || '', 'base64url')) { d += b % 128 * scale; scale *= 128; if (b < 128) { ids.push(id += d); d = 0; scale = 1; } }
+    return { ids, powerId };
+}
 // 今の decks.json。stale は、作ったときの app/ と今の app/ が違うとき
 function current() {
     const { version, decks } = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    return { version, list: decks, stale: version !== versionOf(json('SOURCE.json').rulesVersion, decks), decks: decks.map((d) => ({ ...decodeDeck(d.c), cover: d.k, ja: d.ja, en: d.en })) };
+    return { version, list: decks, stale: version !== versionOf(json('SOURCE.json').rulesVersion, decks), decks: decks.map((d) => ({ ...decode(d.c), cover: d.k, ja: d.ja, en: d.en })) };
 }
 function write(decks, source) {
-    const list = decks.map((d) => ({ c: encodeDeck(d.ids, d.powerId), k: d.cover, ja: d.ja, en: d.en }));
+    const list = decks.map((d) => ({ c: DotDeal.encode(d.ids, d.powerId), k: d.cover, ja: d.ja, en: d.en }));
     fs.writeFileSync(FILE, `{"version":"${versionOf(source.rulesVersion, list)}","decks":[\n${list.map((d) => JSON.stringify(d)).join(',\n')}\n]}\n`);
     console.log(`play/dot-battle/decks.json に ${list.length} デッキ（${(fs.statSync(FILE).size / 1024).toFixed(0)}KB）`);
 }
 // 名前の決め方だけを変えたとき。カードは変えないので、試合はやり直さない（版は変わるので、対戦サーバーにも同じ decks.json を渡し直す）
 function rename() {
-    write(current().decks.map((d) => ({ ...d, en: englishName(d.ja) })), json('SOURCE.json'));
+    write(current().decks.map((d) => ({ ...d, en: DotDeal.english(d.ja, nameWords()) })), json('SOURCE.json'));
 }
 
 function check() {
+    const make = engineFactory(), data = dealData(make(1).inside.POWERS), have = fs.existsSync(DEAL) ? JSON.stringify(JSON.parse(fs.readFileSync(DEAL, 'utf8'))) : '';
+    if (JSON.stringify(data) !== have) { console.error('play/dot-battle/deal.json が今の app/ や deal.js と合わない。node tools/build-dot-battle-decks.mjs --deal で作り直す'); process.exit(1); }
     const bad = [], { version, list, stale } = current(), cards = new Set(json('card_battle/catalog.json').items.map((c) => c.id)), dealt = new Set();
     if (stale) bad.push('版が app/ と合わない。カードの働きが変わったら node tools/build-dot-battle-decks.mjs で作り直して試す。対戦が止まる不具合を直しただけなら --names で版だけを付け直す');
     list.forEach((d, i) => {
-        const deck = decodeDeck(d.c), ids = deck?.ids || [];
+        const { ids, powerId } = decode(d.c);
         ids.forEach((id) => dealt.add(id));
-        if (ids.length !== 20 || new Set(ids).size !== 20 || ids.some((id) => !cards.has(id)) || encodeDeck(ids, deck.powerId) !== d.c) bad.push(`${i} 番のデッキが20種類のカードになっていない`);
+        if (ids.length !== 20 || new Set(ids).size !== 20 || ids.some((id) => !cards.has(id)) || DotDeal.encode(ids, powerId) !== d.c) bad.push(`${i} 番のデッキが20種類のカードになっていない`);
         else if (!ids.includes(d.k)) bad.push(`${i} 番の表紙のカードがデッキに入っていない`);
         if (!d.ja || !d.en || /[ぁ-んァ-ヶ一-龥]/.test(d.en)) bad.push(`${i} 番の名前がおかしい`);
     });
+    const deal = dealer(make, data);
+    for (const kind of ['r', 't']) for (let seed = 1; seed <= 20; seed++) {
+        const d = deal.make(seed, kind);
+        if (new Set(d.ids).size !== 20 || d.ids.some((id) => !cards.has(id) || STOPS.has(id)) || !d.ids.includes(d.cover) || !d.ja || /[ぁ-んァ-ヶ一-龥]/.test(d.en) || decode(d.code).ids.length !== 20) bad.push(`その場で組んだデッキがおかしい ${kind} ${seed}`);
+    }
     const never = [...cards].filter((id) => !dealt.has(id) && !STOPS.has(id)), stops = [...STOPS].filter(([id]) => dealt.has(id));
     if (stops.length) bad.push(`対戦が止まるカードがデッキに入っている ${stops.map(([, name]) => name).join(' ')}`);
     if (never.length) bad.push(`どのデッキにも入っていないカードが ${never.length}枚ある（--extend で足せる） ${never.slice(0, 10).join(' ')}`);
-    if (bad.length) { console.error('play/dot-battle/decks.json の問題\n  ' + bad.slice(0, 20).join('\n  ')); process.exit(1); }
-    console.log(`配るデッキは問題なし（${list.length} デッキ、カード ${dealt.size}種類、入れないカード ${STOPS.size}枚、版 ${version}）`);
+    if (bad.length) { console.error('配るデッキの問題\n  ' + bad.slice(0, 20).join('\n  ')); process.exit(1); }
+    console.log(`その場で配るデッキは問題なし（リーダースキル ${data.powers.length}種類、版 ${data.version}）\n作り置きのデッキは問題なし（${list.length} デッキ、カード ${dealt.size}種類、入れないカード ${STOPS.size}枚、版 ${version}）`);
 }
 
 if (args[0] === '--worker') {
@@ -355,4 +433,6 @@ if (args[0] === '--worker') {
     process.on('disconnect', () => process.exit(0));
 } else if (args.includes('--check')) check();
 else if (args.includes('--names')) rename();
+else if (args.includes('--deal')) writeDeal(engineFactory()(1).inside.POWERS);
+else if (args.some((a) => a.startsWith('--try='))) await tryDeals();
 else await build();

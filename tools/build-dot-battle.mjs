@@ -3,15 +3,13 @@
    app/ の中は、この道具の書き出しだけで作る。手で直さない（直す場所はドットガチャのリポジトリ）
    使い方: node tools/build-dot-battle.mjs [ドットガチャのフォルダ]      書き出す（省くと $DOTGACHA_DIR、それもなければ となりの dotgacha）
            node tools/build-dot-battle.mjs --check                      app/ が書き出したままか調べる（ドットガチャのフォルダはいらない）
-           node tools/build-dot-battle.mjs --local-art=<フォルダ>        下見用。カードの絵も手元から読む写しを、サイトの外のフォルダに作る
-                                            （絵は decks.json のカードだけ。--all-art を足すと全部で約82MB。書き出しと --check には関係しない） */
+           node tools/build-dot-battle.mjs --local-art=<フォルダ>        下見用。カードの絵（全部で約82MB）も手元から読む写しを、サイトの外のフォルダに作る。書き出しと --check には関係しない */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { decodeDeck } from './dot-battle-code.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..'), APP = path.join(ROOT, 'play/dot-battle/app'), DECKS = path.join(ROOT, 'play/dot-battle/decks.json');
+const ROOT = path.resolve(import.meta.dirname, '..'), APP = path.join(ROOT, 'play/dot-battle/app');
 const args = process.argv.slice(2), opt = (name) => args.filter((a) => a === name || a.startsWith(name + '=')).map((a) => a.slice(name.length + 1))[0];
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const stop = (message) => { console.error(message); process.exit(1); };
@@ -151,10 +149,7 @@ function preview({ out, src }, to) {
     const dir = path.resolve(to);
     need(path.relative(ROOT, dir).startsWith('..'), '下見用の写しはサイトの外に作る（公開するものと混ざるため） ' + dir);
     need(!fs.existsSync(dir) || !fs.readdirSync(dir).length || fs.existsSync(path.join(dir, 'PREVIEW.txt')), '空でないフォルダには作らない ' + dir);
-    const all = args.includes('--all-art');
-    need(all || fs.existsSync(DECKS), 'play/dot-battle/decks.json がない（先に tools/build-dot-battle-decks.mjs。または --all-art）');
     const catalog = JSON.parse(out.get('card_battle/catalog.json')), slug = new Map(catalog.categories.map((c) => [c.id, c.slug]));
-    const want = all ? null : new Set(JSON.parse(fs.readFileSync(DECKS, 'utf8')).decks.flatMap((d) => decodeDeck(d.c).ids));
     fs.rmSync(dir, { recursive: true, force: true });
     save(dir, out);
     save(dir, [['card_battle/index.html', out.get('card_battle/index.html').toString('utf8').replace('<head>', () => '<head>' + LOCAL_ART)], ['PREVIEW.txt', '下見用の写し。公開しない（tools/build-dot-battle.mjs --local-art）\n']]);
@@ -164,7 +159,6 @@ function preview({ out, src }, to) {
     const key = Buffer.from(found[1]);
     let count = 0, bytes = 0;
     for (const item of catalog.items) {
-        if (want && !want.has(item.id)) continue;
         const name = `${slug.get(item.c)}/${item.id}_full.webp`, data = fs.readFileSync(path.join(src, 'assets/sprites', name));
         if (data.subarray(0, 4).toString('latin1') !== 'RIFF') for (let i = 0; i < data.length; i++) data[i] ^= key[i % key.length];
         need(data.subarray(0, 4).toString('latin1') === 'RIFF', '絵が読めない ' + name);

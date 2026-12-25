@@ -18,23 +18,27 @@ const ROOT = path.join(__dirname, '..');
 const FPS = 15, W = 540, H = 720, MAX_MP4 = 350, MAX_JPG = 60; // 上限は KB
 
 const CLIPS = {
-    // 20枚が配られて、めくれる → 別の20枚。カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
+    // 20枚が配られて、めくれる（デッキ名とリーダースキルも出る）→ 別の20枚。カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
     'dot-battle': {
         langs: ['ja', 'en'], view: [360, 480], scale: 1.5,
-        css: `.scr-title,.deal-head,.deal-foot{display:none!important}
-            .scr-deal{padding:12px!important}.deal-grid{width:100%!important;gap:7px!important;padding-top:10px!important}`,
+        css: `.scr-title,.deal-kicker,.deal-foot{display:none!important}
+            .scr-deal{padding:10px!important;gap:8px!important;justify-content:center}.deal-head{margin:0!important}.deal-name{font-size:19px!important}
+            .deal-grid{width:288px!important;gap:6px!important;grid-template-columns:repeat(5,1fr)!important}`,
         async prepare(page) { await (await import(path.join(process.env.DOTGACHA_DIR || path.join(ROOT, '../dotgacha'), 'tools/card_battle/battle-screen.mjs'))).routeOutside(page); },
-        // 配られるデッキを決めておく（自分・相手・並びの順に3つずつ使う）。60 は菓子、64 は恐竜。decks.json を作り直したら選び直す
-        init: () => { const q = [0, 1, 1, 60, 1, 1, 64, 1, 1]; crypto.getRandomValues = (a) => { a[0] = q.length ? q.shift() : 1; return a; }; },
+        // 見せるデッキ（組み方と、?m= の終わりの数字）。1k7 はサイボーグとライオンとエビ、18 はドラゴン。deal.json の版が変わったら選び直す
+        decks: [['r', '1k7'], ['t', '18']],
         async record(g) {
             await g.open('#frame', () => document.querySelector('#btn-start'));
             const opened = () => !document.querySelector('#btn-go').disabled && [...document.querySelectorAll('#deal-grid img')].every((i) => i.complete && i.naturalWidth);
             await g.page.evaluate(() => document.querySelector('#btn-start').click());   // 1回目は読み込みのため（撮らない）
             await g.page.waitForFunction(opened, null, { timeout: 60000 });
             await g.freeze();
-            for (let k = 0; k < 2; k++) {
-                await g.page.evaluate(() => document.querySelector('#btn-again').click());
-                await g.rollUntil(opened); await g.roll(22);
+            for (const deck of CLIPS['dot-battle'].decks) {
+                await g.page.evaluate(([kind, seed]) => {
+                    crypto.getRandomValues = (a) => a.fill(parseInt(seed, 36));
+                    document.querySelector(`#kinds-again input[value="${kind}"]`).click(); document.querySelector('#btn-again').click();
+                }, deck);
+                await g.rollUntil(opened); await g.roll(26);
             }
             g.startAt(38);
         }

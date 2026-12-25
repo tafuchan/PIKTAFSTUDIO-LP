@@ -1,4 +1,4 @@
-{"version":"a489c2d3b1","decks":[
+{"version":"07a547059c","decks":[
 {"c":"DG1.flame.yo0GNQEF94wGqs8k0o0GlgHgphKY-3MVE0iHAy7kiAYekwHyiwYK","k":3200015,"ja":"豆・除去コントロール","en":"Bean Control"},
 {"c":"DG1.recruit.mrUYp6oSq7ySAYONBtuZDAUZEwkBAQIWDSsCER0IBA","k":3400070,"ja":"星・大型展開","en":"Star Giants"},
 {"c":"DG1.supply.vsIefvSmEpWNtwEIAyYFCgMBERYIFgYLHgGkkEM","k":3800054,"ja":"名所・守り","en":"Landmark Defense"},
@@ -139,7 +139,6 @@
 {"c":"DG1.spark.9poMvo8Gic4kps4kBAUNBAkDAwgEBQIEA7qnEs2tT_j6cw","k":1500012,"ja":"気象・除去コントロール","en":"Weather Control"},
 {"c":"DG1.recruit.v6gSvLUYbsGaDIDbKuPHW9mzGAEDAgERDCwCAQEBAQQ","k":3500088,"ja":"管楽器・守り","en":"Wind Instrument Defense"},
 {"c":"DG1.recruit.8qcSpAOstBjNvx4FBhMuWwEBAQQBvcVb9rgYqYkGlOFn5I0GhZ9J","k":1200015,"ja":"化石・マジック連携","en":"Fossil Magic"},
-{"c":"DG1.ward.4agSp4wGARsBAS4BBQECAgICAoCaDNqNBuT3No6VgAEi","k":400037,"ja":"亀・大型展開","en":"Turtle Giants"},
 {"c":"DG1.forge.890qCJPCHv36c-kCsMwkBAYcGy0XBW4Yr5gMLxTd6TAK","k":3900070,"ja":"乗り物・墓地連携","en":"Vehicle Graveyard"},
 {"c":"DG1.ward.1KgSzc4kKDcDBx8EAgMQHwwFDIaZDIKOBozMmAHy2iqatRg","k":900143,"ja":"樹木・マジック連携","en":"Tree Magic"},
 {"c":"DG1.flame.v6gS-JoMipwMotoq5OWkAbzcKsCNBpeNBgQCBwEBAyoKKQIhBA","k":5000096,"ja":"アンデッド・大型展開","en":"Undead Giants"},
@@ -345,7 +344,6 @@
 {"c":"DG1.ward.tNEkiagSps0khOJnnZ5JBgEBBwMDAQcBCAEJB7vqMPOmEg","k":4400034,"ja":"工芸・大型展開","en":"Craft Giants"},
 {"c":"DG1.spark.v6kSSEnLiga6mgwlJl0JHwH9mAwNMxFiD6e0GAzvuIYC","k":800048,"ja":"水棲・速攻連携","en":"Aquatic Rush"},
 {"c":"DG1.spark.g6kSwwKimAzj2Z4BjKUSsoQ9AQQKAQkDAQUBBQEBBLm5VQ","k":4400034,"ja":"工芸・種族連携","en":"Craft Tribe"},
-{"c":"DG1.ward.4agSlQKl9Tbs2yqjjQa-sIwBBQcKBA4LAQILCAwCCvHOJA","k":4300020,"ja":"行事・除去コントロール","en":"Event Control"},
 {"c":"DG1.flame.hpsMu4KxAYICh_M2-oM93acSAQICAQEMAwUDBBACAvC0GA","k":5300002,"ja":"妖精・守り","en":"Fairy Defense"},
 {"c":"DG1.supply.u6kSmM4k0ukwDgEGAQYBBAEIAwkFBuarT5jCHsTubd7CHg","k":1700039,"ja":"工具・墓地連携","en":"Tool Graveyard"},
 {"c":"DG1.spark.sI0GAgIwAwMgBgIEAgEFBuOcDOrZKruWgAG5pxLriHqnqBI","k":100018,"ja":"葉野菜・登場時連携","en":"Leafy Vegetable Triggers"},
@@ -873,5 +871,8 @@
 {"c":"DG1.supply.yZoMCwsECA8HBQIFAxQMAvOvjAEECA6qjQak3dsB","k":200035,"ja":"果物・マジック連携","en":"Fruit Magic"},
 {"c":"DG1.forge.ovc2KzQDBgIBDhQwCRYILbT-sAHlpxIIjo0G_uowzpBD","k":900123,"ja":"樹木・種族連携","en":"Tree Tribe"},
 {"c":"DG1.supply._5oMyKcSv5FDCRI-DRYBBAgGBRAGDZzOJPS0GI3UYdCJeg","k":1600189,"ja":"鉱物・マジック連携","en":"Mineral Magic"},
-{"c":"DG1.flame.u6kSjQHtlwzXmwzB9jaq4WehpxKk9zaT9zaWjQYFCwEEAggFCQYB","k":5500005,"ja":"異星・除去コントロール","en":"Alien World Control"}
+{"c":"DG1.flame.u6kSjQHtlwzXmwzB9jaq4WehpxKk9zaT9zaWjQYFCwEEAggFCQYB","k":5500005,"ja":"異星・除去コントロール","en":"Alien World Control"},
+{"c":"DG1.recruit.prUYNLi1GMaNBvLJmAEt-vY2CAULBA8BAgsJCgUHAQ","k":4300045,"ja":"行事・横展開","en":"Event Swarm"},
+{"c":"DG1.flame.1t4q76USD4G1GK2aDNjVYYuQQwMOChAFDgMDAwUEAwc","k":4300067,"ja":"行事・除去コントロール","en":"Event Control"},
+{"c":"DG1.spark.hrUYAh0uAgMDBQIDAZKpEjHQmQyVphKo_XPrphLStRiZmQzlhD0","k":400037,"ja":"亀・大型展開","en":"Turtle Giants"}
 ]}

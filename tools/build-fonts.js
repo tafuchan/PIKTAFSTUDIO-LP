@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..'), C = require('../site/config.js');
 const BASE = '基本の字';
 const FAMILY = 'M PLUS Rounded 1c', FILE = 'mplus-rounded-1c', CSS = 'css/fonts.css', NAME_CSS = 'css/fonts-names.css', GLYPHS = 'fonts/glyphs.txt';
 const WEIGHTS = { 400: '400Regular', 700: '700Bold', 800: '800ExtraBold', 900: '900Black' };
-const NAME_WEIGHT = 800;        // 運勢診断で入力された名前を描く太さ。この太さだけ、残りの漢字も用意する（NAME_CSS。名前を入れるゲームのページだけが読む）
+const NAME_WEIGHT = 800;        // どんな字が来るか分からない名前（運勢診断で入力された名前、体験版のカードとデッキの名前）を描く太さ。この太さだけ、残りの漢字も用意する（NAME_CSS。site/games の names が true のページだけが読む）
 const at = (f) => path.join(ROOT, f), read = (f) => fs.readFileSync(at(f), 'utf8');
 
 /* ---------- サイトで使っている字を集める ---------- */
@@ -25,6 +25,7 @@ const jsText = (s) => noComment(s).replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})/
 const cssText = (s) => (noComment(s).match(/content:[^;}]+/g) || []).join('').replace(/\\([0-9a-f]{4,6})\s?/gi, (m, h) => code(h));
 const strings = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
 const BATTLE = 'play/dot-battle/app'; // 書き出したバトルの画面は、自分のドット文字のフォントで描く
+const cardNames = () => (fs.existsSync(at(BATTLE)) ? JSON.parse(read(BATTLE + '/card_battle/catalog.json')).items.map((c) => c.n + c.en).join('') : '');
 const walk = (d, re) => (d !== BATTLE && fs.existsSync(at(d)) ? fs.readdirSync(at(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`, re) : re.test(e.name) ? [`${d}/${e.name}`] : [])) : []);
 
 const top = (l) => l.prefix.slice(1) + (l.prefix && '/') + 'index.html';
@@ -59,8 +60,8 @@ function collect() {
     pages.forEach((p) => parts(p.files).map(load).forEach(([f, s]) => add('text', s, f)));
     walk('play', /\.js$/).filter((f) => /\/i18n\/[\w-]+\.js$|\/results\.js$/.test(f)).forEach((f) => add('text', jsText(read(f)), f));
 
-    // 4. deck：体験版で配るデッキの名前（NAME_WEIGHT だけ）。text に入れると、ほかのページの読み込みまで重くなる
-    walk('play', /^decks\.json$/).forEach((f) => add('deck', JSON.parse(read(f)).decks.map((d) => d.ja + d.en).join(''), f));
+    // 4. deck：体験版のデッキの名前に入る種族と組み方、リーダースキル（NAME_WEIGHT だけ）。text に入れると、ほかのページの読み込みまで重くなる。カードの名前の残りの字は NAME_CSS から読む
+    walk('play', /^deal\.json$/).forEach((f) => { const d = JSON.parse(read(f)); add('deck', JSON.stringify([d.tribes, d.themes, d.powers]), f); });
     return set;
 }
 
@@ -92,9 +93,8 @@ function check() {
         const cover = new Set(list.filter((f) => f.weight === +w).flatMap((f) => [...f.chars]));
         used.forEach(([c, from]) => { if (has.has(c) && !cover.has(c)) (miss[c] = miss[c] || { from, w: [] }).w.push(w); });
     }
-    // デッキの名前は NAME_CSS を読まないページに出るので、deck の組に入っているかを見る
-    const inPage = new Set(list.filter((f) => f.weight === NAME_WEIGHT && !f.url.includes(`-${NAME_WEIGHT}-name`)).flatMap((f) => [...f.chars]));
-    use.deck.forEach((from, c) => { if (has.has(c) && !inPage.has(c)) miss[c] = { from, w: [NAME_WEIGHT] }; });
+    const bold = new Set(list.filter((f) => f.weight === NAME_WEIGHT).flatMap((f) => [...f.chars]));
+    [...use.deck, ...[...cardNames()].map((c) => [c, 'カードの名前'])].forEach(([c, from]) => { if (has.has(c) && !bold.has(c)) miss[c] = { from, w: [NAME_WEIGHT] }; });
     const m = Object.entries(miss);
     if (m.length) errors.push(`フォントに入れていない字が ${m.length} 字ある ${again}\n` + m.slice(0, 60).map(([c, x]) => `    ${c} U+${c.codePointAt(0).toString(16)}  太さ ${x.w.join('・')}  ${x.from}`).join('\n'));
     const none = [...used, ...use.deck].filter(([c, from]) => from !== BASE && !has.has(c) && !/[\p{C}\p{Z}\p{M}]/u.test(c)).map(([c]) => c);
