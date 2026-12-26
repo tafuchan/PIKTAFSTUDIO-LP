@@ -3,7 +3,7 @@
    カードの絵は手元の dotgacha から読む（DOTGACHA_DIR、なければ ../dotgacha）
    使い方: node tools/build-dot-battle-og.js [組み方.数字]   （友だちに送るリンク ?m= の、版のあと） */
 const fs = require('fs'), path = require('path'), http = require('http');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'play/dot-battle/og'), DECK = process.argv[2] || 'r.hn'; // 動物・食べもの・着物・水の妖精がまざった、明るい「ごちゃまぜ」。deal.json の版が変わったら選び直す
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'play/dot-battle/og'), DECK = process.argv[2] || 'r.hn'; // 生き物・食べもの・宝石・雪の妖精がまざった、明るい「ごちゃまぜ」。deal.json の版が変わったら選び直す
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // 左に題名とひとこと、右に配られる20枚
 const CSS = `.topbar,.more,.about-game,.end,.match{display:none!important}

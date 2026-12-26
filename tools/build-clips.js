@@ -23,8 +23,8 @@ const CLIPS = {
         langs: ['ja', 'en'], view: [360, 480], scale: 1.5,
         css: '.scr-title,.deal-status,.deal-foot{display:none!important}',
         async prepare(page) { await (await import(path.join(process.env.DOTGACHA_DIR || path.join(ROOT, '../dotgacha'), 'tools/card_battle/battle-screen.mjs'))).routeOutside(page); },
-        // 見せるデッキ（組み方と、?m= の終わりの数字）。1k7 はサイボーグとライオンとエビ、18 はドラゴン。deal.json の版が変わったら選び直す
-        decks: [['r', '1k7'], ['t', '18']],
+        // 見せるデッキ（組み方と、?m= の終わりの数字）。7e はトマトとヤドカリとウミネコ、18 はドラゴン。deal.json の版が変わったら選び直す
+        decks: [['r', '7e'], ['t', '18']],
         async record(g) {
             await g.open('#frame', () => document.querySelector('#btn-start'));
             const opened = () => !document.querySelector('#btn-go').disabled && [...document.querySelectorAll('#deal-grid img')].every((i) => i.complete && i.naturalWidth);

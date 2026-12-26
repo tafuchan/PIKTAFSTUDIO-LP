@@ -34,6 +34,7 @@ css と js は、ページに書くときに中身から作った版（`?v=…`�
 
 ## ドットカードバトル体験版の材料
 - 見た目はアプリの対戦モードに合わせる。板とボタンの枠は `play/dot-battle/app/battle_ui/` の `panel.webp`・`secondary.webp`・`primary.webp`、リーダースキルの絵はアプリの関数（`__battleLogHost.powerArt`）が作るものを、そのまま使う。金のボタンは1画面に1つ。枠の角は、せまい板では 16 fill / 8px、640px より広い画面では 30 fill / 15px（角の飾りを、途中で切らないため）
+- カードの顔（`game.js` の `face()` と `style.css` の `.cf`）は、アプリのカード（64x96）と同じ並びと寸法にする。枠は `play/dot-battle/app/card_battle/ui-card-a/` の `frame-*.webp`（数字のあるカード）と `frame-spell-*.webp`（種類の札が付くカード）、耐久の盾とスキルのマナは同じフォルダーの `socket-*.webp`、数字の字は `play/dot-battle/app/battle_ui/card-digits.ttf`。カードの詳細の印（◆ ⚔ ♥）は `glyphs.woff`、ことばの絵は `status-icons.webp` と骨のドクロ（どのことばにどの絵かは `style.css` の `.mk`）
 - はじめ・デッキ・決着のどの画面も、送らずに1画面に収める（320x568 から 1920x1080 まで、日本語と英語）。デッキはいつも横5枚、縦4段。決着のあとの「使ったデッキ」は、デッキの画面を見るだけにして開く
 - 見た目を変えたら `node tools/build-dot-battle-og.js`（共有画像）と `node tools/build-clips.js dot-battle`（一覧の動画）も作り直す
 - 文字は、アプリと同じ DotGothic16。いちばん小さい字でも13px。決まった文言の字は `fonts/dotgothic16-ui.woff2`（`node tools/build-fonts.js` が作る。文言を直したら作り直す）、カードの名前など残りの字は `play/dot-battle/app/` にある元のファイルで出す

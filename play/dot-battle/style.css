@@ -2,6 +2,8 @@
    見た目はアプリの対戦モードに合わせる（紺の板に細い金のドット枠、金のボタンは1画面に1つ、うしろは城と湖の風景）。枠の絵は app/battle_ui/ のものをそのまま使う */
 @font-face { font-family: 'DotUI'; src: url('/fonts/dotgothic16-ui.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }   /* このページの決まった文の字だけ */
 @font-face { font-family: 'BattlePixel'; src: url('/play/dot-battle/app/card_battle/DotGothic16-Regular.ttf') format('truetype'); font-weight: 100 1000; font-display: swap; }   /* 全部の字（2MB）。カードやデッキの名前など、配ったあとに出る所だけで使う */
+@font-face { font-family: 'BattlePixel'; src: url('/play/dot-battle/app/battle_ui/glyphs.woff') format('woff'); font-weight: 100 1000; font-display: swap; unicode-range: U+2665, U+2694, U+25C6; }   /* 数字の前の印（◆ ⚔ ♥） */
+@font-face { font-family: 'CardDigits'; src: url('/play/dot-battle/app/battle_ui/card-digits.ttf') format('truetype'); font-display: block; }   /* カードとスキルの数字 */
 .game-frame, .cd, .match {
     --ink: #F3E7C4; --gold: #FFE48A; --dim: #B4C9D7; --line: #6C8EA0; --well: #0B1C27; --focus: #8CE9FF;
     --ui: 'DotUI', system-ui, sans-serif; --any: 'BattlePixel', system-ui, sans-serif;
@@ -70,15 +72,15 @@
 .deal > * { flex: none; }
 .deal-name { padding: 0 14px; font: 400 18px/1.3 var(--any); color: var(--gold); text-align: center; text-wrap: balance; }
 .deal-name, .cd-main h2 { word-break: keep-all; overflow-wrap: anywhere; }   /* 折るのは、game.js が入れたことばの切れ目（wbr）だけ */
-.power { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 2px 10px; }
-.power-art { grid-row: 1 / 3; width: 64px; height: 64px; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 2px #2F4A59; }
+.power { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 2px 14px; }
+.power-art { grid-row: 1 / 3; position: relative; container-type: inline-size; width: 64px; height: 64px; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 2px #2F4A59; }
 .power-art svg { display: block; width: 100%; height: 100%; image-rendering: auto; }
 .power-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-family: var(--any); line-height: 1.25; }
 .power-head small { flex-basis: 100%; font-size: 13px; color: var(--dim); }
-.power-head span { color: #8FD3FF; }
+.power-art b { --u: min(2.5cqw, 2.2px); position: absolute; right: calc(-4 * var(--u)); bottom: calc(-3 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); background: url('/play/dot-battle/app/card_battle/ui-card-a/socket-mana.webp') center / 100% 100%; font-size: calc(11 * var(--u)); line-height: calc(20 * var(--u)); }   /* 使うマナ。場所も大きさも、アプリの「リーダースキルを選ぶ」（絵が40px）と同じ。大きな絵では、大きくなりすぎないところで止める */
 .power-text { min-height: 2.8em; font: 14px/1.4 var(--any); line-break: strict; text-wrap: pretty; }
 @container frame (min-width: 380px) { .power-text { word-break: auto-phrase; } }   /* せまい枠では、行が増えてカードが小さくなるので、ことばの途中でも折る */
-.power.off :is(.power-head, .power-text, svg) { visibility: hidden; }
+.power.off :is(.power-head, .power-text, .power-art > *) { visibility: hidden; }
 .power:not(.off) .power-art { background: none; box-shadow: none; }
 .deal-cards { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 .deal-grid { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--g); width: min(100cqw, (100cqh - 3 * var(--g)) / 1.2 + 4 * var(--g)); perspective: 900px; }
@@ -99,19 +101,19 @@
 .dc-back::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; background: #58C8E8; border: 2px solid #C9A24A; transform: translate(-50%, -50%) rotate(45deg); }
 @keyframes dealIn { from { opacity: 0; transform: translate(0, -60vh) rotate(-24deg); } }
 
-/* カードの顔（枠の絵も、絵・名前・数字の場所も、アプリのカードと同じ） */
-.cf { display: block; position: relative; width: 100%; aspect-ratio: 2 / 3; container-type: inline-size; color: #fff; background: #172333 url('/play/dot-battle/app/card_battle/ui-card-a/frame-N.webp') center / 100% 100%; font-family: var(--any); line-height: 1; }
-.cf[data-r="R"] { background-image: url('/play/dot-battle/app/card_battle/ui-card-a/frame-R.webp'); }
-.cf[data-r="SR"] { background-image: url('/play/dot-battle/app/card_battle/ui-card-a/frame-SR.webp'); }
-.cf[data-r="UR"] { background-image: url('/play/dot-battle/app/card_battle/ui-card-a/frame-UR.webp'); }
-.cf img { position: absolute; left: 7%; top: 8%; width: 86%; height: 46%; object-fit: contain; image-rendering: pixelated; }
-.cf-name { position: absolute; left: 6%; right: 6%; top: 55%; height: 27%; display: grid; place-content: center; text-align: center; line-height: 1.04; overflow: hidden; white-space: nowrap; }
-.cf b { position: absolute; display: grid; place-items: center; font-size: 17cqw; }
-.cf-cost { left: 3%; top: 2%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: #177BAD; border: 1px solid #C0EFFF; }
-.cf-atk, .cf-hp { bottom: 3.5%; min-width: 25%; height: 14%; border-radius: 4px; border: 1px solid #F1E5CC; }
-.cf-atk { left: 7%; background: #A92241; }
-.cf-hp { right: 7%; background: #227B48; }
-.cf-kind { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; font-size: 13cqw; }
+/* カードの顔。枠の絵も、絵・名前・数字の場所と大きさも、アプリのカード（64x96）と同じ。--u は、アプリのカードの 1px */
+.cf { --u: 1.5625cqw; display: block; position: relative; width: 100%; aspect-ratio: 2 / 3; container-type: inline-size; color: #fff; background: #172333 center / 100% 100%; font-family: var(--any); line-height: 1; }
+.cf > * { position: absolute; }
+.cf img { left: calc(4 * var(--u)); top: calc(25 * var(--u)); width: calc(56 * var(--u)); height: calc(51 * var(--u)); object-fit: contain; }
+.cf-name { left: calc(23 * var(--u)); top: calc(4.3 * var(--u)); width: calc(144 * var(--u)); height: calc(68 * var(--u)); transform: scale(0.25); transform-origin: 0 0; display: grid; place-content: center; text-align: center; line-height: 1.02; white-space: nowrap; }   /* 4倍の大きさで組んで縮める（小さい字のまま組むと、行の場所が1px単位に丸められて、名前の札からずれる） */
+.cf-kind { left: calc(10 * var(--u)); top: calc(80 * var(--u)); width: calc(44 * var(--u)); font-size: calc(8 * var(--u)); line-height: 1.25; text-align: center; white-space: nowrap; }
+.cf b { top: calc(76 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(21 * var(--u)); }
+.cf .cf-cost { left: calc(1 * var(--u)); top: calc(1 * var(--u)); width: calc(21 * var(--u)); }
+.cf-atk { left: calc(1 * var(--u)); }
+.cf-hp { left: calc(43 * var(--u)); }
+.cf-uses { background: url('/play/dot-battle/app/card_battle/ui-card-a/socket-durability.webp') center / 100% 100%; }
+/* 受け皿の上の数字（黒いふちの太さは、アプリのカードの 1px） */
+.cf b, .power-art b, .mk { display: grid; place-items: center; font-family: 'CardDigits', var(--any); color: #fff; text-shadow: var(--u) 0 #000, calc(-1 * var(--u)) 0 #000, 0 var(--u) #000, 0 calc(-1 * var(--u)) #000, var(--u) var(--u) #000; }
 
 /* カードの詳細 */
 .cd { margin: auto; padding: 0; border: 0; background: none; width: min(440px, 100% - 12px); max-width: none; max-height: none; overflow: visible; }
@@ -120,17 +122,28 @@
 .cd-body { flex: 1; min-height: 0; padding-bottom: 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #C9A24A transparent; font-family: var(--any); line-break: strict; word-break: auto-phrase; text-wrap: pretty; -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }   /* 下のふちをぼかして、続きがあると分かるようにする */
 .cd-top { display: grid; grid-template-columns: min(40%, 160px) 1fr; gap: 14px; }
 .cd-main { display: grid; align-content: start; gap: 8px; }
-.cd-type { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); }
-.cd-rare { padding: 0 6px; border: 1px solid var(--line); background: #0D2230; color: var(--ink); }
-.cd-at { margin-left: auto; white-space: nowrap; }
+.cd-type { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--dim); }
+.cd-rare { padding: 0 5px; border: 1px solid #797E88; border-radius: 4px; background: #243340; color: #E6EAF0; }
+.cd-rare[data-r="R"] { border-color: #73BBDF; color: #B6E5FF; } .cd-rare[data-r="SR"] { border-color: #BC82DE; color: #EBC5FF; } .cd-rare[data-r="UR"] { border-color: #D7B459; color: #FFE49B; }
+.cd-at { margin-left: auto; } .cd-at, .cd-pair { white-space: nowrap; }
 .cd-main h2 { font-size: 20px; line-height: 1.3; color: #FFF3CF; text-wrap: wrap; }
 .cd-num { display: flex; flex-wrap: wrap; gap: 4px; }
-.cd-num div { display: flex; align-items: baseline; gap: 4px; padding: 1px 6px; border: 1px solid var(--line); background: #0D2230; }
-.cd-num dt { font-size: 13px; color: var(--dim); } .cd-num dd { font-size: 18px; }
-.cd-tribes { display: flex; flex-wrap: wrap; gap: 6px; } .cd-tribes > span:not(.sr-only) { padding: 0 8px; border: 1px solid #8A7546; background: #2A2412; color: #F3E1AA; font-size: 14px; }
-.cd-text { margin-top: 12px; padding: 10px 12px; border: 1px solid #8A7546; background: var(--well); font-size: 16px; line-height: 1.6; white-space: pre-line; }
+.cd-num div { display: flex; align-items: baseline; gap: 5px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: #0D2230; font-size: 16px; }
+.cd-tribes { display: flex; flex-wrap: wrap; gap: 6px; } .cd-tribes > span:not(.sr-only) { padding: 0 8px; border: 1px solid #8A7546; border-radius: 4px; background: #2A2412; color: #F3E1AA; font-size: 14px; }
+.cd-text { margin-top: 12px; padding: 10px 12px; border: 1px solid #8A7546; border-radius: 4px; background: var(--well); font-size: 16px; line-height: 1.6; white-space: pre-line; }
 .cd h3 { margin: 14px 0 4px; font-size: 14px; color: #D9C07E; }
-.cd-words, .cd-made { list-style: none; display: grid; gap: 8px; font-size: 14px; line-height: 1.6; }
+.cd-words, .cd-made { list-style: none; display: grid; gap: 6px; font-size: 14px; line-height: 1.6; }
+.cd-words div, .cd-made li { padding: 6px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); } .cd-words div { position: relative; padding-left: 48px; }
+.cd-made li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding-block: 10px; }
+/* ことばの絵。大きさと下地は、アプリの「状態の見方」と同じ。どのことばにも金の印（::before）を付け、対戦中のカードに絵が付くことばは、その絵（::after。status-icons.webp の左から --n 番目）を上に重ねる。--n のないことばでは、opacity が 0 になって出ない */
+.mk { --u: 1px; position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; font-size: 15px; line-height: 28px; font-style: normal; }
+.mk::before { content: ''; position: absolute; inset: 8px; background: #E7C26B; box-shadow: 0 0 0 1px #FFF4D0; transform: rotate(45deg); }
+.mk::after { content: ''; position: absolute; inset: 0; opacity: calc(var(--n, -1) + 1); border-radius: 50%; background: #0D1A22 url('/play/dot-battle/app/battle_ui/status-icons.webp') calc(var(--n) * -28px) 0 / 448px 28px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+.mk[data-key="速攻"] { --n: 0; } .mk[data-key="ドレイン"] { --n: 1; } .mk[data-key="猛毒"] { --n: 2; } .mk[data-key="二回攻撃"] { --n: 3; } .mk[data-key="装甲"] { --n: 4; } .mk[data-key="バインド"] { --n: 5; } .mk[data-key="沈黙"] { --n: 6; }
+.mk[data-key="ブロック"] { --n: 8; } .mk[data-key="バリア"] { --n: 9; } .mk[data-key="潜伏"] { --n: 10; } .mk[data-key="選択不可"] { --n: 11; } .mk[data-key="ラッシュ"] { --n: 12; }
+.mk[data-key="デッドコール"] { background: url('/play/dot-battle/app/card_battle/ui-icons/skull.png') center / 100% 100%; }
+.mk[data-key="カウントダウン"] { background: url('/play/dot-battle/app/card_battle/ui-card-a/countdown-skull.webp') center / 100% 100%; }
+.mk:is([data-key="デッドコール"], [data-key="カウントダウン"])::before { content: none; }
 .cd-words dt, .cd-made h4 { font-size: 16px; font-weight: 400; color: #8FD3FF; } .cd-made small { margin-left: 8px; font-size: 14px; color: var(--dim); } .cd-made p { margin-top: 4px; white-space: pre-line; }
 .cd-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 /* 広い画面と横にしたスマホでは、左にカード、右に説明 */
@@ -139,7 +152,7 @@
     .cd-body { --c: min(220px, (100dvh - 130px) / 1.5); padding: 4px 6px 24px; display: grid; grid-template-columns: var(--c) 1fr; gap: 0 18px; align-content: start; }
     .cd-top { display: contents; } .cd-body > *, .cd-main { grid-column: 2; } .cd-face { grid-area: 1 / 1 / span 12; position: sticky; top: 0; align-self: start; }
 }
-html:has(.cd[open]) { overflow: hidden; scrollbar-gutter: stable; }   /* うしろのページを動かさない */
+html:has(.cd[open]) { overflow: hidden; scrollbar-gutter: stable; background: color-mix(in srgb, #030B13 75%, var(--page)); }   /* うしろのページを動かさない。色は、PC でスクロールバーのあった所にも、うしろの暗さをつなげるため */
 
 /* 決着のあと。勝ち負けの絵は板の上のふちにまたがせる */
 .scr-over[data-res="win"] { background: radial-gradient(circle at 50% 35%, rgba(30, 74, 102, 0.75), rgba(3, 11, 19, 0.92) 75%); }
@@ -169,7 +182,7 @@ html:has(.cd[open]) { overflow: hidden; scrollbar-gutter: stable; }   /* うし�
 @container frame (max-width: 359px) or ((orientation: landscape) and (max-width: 700px)) { .kinds b, #btn-code { font-size: 14px; } .kinds b { gap: 4px; } .kinds b::before { width: 14px; height: 14px; } }
 @container frame (max-height: 640px) and (max-aspect-ratio: 11/10) {
     .deal { height: min(100cqh, var(--w) * 1.2 + 180px); padding: 0 2px 2px; gap: 5px; } .deal-name { font-size: 16px; }
-    .power { gap: 0 8px; } .power-art { width: 56px; height: 56px; } .power-head small { position: absolute; clip-path: inset(50%); }
+    .power { row-gap: 0; } .power-art { width: 56px; height: 56px; } .power-head small { position: absolute; clip-path: inset(50%); }
 }
 
 /* 横に広い枠（PC と、横にしたスマホ）では、左にカード、右に名前とスキルとボタン */
@@ -199,7 +212,7 @@ html:has(.cd[open]) { overflow: hidden; scrollbar-gutter: stable; }   /* うし�
     .over { --e: 160px; width: 480px; padding: 16px 20px 8px; gap: 18px; } .over-head h2 { font-size: 52px; } .over-head p, .over > .bt-gold { font-size: 18px; } .over-row .bt { font-size: 16px; }
 }
 @container frame (min-width: 680px) and (min-height: 540px) and (min-aspect-ratio: 11/10) {
-    .deal-name { font-size: 24px; margin-bottom: 8px; } .power { gap: 10px; } .power-head b, .power-head span { font-size: 22px; } .power-head small { font-size: 14px; } .power-text { font-size: 18px; }
+    .deal-name { font-size: 24px; margin-bottom: 8px; } .power { gap: 10px; } .power-head b { font-size: 22px; } .power-head small { font-size: 14px; } .power-text { font-size: 18px; }
     .deal-foot { flex-direction: column; } .deal-foot .bt { flex: none; }
 }
 
@@ -213,6 +226,7 @@ html:has(.cd[open]) { overflow: hidden; scrollbar-gutter: stable; }   /* うし�
 .hint-main { font-size: 18px; line-height: 1.4; color: var(--gold); word-break: auto-phrase; }
 .hint-sub { font-size: 14px; line-height: 1.4; word-break: auto-phrase; }
 .hint .bt { grid-area: 1 / 2 / 3; padding: 0 6px; font-size: 14px; pointer-events: auto; }
+@media (max-width: 359px) { .hint-main { font-size: 16px; } .hint-sub { font-size: 13px; } .hint .bt { padding: 0; } }   /* せまい画面で行が増えると、盤面のユニットにかかる */
 .hint::before { content: ''; position: absolute; left: clamp(0px, 50% + var(--a) - 14px, 100% - 28px); top: -30px; width: 28px; height: 20px; background: #FFD45B; clip-path: polygon(50% 0, 100% 100%, 0 100%); animation: nudge 0.9s ease-in-out infinite alternate; }
 .hint.hintEnd::before { top: auto; bottom: -26px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 @keyframes nudge { to { transform: translateY(-6px); } }

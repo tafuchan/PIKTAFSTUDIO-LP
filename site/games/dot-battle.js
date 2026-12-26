@@ -98,7 +98,7 @@ module.exports = {
             <div class="scr scr-deal" id="scr-deal" hidden>
                 <div class="box deal">
                     <h2 class="deal-name" id="deal-name"></h2>
-                    <div class="power off" id="power"><span class="power-art" id="power-art" aria-hidden="true"></span><p class="power-head"><small>${t.power}</small><b id="power-name"></b><span id="power-cost"></span></p><p class="power-text" id="power-text"></p></div>
+                    <div class="power off" id="power"><span class="power-art" id="power-art" aria-hidden="true"></span><p class="power-head"><small>${t.power}</small><b id="power-name"></b><span class="sr-only" id="power-cost"></span></p><p class="power-text" id="power-text"></p></div>
                     <div class="deal-cards"><ul class="deal-grid" id="deal-grid"></ul></div>
                     <p class="deal-status" id="deal-status" role="status"></p>
                     <div class="deal-foot">

@@ -82,56 +82,68 @@
     }
 
     // --- カードの顔 ---
-    // 日本語の名前を、ことばの切れ目で分ける（カモミール｜ティー）。ふつうの字はブラウザーの辞書で分ける。1字だけのことばは前とつなげ、名前や「の」のあとのはじめの1字は後ろともつなげる（白ワイン）
+    // 日本語の名前を、ことばの切れ目で分ける（カモミール｜ティー）。ふつうの字はブラウザーの辞書で分ける。1字だけのことばは前とつなげる（「の」のあとでは、たけのこ などの「こ」だけ）。名前や「の」のあとのはじめの1字は、後ろとつなげる（白ワイン）。6字までの片仮名だけの名前は、アプリと同じく1行に入るので分けない
     var cutter = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null, HEAD = /^[ぁぃぅぇぉっゃゅょァィゥェォッャュョヮンー・」』）]/;   // HEAD は、行のはじめに置かない字
     function words(name) {
         var out = [];
-        if (PK.lang !== 'ja') return [name];
+        if (PK.lang !== 'ja' || /^[ァ-ヶー]{1,6}$/.test(name)) return [name];
         name.match(/[ァ-ヶー]+|[^ァ-ヶー]+/g).forEach(function (part) {
             (/[ァ-ヶー]/.test(part) ? kata(part) : cutter ? Array.from(cutter.segment(part), function (s) { return s.segment; }) : [part]).forEach(function (w) {
-                if (out.length && (w.length < 2 || HEAD.test(w) || /^.$|[の・][^ぁ-ん]$/.test(out[out.length - 1]))) out[out.length - 1] += w; else out.push(w);
+                if (out.length && (w.length < 2 && (w === 'こ' || !/の$/.test(out[out.length - 1])) || HEAD.test(w) || /^.$|[の・][^ぁ-ん]$/.test(out[out.length - 1]))) out[out.length - 1] += w; else out.push(w);
             });
         });
         return out;
     }
-    // 片仮名の続き（ブラックドッグ）は辞書では細切れになるので、カードの名前どうしをくらべて分ける。前半で始まる名前と、後半で終わる名前が、いろいろある所が切れ目
+    // 片仮名の続き（ブラックドッグ）は辞書では細切れになることがあるので、カードの名前どうしをくらべて分ける。前半で始まる名前と、後半で終わる名前が、いろいろある所が切れ目。辞書でも3字以上のことばにきれいに分かれた所（モンスター｜トラック）は、2つずつ多く数える
     var near = null;   // 片仮名の切れはし → すぐ後ろに来る字（'ブラック>'）、すぐ前に来る字（'<ドッグ'）。それだけでことばになるものは、3字分に数える
     function kata(run) {
         function add(k, c) { if ((near[k] = near[k] || '').indexOf(c) < 0) near[k] += c; }
         if (!near) { near = {}; win.__dotBattle.pool.forEach(function (c) { (c.name.match(/[ァ-ヶー]+/g) || []).forEach(function (r) { for (var i = 1; i <= r.length; i++) { add(r.slice(0, i) + '>', r[i] || '$$$'); add('<' + r.slice(i - 1), r[i - 2] || '^^^'); } }); }); }
+        var parts = cutter ? Array.from(cutter.segment(run), function (s) { return s.segment; }) : [], more = {}, n = 0;
+        if (/^(...+\|)+..+$/.test(parts.join('|')) && !parts.some(function (w) { return HEAD.test(w); })) parts.forEach(function (w) { more[n += w.length] = 2; });
         for (var i = 2, best = 7, at = 0; run.length > 5 && i < run.length - 1; i++) {
-            var a = (near[run.slice(0, i) + '>'] || '').length, b = (near['<' + run.slice(i)] || '').length, long = i > 2 && run.length - i > 2, score = a * b * (long ? 2 : 1);
+            var a = (near[run.slice(0, i) + '>'] || '').length + (more[i] || 0), b = (near['<' + run.slice(i)] || '').length + (more[i] || 0), long = i > 2 && run.length - i > 2, score = a * b * (long ? 2 : 1);
             if (score > best && !HEAD.test(run.slice(i)) && (a > 1 && b > 1 || i > 2 && a > 3 || run.length - i > 2 && b > 3)) { best = score; at = i; }
         }
         return at ? kata(run.slice(0, at)).concat(kata(run.slice(at))) : [run];
     }
     // ことばの切れ目に印（wbr）を入れた名前。style.css で、そこでだけ折る。英語は空白で折れる
     function broken(name) { return words(name).map(PK.esc).join('<wbr>'); }
-    function wide(s) { return s.replace(/[\x20-\u024f]{1,2}/g, '字').length; }   // 全角で何字分か（半角は2つで1字）
-    // カードの名前の折り方と字の大きさ（カードの幅に対する%）。1〜3行の折り方を全部くらべて、字が大きく、ことばの途中で切れないものを選ぶ（アプリのカードと同じ考え方）
+    function wide(s) { s = s.replace(/f[il]/g, 'f'); return s.length - (s.match(/[\x20-\u024f]/g) || []).length / 2; }   // 全角で何字分か（半角は半分。fi と fl は、つながって1字になる）
+    // カードの名前の折り方と字の大きさ（カードの幅に対する%）。1〜3行の折り方を全部くらべて、名前の札（カードの幅の56%）に入る字が大きく、ことばの途中で切れないものを選ぶ。7% より小さい字は読みにくいので、点を余分に引く
     function nameLines(name) {
-        var ja = PK.lang === 'ja', units = ja ? Array.from(name) : name.match(/\S+\s*/g), good = {}, best = null, n = 0;
-        words(name).forEach(function (w) { good[n += Array.from(w).length] = true; });
-        (function next(from, lines, loss) {
-            var rest = units.slice(from).join('').trim(), all = lines.concat(rest), wides = all.map(wide), size = Math.min(16, 83 / Math.max.apply(null, wides), 38 / all.length), score = size - loss - (wides[lines.length] < 2 && lines.length ? 4 : 0);
-            wides.forEach(function (w) { score -= Math.pow(w - wide(name) / all.length, 2) * 0.03; });
+        var ja = PK.lang === 'ja', units = Array.from(name), keep = [], best = null, n = 0;   // keep は、その字の前で折るときに点に掛ける数（0 なら折らない）
+        units.forEach(function (c, i) {
+            var a = name.slice(0, i).match(/[^\s-]*$/)[0], b = name.slice(i).match(/^[^\s-]*/)[0];
+            keep[i] = ja ? (HEAD.test(c) || /[!-~]{2}/.test(units[i - 1] + c) ? 0 : units[i - 1] === 'ッ' ? 0.6 : 0.68) : !a ? 0.9 : a.length < 4 || b.length < 4 || a.length + b.length < 13 ? 0 : /^[^aeiouhlr]h?[aeiouy]/i.test(b) ? 0.77 : 0.68;   // 英語は、13字からの長いことばだけ、途中でも「-」を付けて折る（なるべく、読みの切れ目で）
+        });
+        if (ja) words(name).forEach(function (w) { keep[n += Array.from(w).length] = 0.9; });
+        (function next(from, lines, rate) {
+            var all = lines.concat(units.slice(from).join('').trim()), wides = all.map(wide), size = Math.min([16, 11.8, 7.8][lines.length], 54 / Math.max.apply(null, wides)), score = Math.min(size, 2 * size - 7) * rate * (ja && lines.length && wides[lines.length] < 2 ? 0.75 : 1);
+            wides.forEach(function (w) { score -= Math.pow(w - wide(name) / all.length, 2) * 0.02; });
             if (!best || score > best.score) best = { score: score, size: size, lines: all };
-            if (lines.length < 2) for (var i = from + 1; i < units.length; i++) next(i, lines.concat(units.slice(from, i).join('').trim()), loss + (!ja || good[i] ? 0 : 3) + (ja && (HEAD.test(units[i]) || /[!-~]{2}/.test(units[i - 1] + units[i])) ? 12 : 0));
-        })(0, [], 0);
+            if (lines.length < 2) for (var i = from + 1; i < units.length; i++) if (keep[i]) next(i, lines.concat(units.slice(from, i).join('').trim() + (ja || /[\s-]/.test(units[i - 1]) ? '' : '-')), rate * keep[i]);
+        })(0, [], 1);
         return best;
     }
     function nameOf(c) { return PK.lang === 'ja' ? c.name : c.en; }
     function typeOf(c) { return t({ UNIT: 'unit', WEAPON: 'weapon', AMULET: 'rune', STADIUM: 'stadium' }[c.type] || 'magic'); }
     function fights(c) { return c.type === 'UNIT' || c.type === 'WEAPON'; }
     function label(c) { return PK.esc(t('cardLabel', { name: nameOf(c), type: typeOf(c), cost: c.cost })); }
+    // 枠の絵は、レアリティごとに2つ。数字（攻撃力と体力）のあるカードと、種類の札が付くカード（spell）
     function face(c) {
-        var name = nameLines(nameOf(c));
-        return '<span class="cf" data-r="' + PK.esc(c.rarity) + '"><img data-sprite="' + PK.esc(c.img) + '" alt=""><b class="cf-cost">' + PK.esc(c.cost) + '</b><span class="cf-name" style="font-size:' + name.size + 'cqw">' + name.lines.map(PK.esc).join('<br>') + '</span>' +
-            (fights(c) ? '<b class="cf-atk">' + PK.esc(c.atk) + '</b><b class="cf-hp">' + PK.esc(c.hp) + '</b>' : '<span class="cf-kind">' + typeOf(c) + '</span>') + '</span>';
+        var name = nameLines(nameOf(c)), esc = PK.esc;
+        return '<span class="cf" style="background-image:url(' + DIR + 'app/card_battle/ui-card-a/frame-' + (fights(c) ? '' : 'spell-') + esc(c.rarity) + '.webp)"><img ' + (c.img ? 'data-sprite="' + esc(c.img) : 'src="' + esc(c.src)) + '" alt=""><b class="cf-cost">' + esc(c.cost) + '</b><span class="cf-name" style="font-size:' + name.size * 4 + 'cqw">' + name.lines.map(esc).join('<br>') + '</span>' +
+            (fights(c) ? '<b class="cf-atk">' + esc(c.atk) + '</b><b class="cf-hp' + (c.type === 'WEAPON' ? ' cf-uses' : '') + '">' + esc(c.hp) + '</b>' : '<span class="cf-kind">' + typeOf(c) + '</span>') + '</span>';
     }
     function cards(deck) { return deck.ids.map(function (id) { return win.__battleDeckPresentation.getCard(id); }).sort(function (a, b) { return a.cost - b.cost || a.id - b.id; }); }
 
     // --- カードの詳細。20枚を順にめくって読める ---
+    // ことばの前に付ける絵。どの絵かは、アプリのことば（data-key）を見て style.css が決める。カウントダウンのドクロには、そのカードの数を入れる
+    function mark(key, c) {
+        var left = key === 'カウントダウン' && /カウントダウン(\d+)/.exec(c.text);
+        return '<i class="mk" aria-hidden="true" data-key="' + PK.esc(key) + '">' + (left ? left[1] : '') + '</i>';
+    }
     // ことばの説明と、効果で出てくるカードは、アプリの「カードの詳細」にきく（見えない所で開き、読んだら閉じる）
     function read(c) {
         var doc = win.document, tr = win.__battleLanguageLayer.translate, had = document.activeElement, r = { words: [], made: [] };
@@ -140,34 +152,39 @@
         function text(s) { var n = all(s)[0]; return n ? n.textContent : ''; }
         win.__battleInspect(c);
         all('.polish-term').forEach(function (b) {
-            var word = tr(b.dataset.keyword); if (r.words.some(function (w) { return w[0] === word; })) return;
+            var key = b.dataset.keyword, word = tr(key); if (r.words.some(function (w) { return w[0] === word; })) return;
             press(b); var pop = doc.querySelector('#v11RulePopup'); if (!pop) return;
-            r.words.push([word, tr(pop.querySelector('p').textContent)]); pop.querySelector('button').onclick();
+            r.words.push([word, tr(pop.querySelector('p').textContent), mark(key, c)]); pop.querySelector('button').onclick();
         });
         all('.detail-related button').forEach(function (_, i) {
             win.__battleInspect(c); var b = all('.detail-related button')[i], name = b.textContent; press(b);
             // 1文字の名前は、それだけでは訳してもらえないので「○○の詳細」で訳してもらう
             var other = tr(name) === name ? tr(name + 'の詳細').replace(/ details$/, '') : tr(name), n = all('.ability-text')[0], own = all('.polish-keyword-line')[0], say = n.dataset.abilitySource;
             var more = own ? own.textContent.trim().split('・').filter(function (w) { return say.indexOf(w) < 0; }).map(tr).join(PK.lang === 'ja' ? '・' : ', ') : '';
-            r.made.push({ name: PK.lang === 'ja' ? name : other, type: all('.card-face-a')[0].dataset.kind, cost: text('.face-cost'), atk: text('.battle-atk'), hp: text('.battle-hp'), text: [more, tr(say)].filter(Boolean).join('\n') });
+            var made = all('.card-face-a')[0].dataset, art = all('.face-art img')[0];
+            var one = { name: name, en: other, type: made.kind, rarity: made.rarity, img: art.dataset.sprite, src: art.src, cost: text('.face-cost'), atk: text('.battle-atk'), hp: text('.battle-hp'), text: [more, tr(say)].filter(Boolean).join('\n') };
+            if (!r.made.some(function (m) { return JSON.stringify(m) === JSON.stringify(one); })) r.made.push(one);   // 同じカードを2枚出すとき、アプリは2つならべる
         });
         press(all('#detailClose')[0]);
         if (had && document.activeElement !== had) had.focus();
         return r;
     }
     var at = 0;
-    function numbers(c) { return [['cost', c.cost]].concat(fights(c) ? [['attack', c.atk], [c.type === 'WEAPON' ? 'uses' : 'health', c.hp]] : []); }
-    function chips(c) { return '<dl class="cd-num">' + numbers(c).map(function (n) { return '<div><dt>' + t(n[0]) + '</dt><dd>' + PK.esc(n[1]) + '</dd></div>'; }).join('') + '</dl>'; }
+    // 数字の前の印は、アプリの「カードの詳細」と同じ（◆ ⚔ ♥。耐久だけは、アプリでも字）。字は app/battle_ui/glyphs.woff にあるので、サイトの字の一覧（build-fonts.js）に入らないように番号で書く
+    function numbers(c) { return [['cost', c.cost, '&#9670;']].concat(fights(c) ? [['attack', c.atk, '&#9876;'], c.type === 'WEAPON' ? ['uses', c.hp] : ['health', c.hp, '&#9829;']] : []); }
+    function chips(c) { return '<dl class="cd-num">' + numbers(c).map(function (n) { return '<div><dt>' + (n[2] ? '<span class="sr-only">' + t(n[0]) + '</span><span aria-hidden="true">' + n[2] + '</span>' : t(n[0])) + '</dt><dd>' + PK.esc(n[1]) + '</dd></div>'; }).join('') + '</dl>'; }
+    // カードの文。「＋2/＋2」のような数は、行の終わりで分かれないようにする
+    function prose(text) { return PK.esc(text).replace(/[+＋\-－]?\d+\/[+＋\-－]?\d+/g, '<span class="cd-pair">$&</span>'); }
     function detail(k) {
         at = (k + me.length) % me.length;
         var c = me[at], r = read(c), esc = PK.esc;
         $('card-body').innerHTML = '<div class="cd-top"><div class="cd-face" aria-hidden="true">' + face(c) + '</div><div class="cd-main">' +
-            '<p class="cd-type">' + typeOf(c) + '<span class="cd-rare"><span class="sr-only">' + t('rarity') + ' </span>' + esc(c.rarity) + '</span><span class="cd-at">' + (at + 1) + ' / ' + me.length + '</span></p>' +
+            '<p class="cd-type">' + typeOf(c) + '<span class="cd-rare" data-r="' + esc(c.rarity) + '"><span class="sr-only">' + t('rarity') + ' </span>' + esc(c.rarity) + '</span><span class="cd-at">' + (at + 1) + '/' + me.length + '</span></p>' +
             '<h2 id="card-name">' + broken(nameOf(c)) + '</h2>' + chips(c) +
             (c.tribes.length ? '<p class="cd-tribes"><span class="sr-only">' + t('tribes') + ' </span>' + c.tribes.map(function (x) { return '<span>' + esc(PK.lang === 'ja' ? x : data.tribes[x]) + '</span>'; }).join(' ') + '</p>' : '') + '</div></div>' +
-            '<p class="cd-text">' + esc(win.__battleLanguageLayer.translate(c.text)) + '</p>' +
-            (r.made.length ? '<h3>' + t('made') + '</h3><ul class="cd-made">' + r.made.map(function (m) { return '<li><h4>' + esc(m.name) + '<small>' + typeOf(m) + '</small></h4>' + chips(m) + (m.text ? '<p>' + esc(m.text) + '</p>' : '') + '</li>'; }).join('') + '</ul>' : '') +
-            (r.words.length ? '<h3>' + t('words') + '</h3><dl class="cd-words">' + r.words.map(function (w) { return '<div><dt>' + esc(w[0]) + '</dt><dd>' + esc(w[1]) + '</dd></div>'; }).join('') + '</dl>' : '');
+            '<p class="cd-text">' + prose(win.__battleLanguageLayer.translate(c.text)) + '</p>' +
+            (r.made.length ? '<h3>' + t('made') + '</h3><ul class="cd-made">' + r.made.map(function (m) { return '<li><div aria-hidden="true">' + face(m) + '</div><div><h4>' + broken(nameOf(m)) + '<small>' + typeOf(m) + '</small></h4>' + chips(m) + (m.text ? '<p>' + prose(m.text) + '</p>' : '') + '</div></li>'; }).join('') + '</ul>' : '') +
+            (r.words.length ? '<h3>' + t('words') + '</h3><dl class="cd-words">' + r.words.map(function (w) { return '<div><dt>' + w[2] + esc(w[0]) + '</dt><dd>' + esc(w[1]) + '</dd></div>'; }).join('') + '</dl>' : '');
         win.__battleDeckPresentation.hydrate($('card-body'));
         if (!$('card').open) $('card').showModal();
         $('card-body').scrollTop = 0;   // 閉じている間は効かないので、開いてから
@@ -241,7 +258,7 @@
         $('deal-name').innerHTML = broken(match.me[PK.lang]);
         hand({ name: match.me[PK.lang], ids: match.me.ids, cover: match.me.cover, powerId: match.me.powerId });
         if (!p) return;
-        $('power-art').innerHTML = win.__battleLogHost.powerArt(p.id).replace(' href="', ' href="' + DIR + 'app/card_battle/');
+        $('power-art').innerHTML = win.__battleLogHost.powerArt(p.id).replace(' href="', ' href="' + DIR + 'app/card_battle/') + '<b>' + p.cost + '</b>';
         $('power-name').textContent = p[PK.lang].name; $('power-cost').textContent = t('mana', { n: p.cost }); $('power-text').textContent = p[PK.lang].text; $('power').classList.remove('off');
     }
     // 配り終えたところ。next は、このあと焦点を置くボタン

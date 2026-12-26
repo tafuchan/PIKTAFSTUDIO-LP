@@ -36,7 +36,10 @@ const HP = 20, GAMES = 6, ROUND_LIMIT = 60; // 体験版の体力、1つの役�
 // 墓地の野菜「カード」を戻す効果がコインを選ぶと V05_MISSING_DINOSAUR_CORPSE で相手の番が進まなくなる。アプリを直して書き出し直したら、ここから消す
 // この4枚（ビゴスからバブルアンドスクイークまで）は、「ランダムな料理カードを手札に加える」カードや、スキル「魔法の帽子」で対戦中に手に入ることもある。それで止まるのは約1,000試合に1回で、デッキを選んでも防げない
 // ツキノワグマは、敵リーダーへのダメージの数が決まらないまま処理される。ふだんは0ダメージになり、相手に装甲があると INVALID_AMOUNT で止まる
-const STOPS = new Map([[300129, 'ツキノワグマ'], [3100364, 'ビゴス'], [3100425, 'ぶり大根鍋'], [3100632, 'パンツァネッラ'], [3100656, 'バブルアンドスクイーク']]);
+// 綿棒・ワゴン・シンビジウムは、「ほかの味方のトリガー能力を発動する」どうし（写しが増えて同じカードが2枚になったときも）で選び合って終わらなくなり、ブラウザーごと固まる。ページの配り直しも出せないので入れない
+// ほかに2つ、入れたままのものがある。どちらも止まるのは約10万試合に1回で、止まったらページが配り直しを出す
+// プロジェクターの投影像が手札に戻り、もう一度使われると止まる。バンクシアと濡れ女が敵どうしで場にいると、芽が出ては倒れるのが終わらない
+const STOPS = new Map([[300129, 'ツキノワグマ'], [3100364, 'ビゴス'], [3100425, 'ぶり大根鍋'], [3100632, 'パンツァネッラ'], [3100656, 'バブルアンドスクイーク'], [2400045, '綿棒'], [2000060, 'ワゴン'], [900086, 'シンビジウム']]);
 const versionOf = (rules, decks) => createHash('sha256').update(rules + JSON.stringify(decks)).digest('hex').slice(0, 10);
 const { randomFrom, costOf } = DotDeal;
 
@@ -63,7 +66,8 @@ const location=undefined,parent=undefined,top=undefined,fetch=()=>Promise.reject
 // 1試合。客（player）が先攻で、体力はどちらも20。simple は「はじめての人」に似せた単純な動き。foe は相手（cpu）のリーダースキル
 async function playGame(make, { a, b, seed, simple, foe = 'none' }) {
     const { engine, host, inside } = make(seed), choose = host.testBattle.chooseTargets;
-    host.testBattle.chooseTargets = (req) => (req.who === 'player' ? Promise.resolve(inside.best(req.options, req.selector)) : choose(req)); // 客の対象選びも、AUTO と同じ点数で決める
+    let asks = 0; // 1手の中の対象選びの数。互いに選び合って終わらない能力を、ここで止める
+    host.testBattle.chooseTargets = (req) => { if (++asks > 1000) throw Error('対象選びが終わらない'); return req.who === 'player' ? Promise.resolve(inside.best(req.options, req.selector)) : choose(req); }; // 客の対象選びも、AUTO と同じ点数で決める
     engine.initialize([a.ids, b.ids], 'player', [a.powerId, foe], [HP, HP]);
     const heavy = (who) => engine.state[who].hand.flatMap((c, i) => (c.cost >= 4 ? [i] : []));
     const tired = new Set();
@@ -72,6 +76,7 @@ async function playGame(make, { a, b, seed, simple, foe = 'none' }) {
         await engine.command('cpu', { type: 'mulligan', indices: heavy('cpu') });
         await engine.command('player', { type: 'mulligan', indices: simple ? [] : heavy('player') });
         while (!engine.state.gameOver) {
+            asks = 0;
             if (engine.state.round > ROUND_LIMIT || ++steps > 4000) throw Error('決着しない');
             if (engine.state.phase === 'cpu') { await engine.command('cpu', { type: 'autoCpu' }); continue; }
             // 0コストのカードを戻し合うデッキ（書き初めと七夕飾りなど）では、単純な動きだと番が終わらないので、40手で番を終える
@@ -242,7 +247,7 @@ const themeOf = (deck) => deck.ja.split('・')[1];
 function pool(jobs) {
     const idle = [], waiting = [], all = Array.from({ length: jobs }, () => fork(fileURLToPath(import.meta.url), ['--worker']));
     const next = (w) => { const job = waiting.shift(); if (!job) { idle.push(w); return; } w.once('message', (r) => { job.done(r); next(w); }); w.send(job.games); };
-    all.forEach((w) => { w.on('exit', (code) => { if (code) { console.error('試合を流す処理が止まった'); process.exit(1); } }); next(w); });
+    all.forEach((w) => { w.on('exit', (code, signal) => { if (code || signal) { console.error('試合を流す処理が止まった'); process.exit(1); } }); next(w); });
     return {
         async run(games, label) {
             const chunks = [], from = Date.now();
